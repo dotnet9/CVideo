@@ -1,0 +1,344 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CView.Modules.Video.ViewModels"
+             xmlns:views="using:CView.Modules.Video.Views"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:codewf="https://codewf.com"
+             x:Class="CView.Modules.Video.Views.NetworkCinemaView"
+             x:DataType="vm:NetworkCinemaViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="12" RowSpacing="8">
+
+    <!-- 顶栏:刷新聚合 / 更新日历 / 网页源 / 搜索 -->
+    <DockPanel Grid.Row="0" LastChildFill="False">
+      <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
+        <arc:Button Content="{codewf:I18n Localization.CView_Video.NC.RefreshAggregates}" Command="{Binding RefreshAggregatesCommand}"
+                    IsVisible="{Binding !IsWebMode}" />
+        <arc:Button Content="{codewf:I18n Localization.CView_Video.NC.UpdateCalendar}" Variant="Secondary" Command="{Binding OpenCalendarCommand}"
+                    IsVisible="{Binding !IsWebMode}" />
+        <arc:Button Content="{codewf:I18n Localization.CView_Video.NC.WebSources}"
+                    Variant="{Binding IsWebMode, Converter={x:Static views:BoolToVariantConverter.Instance}}"
+                    Command="{Binding ToggleWebModeCommand}" />
+        <arc:SearchField Width="220" Placeholder="{codewf:I18n Localization.CView_Video.NC.WebSearchPlaceholder}" VerticalAlignment="Center"
+                         Text="{Binding WebSearchText}" SearchSubmitted="OnWebSearchSubmitted"
+                         IsVisible="{Binding IsWebMode}" />
+        <arc:SearchField Width="220" Placeholder="{codewf:I18n Localization.CView_Video.NC.SearchPlaceholder}" VerticalAlignment="Center"
+                         Text="{Binding SearchText}" SearchSubmitted="OnSearchSubmitted"
+                         IsVisible="{Binding !IsWebMode}" />
+        <arc:ProgressRing Width="18" Height="18" IsIndeterminate="True"
+                          IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
+        <arc:ProgressRing Width="18" Height="18" IsIndeterminate="True"
+                          IsVisible="{Binding IsWebBusy}" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock DockPanel.Dock="Right" Text="{Binding StatusLine}" IsVisible="{Binding !IsWebMode}"
+                 VerticalAlignment="Center" MaxWidth="360" TextTrimming="CharacterEllipsis"
+                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+      <TextBlock DockPanel.Dock="Right" Text="{Binding WebStatusLine}" IsVisible="{Binding IsWebMode}"
+                 VerticalAlignment="Center" MaxWidth="360" TextTrimming="CharacterEllipsis"
+                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+    </DockPanel>
+
+    <!-- 分类芯片:CMS 分类 / 网页源的源与分类 -->
+    <StackPanel Grid.Row="1" Spacing="6">
+      <ItemsControl ItemsSource="{Binding CategoryChips}" IsVisible="{Binding !IsWebMode}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" Spacing="6" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:CinemaChipViewModel">
+            <arc:Button Content="{Binding Name}"
+                        Variant="{Binding IsSelected, Converter={x:Static views:BoolToVariantConverter.Instance}}"
+                        Command="{Binding SelectCommand}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding WebSourceChips}" IsVisible="{Binding IsWebMode}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" Spacing="6" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:CinemaChipViewModel">
+            <arc:Button Content="{Binding Name}"
+                        Variant="{Binding IsSelected, Converter={x:Static views:BoolToVariantConverter.Instance}}"
+                        Command="{Binding SelectCommand}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding WebCategoryChips}" IsVisible="{Binding IsWebMode}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:CinemaChipViewModel">
+            <arc:Button Content="{Binding Name}"
+                        Variant="{Binding IsSelected, Converter={x:Static views:BoolToVariantConverter.Instance}}"
+                        Command="{Binding SelectCommand}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <!-- 主体 -->
+    <Panel Grid.Row="2">
+
+      <!-- 更新日历视图 -->
+      <ScrollViewer IsVisible="{Binding IsCalendarMode}" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.NC.ExitCalendar}" Variant="Ghost" HorizontalAlignment="Right"
+                      Command="{Binding CloseCalendarCommand}" Margin="0,0,0,6"
+                      IsVisible="{Binding HasCalendar}" />
+          <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,60"
+                     Text="{codewf:I18n Localization.CView_Video.NC.CalendarEmpty}"
+                     FontSize="{arc:ArcDesignTokenResource TypeLG}"
+                     Foreground="{arc:ArcDesignTokenResource TextSecondary}"
+                     IsVisible="{Binding !HasCalendar}" />
+          <ItemsControl ItemsSource="{Binding CalendarDays}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:CalendarDayGroup">
+                <StackPanel Margin="0,4">
+                  <TextBlock Text="{Binding Day}" FontWeight="SemiBold" FontSize="15" Margin="2,6,0,4"
+                             Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                  <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:NCItemViewModel">
+                        <StackPanel>
+                          <views:NCCardView />
+                          <TextBlock Text="{Binding UpdatedLine}" FontSize="10" Opacity="0.6"
+                                     Margin="14,-6,0,6"
+                                     Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- 海报墙 + 详情侧栏(CMS 聚合) -->
+      <Grid IsVisible="{Binding IsCmsMode}" ColumnDefinitions="*,400" ColumnSpacing="12">
+        <Panel Grid.Column="0">
+          <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Text="{codewf:I18n Localization.CView_Video.NC.EmptyHint}"
+                     TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420"
+                     FontSize="{arc:ArcDesignTokenResource TypeLG}"
+                     Foreground="{arc:ArcDesignTokenResource TextSecondary}"
+                     IsVisible="{Binding !HasCards}" />
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="2,4">
+            <ItemsControl ItemsSource="{Binding VisibleCards}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:NCItemViewModel">
+                  <views:NCCardView />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Panel>
+
+        <!-- 详情侧栏:选源 + 分集 + 关注 + TMDB 补全 -->
+        <Border Grid.Column="1" CornerRadius="12" Padding="14"
+                BorderThickness="1"
+                BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}"
+                Background="{DynamicResource CViewPanelFill}"
+                IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="10">
+              <DockPanel LastChildFill="False">
+                <arc:Button DockPanel.Dock="Right" Content="{codewf:I18n Localization.CView_Video.NC.Close}" Variant="Ghost"
+                            Click="OnCloseDetailClicked" />
+                <TextBlock Text="{Binding Selected.Title}" FontSize="18" FontWeight="Bold"
+                           TextWrapping="Wrap" MaxWidth="280"
+                           Foreground="{arc:ArcDesignTokenResource Foreground}" />
+              </DockPanel>
+              <Border CornerRadius="10" ClipToBounds="True" Height="190"
+                      IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Panel>
+                  <TextBlock Text="{Binding Selected.Title}" TextWrapping="Wrap" Opacity="0.4"
+                             TextAlignment="Center" VerticalAlignment="Center" Padding="12"
+                             Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+                  <Image x:Name="DetailPoster" Stretch="UniformToFill" />
+                </Panel>
+              </Border>
+              <TextBlock Text="{Binding DetailMeta}" TextWrapping="Wrap"
+                         Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <arc:Button x:Name="FollowButton" Variant="Secondary" Command="{Binding ToggleFollowCommand}" />
+                <arc:Button Content="{codewf:I18n Localization.CView_Video.NC.TmdbFill}" Variant="Ghost" Command="{Binding TmdbFillCommand}" />
+              </StackPanel>
+              <TextBlock Text="{Binding Selected.Overview}" TextWrapping="Wrap" MaxHeight="130"
+                         Foreground="{arc:ArcDesignTokenResource Foreground}" Opacity="0.85"
+                         IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+              <!-- 选源芯片 -->
+              <StackPanel Spacing="6" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock Text="{codewf:I18n Localization.CView_Video.NC.SourceLineTitle}" FontWeight="SemiBold" FontSize="13"
+                           Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                <ItemsControl ItemsSource="{Binding SourceChips}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CinemaChipViewModel">
+                      <arc:Button Margin="0,0,6,6" Content="{Binding Name}"
+                                  Variant="{Binding IsSelected, Converter={x:Static views:BoolToVariantConverter.Instance}}"
+                                  Command="{Binding SelectCommand}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <!-- 分集 -->
+              <StackPanel Spacing="6">
+                <TextBlock Text="{codewf:I18n Localization.CView_Video.NC.EpisodesSection}" FontWeight="SemiBold" FontSize="13"
+                           Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                <TextBlock Text="{codewf:I18n Localization.CView_Video.NC.LoadingDetail}" Opacity="0.6" FontSize="12"
+                           Foreground="{arc:ArcDesignTokenResource TextSecondary}"
+                           IsVisible="{Binding IsLoadingDetail}" />
+                <ItemsControl ItemsSource="{Binding Episodes}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NCEpisodeItem">
+                      <arc:Button Width="150" Margin="0,0,8,8" Variant="Secondary"
+                                  HorizontalContentAlignment="Stretch" Click="OnEpisodeClicked">
+                        <StackPanel Margin="2,4">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="{Binding Episode.Title}" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" MaxLines="1"
+                                       Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                            <TextBlock Grid.Column="1" Text="{Binding ProgressText}" FontSize="11" Opacity="0.75"
+                                       IsVisible="{Binding HasProgress}"
+                                       Foreground="{arc:ArcDesignTokenResource Accent}" />
+                          </Grid>
+                        </StackPanel>
+                      </arc:Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+
+      <!-- 网页源模式:海报墙 + 详情侧栏(封面与播放带防盗链头) -->
+      <Grid IsVisible="{Binding IsWebMode}" ColumnDefinitions="*,400" ColumnSpacing="12">
+        <Panel Grid.Column="0">
+          <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Text="{Binding WebStatusLine}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420"
+                     FontSize="{arc:ArcDesignTokenResource TypeLG}"
+                     Foreground="{arc:ArcDesignTokenResource TextSecondary}"
+                     IsVisible="{Binding !HasWebCards}" />
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="2,4">
+            <StackPanel>
+              <ItemsControl ItemsSource="{Binding WebCards}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WebItemViewModel">
+                    <Border Width="150" Margin="6" CornerRadius="10" ClipToBounds="True"
+                            Background="{DynamicResource CViewGlassFill}"
+                            BorderThickness="1" BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}"
+                            Tapped="OnWebCardTapped">
+                      <StackPanel>
+                        <Border Height="200" Background="{DynamicResource CViewPanelFill}">
+                          <Panel>
+                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" Opacity="0.35"
+                                       TextAlignment="Center" VerticalAlignment="Center" Padding="8"
+                                       Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+                            <Image Source="{Binding Poster}" Stretch="UniformToFill" />
+                          </Panel>
+                        </Border>
+                        <StackPanel Margin="8,6">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12"
+                                     TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap"
+                                     Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                          <TextBlock Text="{Binding Remark}" FontSize="10" Opacity="0.6" Margin="0,2,0,0"
+                                     TextTrimming="CharacterEllipsis"
+                                     Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <arc:Button Content="{codewf:I18n Localization.CView_Video.NC.LoadMore}" HorizontalAlignment="Center" Margin="0,6"
+                          Command="{Binding LoadMoreWebCommand}"
+                          IsVisible="{Binding IsWebMode}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Panel>
+
+        <!-- 网页源详情侧栏 -->
+        <Border Grid.Column="1" CornerRadius="12" Padding="14" BorderThickness="1"
+                BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}"
+                Background="{DynamicResource CViewPanelFill}"
+                IsVisible="{Binding HasWebDetail}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="10">
+              <DockPanel LastChildFill="False">
+                <arc:Button DockPanel.Dock="Right" Content="{codewf:I18n Localization.CView_Video.NC.Close}" Variant="Ghost"
+                            Command="{Binding CloseWebDetailCommand}" />
+                <TextBlock Text="{Binding WebDetailTitle}" FontSize="18" FontWeight="Bold"
+                           TextWrapping="Wrap" MaxWidth="280"
+                           Foreground="{arc:ArcDesignTokenResource Foreground}" />
+              </DockPanel>
+              <TextBlock Text="{Binding WebDetailMeta}" TextWrapping="Wrap"
+                         Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+              <TextBlock Text="{Binding WebDetailOverview}" TextWrapping="Wrap" MaxHeight="180"
+                         Foreground="{arc:ArcDesignTokenResource Foreground}" Opacity="0.85" />
+              <TextBlock Text="{codewf:I18n Localization.CView_Video.NC.EpisodesSection}" FontWeight="SemiBold" FontSize="13"
+                         Foreground="{arc:ArcDesignTokenResource Foreground}" />
+              <TextBlock Text="{codewf:I18n Localization.CView_Video.NC.LoadingDetail}" Opacity="0.6" FontSize="12"
+                         Foreground="{arc:ArcDesignTokenResource TextSecondary}"
+                         IsVisible="{Binding IsLoadingWebDetail}" />
+              <ItemsControl ItemsSource="{Binding WebEpisodes}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WebEpisodeItem">
+                    <arc:Button Width="150" Margin="0,0,8,8" Variant="Secondary"
+                                Content="{Binding Label}" Click="OnWebEpisodeClicked" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+    </Panel>
+
+    <TextBlock Grid.Row="3" FontSize="11" Opacity="0.55"
+               Text="{codewf:I18n Localization.CView_Video.NC.Footer}"
+               Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+  </Grid>
+</UserControl>

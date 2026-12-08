@@ -1,0 +1,168 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:vm="using:CView.Shell.ViewModels"
+               xmlns:views="using:CView.Shell.Views"
+               xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+               xmlns:codewf="https://codewf.com"
+               xmlns:lucide="https://github.com/AIDotNet/TKCode.Arc/lucide"
+               x:Class="CView.Shell.Views.ShellSidebarView"
+               x:DataType="vm:ShellViewModel">
+
+  <UserControl.Resources>
+    <views:LucideKindConverter x:Key="LucideKind" />
+    <views:ResourceKeyToBrushConverter x:Key="ResBrush" />
+    <views:NavIconSizeConverter x:Key="NavIconSize" />
+    <!-- ===== CView 侧栏行:32px 高、圆角 8、悬停白 5.5%、选中 accent 渐变 + inset 描边 ===== -->
+    <ControlTheme x:Key="NavRow" TargetType="Button">
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="10,3" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="RowRoot" CornerRadius="8" Background="{TemplateBinding Background}"
+                  BorderThickness="1" BorderBrush="Transparent"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalContentAlignment="Left"
+                              VerticalContentAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#RowRoot">
+        <Setter Property="Background" Value="{DynamicResource CViewRowHover}" />
+      </Style>
+      <Style Selector="^.pressed /template/ Border#RowRoot">
+        <Setter Property="Opacity" Value="0.85" />
+      </Style>
+      <Style Selector="^.selected /template/ Border#RowRoot">
+        <Setter Property="Background" Value="{DynamicResource CViewRowSelectedFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CViewRowSelectedStroke}" />
+      </Style>
+    </ControlTheme>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="Button.nav">
+      <Setter Property="Theme" Value="{StaticResource NavRow}" />
+    </Style>
+    <!-- 子级行(库操作):缩进、字号 12、次级色 -->
+    <Style Selector="Button.navsub">
+      <Setter Property="Theme" Value="{StaticResource NavRow}" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="Padding" Value="24,3" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Button.navsub TextBlock">
+      <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource TextSecondary}" />
+    </Style>
+
+    <!-- ===== CView 分区头:模式色竖胶囊 2.5×14 + 11px 半粗次级标题;分区前顶 14px ===== -->
+    <Style Selector="StackPanel.sectionhead">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="8" />
+      <Setter Property="Margin" Value="6,14,0,4" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.sectionhead TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource TextSecondary}" />
+    </Style>
+
+    <Style Selector="Border.panelcard">
+      <Setter Property="Background" Value="{arc:ArcDesignTokenResource SurfaceRaised}" />
+      <Setter Property="BorderBrush" Value="{arc:ArcDesignTokenResource BorderSubtle}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border Padding="10,10,10,10"
+          Background="{DynamicResource CViewSidebarFill}"
+          BorderThickness="0,0,1,0"
+          BorderBrush="{DynamicResource CViewHairline}">
+    <DockPanel>
+      <!-- 底部:状态一行小字(无卡片) + 左下角小图标排(主题/设置,QQ 音乐简约形态) -->
+      <StackPanel DockPanel.Dock="Bottom" Spacing="8">
+        <TextBlock Text="{Binding StatusLine}" TextWrapping="Wrap" FontSize="10.5" Opacity="0.55"
+                   MaxHeight="30" TextTrimming="CharacterEllipsis"
+                   Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <arc:ThemeSwitcher IsIconOnly="True" />
+          <Button Classes="nav" Width="28" Height="28" Padding="6,2" Click="OnSettingsClicked"
+                  ToolTip.Tip="{codewf:I18n Localization.CView_Shell.Nav.Settings}">
+            <lucide:LucideIcon Kind="Settings" Size="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Button>
+        </StackPanel>
+      </StackPanel>
+
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Hidden">
+        <StackPanel Spacing="4">
+
+          <!-- 当前库卡(产品可隐:音乐产品的源导航走下方列表) -->
+          <Border Classes="panelcard" Padding="10,8" Margin="0,2,0,0"
+                  IsVisible="{Binding ShowLibraryCard}">
+            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+              <lucide:LucideIcon Grid.Row="0" Grid.Column="0" Kind="{Binding LibraryCardIcon, Converter={StaticResource LucideKind}}" Size="16"
+                                 Foreground="{DynamicResource CViewModeGallery}"
+                                 VerticalAlignment="Center" />
+              <TextBlock Grid.Row="0" Grid.Column="1" Margin="8,0,0,0"
+                         Text="{Binding LibraryCardTitle}"
+                         FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                         VerticalAlignment="Center"
+                         Foreground="{arc:ArcDesignTokenResource Foreground}"
+                         ToolTip.Tip="{Binding LibraryPath}" />
+              <Border Grid.Row="0" Grid.Column="2" CornerRadius="5"
+                      Background="{arc:ArcDesignTokenResource AccentSubtle}"
+                      Padding="6,1" VerticalAlignment="Center">
+                <TextBlock Text="{codewf:I18n Localization.CView_Shell.Sidebar.LibraryWritable}" FontSize="9" FontWeight="SemiBold"
+                           Foreground="{arc:ArcDesignTokenResource AccentForeground}" />
+              </Border>
+              <Button Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
+                      Classes="navsub" Margin="0,4,0,0"
+                      Click="OnChooseLibraryClicked">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <lucide:LucideIcon Kind="FolderOpen" Size="14" />
+                  <TextBlock Text="{Binding ChooseLibraryLabel}" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </Border>
+
+          <!-- 导航(数据驱动:分区头 + 模块行 + 子级行) -->
+          <ItemsControl ItemsSource="{Binding NavItems}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ShellNavItem">
+                <StackPanel>
+                  <!-- 分区头 -->
+                  <StackPanel Classes="sectionhead" IsVisible="{Binding IsSection}">
+                    <Border Width="2.5" Height="14" CornerRadius="2"
+                            Background="{Binding Accent, Converter={StaticResource ResBrush}}" />
+                    <TextBlock Text="{Binding Label}" />
+                  </StackPanel>
+                  <!-- 模块行/子级行 -->
+                  <Button Classes="nav" Classes.navsub="{Binding IsSub}"
+                          Classes.selected="{Binding IsSelected}"
+                          Click="OnNavClicked" Tag="{Binding Module}"
+                          IsVisible="{Binding !IsSection}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <lucide:LucideIcon Kind="{Binding Icon, Converter={StaticResource LucideKind}}"
+                                         Size="{Binding IsSub, Converter={StaticResource NavIconSize}}" />
+                      <TextBlock Text="{Binding Label}" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+
+</UserControl>

@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          xmlns:settings="using:CView.Shell.Views.Settings"
+                          xmlns:vm="using:CView.Shell.ViewModels"
+                          xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+                          xmlns:codewf="https://codewf.com"
+                          x:Class="CView.Shell.Views.Settings.AiSection"
+                          x:DataType="vm:ShellViewModel">
+
+  <!-- 设置页「AI 助理」分区:服务预设(一键填地址与模型名)+ 接口地址 / Key / 模型名 + 审批档 + 工具档 + 角色提示词。 -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://CView.Shell/Views/Settings/SectionStyles.axaml" />
+  </UserControl.Styles>
+
+  <Border Classes="sectionchrome"
+          Classes.chromeless="{Binding !(settings:SettingsChrome.ShowChrome), RelativeSource={RelativeSource AncestorType=UserControl}}">
+    <StackPanel Spacing="8">
+      <TextBlock Text="{codewf:I18n Localization.CView_Shell.Settings.AiSection}" FontSize="15" FontWeight="SemiBold"
+                 Foreground="{arc:ArcDesignTokenResource Foreground}" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <arc:Button Content="DeepSeek" Variant="Ghost" Click="OnAiPresetClicked" Tag="deepseek" />
+        <arc:Button Content="Kimi" Variant="Ghost" Click="OnAiPresetClicked" Tag="kimi" />
+        <arc:Button Content="GLM" Variant="Ghost" Click="OnAiPresetClicked" Tag="glm" />
+        <arc:Button Content="{codewf:I18n Localization.CView_Shell.Settings.PresetOllama}" Variant="Ghost" Click="OnAiPresetClicked" Tag="ollama" />
+      </StackPanel>
+      <arc:Input PlaceholderText="{codewf:I18n Localization.CView_Shell.Settings.AiUrlPlaceholder}" Text="{Binding AiBaseUrl}" />
+      <arc:Input PlaceholderText="{codewf:I18n Localization.CView_Shell.Settings.AiKeyPlaceholder}" Text="{Binding AiApiKey}" />
+      <arc:Input PlaceholderText="{codewf:I18n Localization.CView_Shell.Settings.AiModelPlaceholder}" Text="{Binding AiModel}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <arc:Button x:Name="AiApprovalEach" Content="{codewf:I18n Localization.CView_Shell.Settings.ApprovalEach}" Variant="Ghost" Click="OnAiApprovalClicked" Tag="each" />
+        <arc:Button x:Name="AiApprovalHighRisk" Content="{codewf:I18n Localization.CView_Shell.Settings.ApprovalHighRisk}" Variant="Ghost" Click="OnAiApprovalClicked" Tag="highrisk" />
+        <arc:Button x:Name="AiApprovalAuto" Content="{codewf:I18n Localization.CView_Shell.Settings.ApprovalAuto}" Variant="Ghost" Click="OnAiApprovalClicked" Tag="auto" />
+        <TextBlock Text="{codewf:I18n Localization.CView_Shell.Settings.ApprovalHint}" FontSize="11"
+                   VerticalAlignment="Center" Opacity="0.6"
+                   Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <arc:Button x:Name="AiToolFast" Content="{codewf:I18n Localization.CView_Shell.Settings.ToolTierFast}" Variant="Ghost" Click="OnAiToolModeClicked" Tag="fast" />
+        <arc:Button x:Name="AiToolStandard" Content="{codewf:I18n Localization.CView_Shell.Settings.ToolTierStandard}" Variant="Ghost" Click="OnAiToolModeClicked" Tag="standard" />
+        <arc:Button x:Name="AiToolDeep" Content="{codewf:I18n Localization.CView_Shell.Settings.ToolTierDeep}" Variant="Ghost" Click="OnAiToolModeClicked" Tag="deep" />
+        <TextBlock Text="{codewf:I18n Localization.CView_Shell.Settings.ToolTierHint}" FontSize="11"
+                   VerticalAlignment="Center" Opacity="0.6"
+                   Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock Text="{codewf:I18n Localization.CView_Shell.Settings.RolePromptLabel}" FontSize="11" Opacity="0.7"
+                   Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+        <arc:Input MinHeight="60" MaxHeight="120" Text="{Binding AiRolePrompt}"
+                   AcceptsReturn="True" TextWrapping="Wrap" MaxLength="800"
+                   PlaceholderText="{codewf:I18n Localization.CView_Shell.Settings.RolePromptWatermark}" />
+      </StackPanel>
+      <TextBlock Text="{codewf:I18n Localization.CView_Shell.Settings.AiTransportHint}"
+                 Opacity="0.6" FontSize="11"
+                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+    </StackPanel>
+  </Border>
+</UserControl>

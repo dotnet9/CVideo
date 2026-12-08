@@ -1,0 +1,33 @@
+<ArcWindow xmlns="https://github.com/avaloniaui"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:vm="using:CView.Shell.ViewModels"
+          xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+          xmlns:codewf="https://codewf.com"
+          xmlns:views="using:CVideo.App.Views"
+          x:Class="CVideo.App.MainWindow"
+          x:DataType="vm:ShellViewModel"
+          Title="{Binding Title}"
+          Icon="/Assets/logo.ico"
+          Width="1280" Height="820"
+          WindowStartupLocation="CenterScreen">
+
+  <!-- ArcWindow 自绘标题栏:PerMonitorV2 清单 + NativeControlHost(电视页)依赖此宿主。 -->
+  <ArcWindow.TitleBar>
+    <arc:TitleBar Title="{Binding Title}" >
+      <arc:TitleBar.Icon>
+        <Image Source="/Assets/logo.png" />
+      </arc:TitleBar.Icon>
+      <arc:TitleBar.RightContent>
+        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,8,0">
+          <arc:Input Width="220" Height="28" PlaceholderText="{codewf:I18n Localization.CView_Shell.Search.Placeholder}"
+                   Text="{Binding TitleSearch}"
+                   KeyDown="OnSearchKeyDown" />
+          <arc:Button Content="{codewf:I18n Localization.CView_Shell.Search.AskAi}" Height="28" Click="OnAskAiClicked"
+                  ToolTip.Tip="{codewf:I18n Localization.CView_Shell.Search.AskAiTip}" />
+        </StackPanel>
+      </arc:TitleBar.RightContent>
+    </arc:TitleBar>
+  </ArcWindow.TitleBar>
+  <views:ProductShellView />
+
+</ArcWindow>

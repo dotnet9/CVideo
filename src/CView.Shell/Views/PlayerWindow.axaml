@@ -1,0 +1,145 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CView.Shell.ViewModels"
+        xmlns:vlc="using:LibVLCSharp.Avalonia"
+        xmlns:views="using:CView.Shell.Views"
+        xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+        xmlns:codewf="https://codewf.com"
+        x:Class="CView.Shell.Views.PlayerWindow"
+        x:DataType="vm:PlayerViewModel"
+        Title="{Binding Title}"
+        Background="#0A0A0A"
+        Width="1280" Height="720">
+
+  <Window.Styles>
+    <Style Selector="TextBlock.lyric">
+      <Setter Property="Foreground" Value="#99FFFFFF" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+    <Style Selector="TextBlock.lyric.current">
+      <Setter Property="Foreground" Value="#FFD75A" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </Window.Styles>
+
+  <Panel>
+
+    <!-- 双宿主:libvlc 原生窗口宿主 / Arc 系统内核合成器画面,由会话类型切换可见性 -->
+    <views:ResilientVideoView x:Name="VideoHost" />
+    <arc:VideoSurface x:Name="ArcHost" IsVisible="False" />
+
+    <!-- 字幕 overlay:Arc 会话外挂字幕由界面渲染(vlc 的 slave 字幕在画面内) -->
+    <TextBlock Text="{Binding SubtitleText}"
+               IsVisible="{Binding HasSubtitle}"
+               HorizontalAlignment="Center" VerticalAlignment="Bottom"
+               Margin="0,0,0,120" MaxWidth="1000"
+               TextWrapping="Wrap" TextAlignment="Center"
+               Foreground="White" FontSize="18" FontWeight="Medium" />
+
+    <!-- 画中画迷你控制:仅画中画模式可见 -->
+    <StackPanel x:Name="PipControls" Orientation="Horizontal" Spacing="6"
+                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0"
+                IsVisible="{Binding IsPip}">
+      <arc:Button Content="⏯" Width="34" Command="{Binding ToggleCommand}" />
+      <arc:Button Content="{codewf:I18n Localization.CView_Shell.Player.PipExit}" Command="{Binding TogglePipCommand}" />
+    </StackPanel>
+
+    <!-- 进度条悬停缩略图预览(Arc 直读会话;抓帧由 ArcFrameGrabber 提供) -->
+    <Border x:Name="SeekPreview" IsHitTestVisible="False" IsVisible="False" ZIndex="30"
+            HorizontalAlignment="Left" VerticalAlignment="Bottom"
+            Padding="6" CornerRadius="8" Background="#EE111111">
+      <StackPanel Spacing="2">
+        <Image x:Name="ThumbImage" Width="176" Height="99" Stretch="Uniform" />
+        <TextBlock x:Name="ThumbTime" Foreground="#CCFFFFFF" FontSize="11" TextAlignment="Center" />
+      </StackPanel>
+    </Border>
+
+    <!-- 顶部:标题与进度;直播源带时移状态;画中画时隐藏 -->
+    <Border x:Name="TopBar" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0"
+            Padding="14,6" CornerRadius="16" Background="#AA111111">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="{Binding Title}" Foreground="White" MaxWidth="520"
+                   TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding PositionLabel}" Foreground="#99FFFFFF" />
+        <TextBlock Text="{Binding LiveLabel}" Foreground="#FF7FD0FF" FontWeight="SemiBold"
+                   IsVisible="{Binding IsLive}" />
+      </StackPanel>
+    </Border>
+
+    <!-- 直播时移条:HLS 频道可见 -->
+    <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0"
+            Padding="12,6" CornerRadius="16" Background="#AA111111"
+            IsVisible="{Binding IsLive}">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <arc:Button Content="⏪ 30s" Width="64" Command="{Binding ShiftBackCommand}"
+                CommandParameter="30" />
+        <arc:Button Content="{codewf:I18n Localization.CView_Shell.Player.ToLive}" Command="{Binding ShiftToLiveCommand}" />
+        <TextBlock Text="{Binding StatusHint}" VerticalAlignment="Center"
+                   Foreground="#99FFFFFF" MaxWidth="220" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
+    <!-- 歌词面板(M46):本地音频带 .lrc 旁挂或内嵌歌词时,右侧滚动逐行高亮 -->
+    <Border HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="300"
+            Margin="0,56,12,88" Padding="14,10" CornerRadius="12" Background="#CC141414"
+            IsVisible="{Binding HasLyrics}">
+      <ScrollViewer x:Name="LyricsScroller" VerticalScrollBarVisibility="Auto">
+        <ItemsControl ItemsSource="{Binding LyricLines}" Margin="0,10">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Classes="lyric" Classes.current="{Binding IsCurrent}" Text="{Binding Text}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+
+    <!-- 底部操作条:进度条 + 播放控制 + 音量/字幕/倍速/音轨/画面;画中画时隐藏 -->
+    <Border x:Name="BottomBar" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16"
+            Padding="14,8" CornerRadius="20" Background="#AA222222">
+      <StackPanel Spacing="6">
+        <arc:Slider x:Name="SeekSlider" Width="560" Minimum="0" Maximum="1000"
+                Value="{Binding SeekValue}" IsValueVisible="False"
+                PointerMoved="OnSeekSliderPointerMoved"
+                PointerExited="OnSeekSliderPointerExited"
+                PointerPressed="OnSeekPointerPressed"
+                PointerReleased="OnSeekPointerReleased" />
+        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+          <!-- 片头跳过(M42):探测到片头且仍在片头内时出现 -->
+          <arc:Button Content="{codewf:I18n Localization.CView_Shell.Player.SkipIntro}"
+                  Command="{Binding SkipIntroCommand}" IsVisible="{Binding ShowSkipIntro}" />
+          <arc:Button Content="{codewf:I18n Localization.CView_Shell.Player.NextEpisode}"
+                  Command="{Binding PlayNextEpisodeCommand}" IsVisible="{Binding ShowNextEpisode}"
+                  ToolTip.Tip="{Binding NextEpisodeTitle}" />
+          <arc:Button x:Name="MuteButton" Content="{Binding MuteLabel}" Width="40"
+                  Command="{Binding ToggleMuteCommand}" />
+          <arc:Slider Width="90" Minimum="0" Maximum="1" Value="{Binding Volume}"
+                      IsValueVisible="False" VerticalAlignment="Center" />
+          <arc:Button Content="⏪10s" Width="64" Command="{Binding SeekByCommand}"
+                  CommandParameter="-10" />
+          <arc:Button Content="⏯" Width="40" Command="{Binding ToggleCommand}" />
+          <arc:Button Content="⏩10s" Width="64" Command="{Binding SeekByCommand}"
+                  CommandParameter="10" />
+          <arc:Button Content="⏹" Width="36" Command="{Binding StopCommand}" />
+          <arc:Button Content="{Binding EqLabel}" IsVisible="{Binding ShowEq}"
+                  Command="{Binding CycleEqCommand}" />
+          <arc:Button Content="{Binding SpeedLabel}" Width="64"
+                  Command="{Binding CycleSpeedCommand}" />
+          <arc:Button Content="{Binding AudioTrackLabel}" Width="120"
+                  Command="{Binding CycleAudioTrackCommand}" />
+          <arc:Button Content="{Binding SubtitleLabel}" Width="110"
+                  Command="{Binding CycleSubtitleTrackCommand}" />
+          <arc:Button Content="{Binding AspectLabel}" Width="90"
+                  Command="{Binding CycleAspectCommand}" />
+          <arc:Button x:Name="PipButton" Content="{codewf:I18n Localization.CView_Shell.Player.PipEnter}" Command="{Binding TogglePipCommand}" />
+          <arc:Button Content="{codewf:I18n Localization.CView_Shell.Player.Close}" Command="{Binding CloseCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+  </Panel>
+
+</Window>

@@ -1,0 +1,817 @@
+using System.Collections.ObjectModel;
+using CView.Infrastructure.Library;
+using CView.Infrastructure.Platform;
+using CView.Playback.Engine;
+using CView.Shell.ViewModels.Ai;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Lang = CView.Shell.Localization.Language;
+using Tr = CView.Shell.Localization.Tr;
+
+using CView.Shell.Product;
+using CView.Shell.Theming;
+
+namespace CView.Shell.ViewModels;
+
+/// <summary>产品身份:品牌文案、默认模块、恒开/可插拔模块集、MCP 端口与数据路径。三个薄壳 exe 各自声明。</summary>
+public sealed record ShellProduct(
+    string Id,
+    string Brand,
+    string WindowTitle,
+    string WelcomeTagline,
+    string WelcomeOpenLabel,
+    string WelcomeCreateLabel,
+    string WelcomeHint,
+    string WizardHeadline,
+    string DefaultModule,
+    IReadOnlyList<string> AlwaysModules,
+    IReadOnlyList<string> OptionalModules,
+    int DefaultMcpPort,
+    string? AuditPath = null,
+    string? SettingsFallbackPath = null,
+    string? AssetAssembly = null)
+{
+    /// <summary>向导勾选项;key 对应 ShellViewModel 的 Enable* 开关属性。</summary>
+    public IReadOnlyList<(string Key, string Label)> WizardLabels { get; init; } =
+        Array.Empty<(string, string)>();
+
+    /// <summary>产品中文展示名(窗口标题/欢迎页/设备桌面名)。</summary>
+    public string ChineseName { get; init; } = string.Empty;
+
+    /// <summary>产品数据根(%LocalAppData%/&lt;Brand&gt;;ShellProductFileLoader 装配时注入,模块经它落盘产品私有数据)。</summary>
+    public string DataRoot { get; init; } = string.Empty;
+
+    /// <summary>按产品需求预选的本地模型档(相纸 4B-VL / 包场 3B-VL / 卡带 1.5B;首次使用自动选)。</summary>
+    public string RecommendedModelId { get; init; } = string.Empty;
+
+    /// <summary>产品主题种子色(晨青/绛紫/珊瑚),Arc WithTheme 的 accent。</summary>
+    public string AccentHex { get; init; } = "#FFC46B";
+
+    /// <summary>产品默认外观(ShellAppearance.Light / Dark):用户没选过深浅时用它(卡带 = 原型默认的深色)。</summary>
+    public string DefaultAppearance { get; init; } = ShellAppearance.Light;
+
+    /// <summary>产品默认 AI 审批档(each / highrisk / auto):用户没选过审批档时用它(卡带 = 原型默认的「高危询问」)。</summary>
+    public string DefaultAiApproval { get; init; } = "each";
+
+    /// <summary>AI 欢迎页案例卡(按产品定制;缺省用 AiViewModel 内置的通用集)。</summary>
+    public IReadOnlyList<ShellWelcomeCase> WelcomeCases { get; init; } =
+        Array.Empty<ShellWelcomeCase>();
+}
+
+/// <summary>建库向导的模块勾选项(Label 展示,IsChecked 读写产品的 Enable* 开关)。</summary>
+public sealed partial class WizardOption : ObservableObject
+{
+    private readonly Func<bool> _get;
+    private readonly Action<bool> _set;
+
+    public WizardOption(string label, Func<bool> get, Action<bool> set)
+    {
+        Label = label;
+        _get = get;
+        _set = set;
+    }
+
+    public string Label { get; }
+
+    public bool IsChecked
+    {
+        get => _get();
+        set
+        {
+            _set(value);
+            OnPropertyChanged(nameof(IsChecked));
+        }
+    }
+}
+
+/// <summary>
+/// 侧栏导航项:分区头或行。行携带模块键(Tag)与 Lucide 图标名;
+/// 分区头携带模式色资源键(Accent)。
+/// </summary>
+public sealed partial class ShellNavItem : ObservableObject
+{
+    public ShellNavItem(string module, string label, string icon,
+        bool isSection = false, bool isSub = false, string? accent = null, double sectionTopSpacing = 18)
+    {
+        Module = module;
+        Label = label;
+        Icon = icon;
+        IsSection = isSection;
+        IsSub = isSub;
+        Accent = accent;
+        SectionTopSpacing = sectionTopSpacing;
+    }
+
+    /// <summary>模块键(导航 Tag);分区头为空串。</summary>
+    public string Module { get; }
+
+    public string Label { get; }
+
+    /// <summary>Lucide 图标名(如 Images / Clapperboard);分区头为空串。</summary>
+    public string Icon { get; }
+
+    public bool IsSection { get; }
+
+    /// <summary>子级行(库操作,缩进小字)。</summary>
+    public bool IsSub { get; }
+
+    /// <summary>分区头竖胶囊的模式色资源键(如 CViewModeGallery)。</summary>
+    public string? Accent { get; }
+
+    /// <summary>分区头标题的上边距(卡带原型 .nav-label:首区 8 / 后续区 24;缺省 18 维持其余产品现状)。</summary>
+    public double SectionTopSpacing { get; }
+
+    /// <summary>当前是否高亮(分区头恒 false)。</summary>
+    [ObservableProperty]
+    public partial bool IsSelected { get; set; }
+}
+
+/// <summary>
+/// 壳层状态:模块导航与开关、播放管线(图库视频/影院/电视/网盘汇入)、
+/// 设置持久化、AI/MCP/本地模型装配。产品外壳(图库/影视/音乐)继承后
+/// 只补各自模块的装配与视图,共享层不再感知产品差异。
+/// </summary>
+public partial class ShellViewModel : ObservableObject
+{
+    protected readonly ILibrarySessionFactory _sessionFactory;
+    protected readonly Func<VideoPlayerSession> _playerFactory;
+    protected readonly SettingsStore _settings;
+
+    protected ILibrarySession? _session;
+    protected CView.Infrastructure.Intelligence.AiTools? _aiTools;
+
+    protected IReadOnlyList<string> _enabledModules = AppSettings.AllModules;
+
+    /// <summary>产品身份(品牌/模块集/端口);由宿主注入。</summary>
+    public ShellProduct Product { get; }
+
+    public ShellViewModel(
+        ShellProduct product,
+        ILibrarySessionFactory sessionFactory,
+        Func<VideoPlayerSession> playerFactory,
+        SettingsStore settings)
+    {
+        Product = product;
+        _sessionFactory = sessionFactory;
+        _playerFactory = playerFactory;
+        _settings = settings;
+        LocalLlm = new LocalLlmViewModel(new CView.Infrastructure.Intelligence.LocalLlmRuntime(), this);
+        // 审计日志落产品数据根;产品配置显式指定 AuditPath 时优先(DataRoot 空 = Snaps/测试态,回落服务默认)。
+        var auditPath = product.AuditPath
+            ?? (string.IsNullOrEmpty(product.DataRoot) ? null : Path.Combine(product.DataRoot, "mcp-audit.jsonl"));
+        var mcpAudit = auditPath is null
+            ? new CView.Infrastructure.Mcp.McpOperationAuditService()
+            : new CView.Infrastructure.Mcp.McpOperationAuditService(auditPath);
+        var mcpGate = new UiMcpConfirmationGate();
+        var mcpDispatcher = new CView.Infrastructure.Mcp.CViewMcpToolDispatcher(
+            () => _aiTools,
+            () => _session?.PhotoRoot,
+            () => Mcp.CommittedConfig.RequireConfirmation,
+            mcpGate,
+            mcpAudit,
+            ProductToolModules());
+        var mcpHost = new CView.Infrastructure.Mcp.CViewMcpServerHost(() => Mcp.CommittedConfig, mcpDispatcher);
+        Mcp = new McpViewModel(settings, mcpHost, mcpGate);
+        Appearance = new AppearancePreference(settings, product.DefaultAppearance);
+        AiApprovalMode = CView.Infrastructure.Intelligence.AiPolicy.NormalizeApprovalMode(product.DefaultAiApproval);
+        CurrentModule = product.DefaultModule;
+        Title = string.IsNullOrWhiteSpace(product.ChineseName) ? product.Brand : product.ChineseName;
+        RebuildNavItems();
+    }
+
+    /// <summary>播放会话就绪;视频资产走这里(图库视频/影院/电视/网盘)。</summary>
+    public event EventHandler<PlayerViewModel>? PlayerReady;
+
+    /// <summary>外壳弹出欢迎窗(首次启动 / 手动打开)。</summary>
+    public event EventHandler? RequestWelcome;
+
+    /// <summary>图库就绪(欢迎窗据此关闭)。</summary>
+    public event EventHandler? LibraryOpened;
+
+    // —— 当前库的各模块数据库(没开库为 null) ——
+
+    /// <summary>当前库的电视库。</summary>
+    public CView.Infrastructure.TV.TVDatabase? TV => _session?.TV;
+
+    /// <summary>当前库的影院库。</summary>
+    public CView.Infrastructure.Cinema.CinemaDatabase? Cinema => _session?.Cinema;
+
+    /// <summary>当前库的网络资源库。</summary>
+    public CView.Infrastructure.Resources.ResourceDatabase? Resources => _session?.Resources;
+
+    /// <summary>当前库的播放进度库。</summary>
+    public CView.Infrastructure.Playback.PlaybackProgressStore? Playback => _session?.Playback;
+
+    /// <summary>应用级设置存取(影院读 TMDB Key)。</summary>
+    public SettingsStore Settings => _settings;
+
+    /// <summary>深浅外观偏好:启动套用、切换落盘;标题栏月亮钮与设置页「主题」行都以它为准。</summary>
+    public AppearancePreference Appearance { get; }
+
+    /// <summary>当前库会话;没开库为 null。</summary>
+    public ILibrarySession? Session => _session;
+
+    /// <summary>本地语言模型(一键装 Ollama 运行时 + Qwen,应用级,不随图库)。</summary>
+    public LocalLlmViewModel LocalLlm { get; }
+
+    /// <summary>MCP 服务(把助手工具暴露给外部 AI 客户端,应用级)。</summary>
+    public McpViewModel Mcp { get; }
+
+    [ObservableProperty]
+    public partial string CurrentModule { get; set; }
+
+    [ObservableProperty]
+    public partial string Title { get; set; }
+
+    [ObservableProperty]
+    public partial string StatusLine { get; set; } = Tr.R(Lang.Main.InitialStatus);
+
+    [ObservableProperty]
+    public partial bool IsBusy { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasLibrary { get; set; }
+
+    // —— 壳层设置(欢迎页/设置页共用) ——
+
+    /// <summary>产品是否带图库模块(欢迎窗的恒开勾选行显隐)。</summary>
+    public bool HasGalleryModule => IsProductModule("gallery");
+
+    /// <summary>欢迎窗恒开勾选行文案;无图库模块返回空串(行隐藏)。</summary>
+    public string GalleryRowLabel => HasGalleryModule ? Tr.R(Lang.Welcome.GalleryRow) : string.Empty;
+
+    [ObservableProperty]
+    public partial bool EnableTv { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool EnableCinema { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool EnableResource { get; set; } = true;
+
+    /// <summary>网络影院模块开关(CMS 源聚合海报墙)。</summary>
+    [ObservableProperty]
+    public partial bool EnableNetworkCinema { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool EnableAi { get; set; } = true;
+
+    /// <summary>AI 接口地址(设置页;DeepSeek/Kimi/GLM/Ollama 预设在设置页一键填)。</summary>
+    [ObservableProperty]
+    public partial string AiBaseUrl { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string AiApiKey { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string AiModel { get; set; } = string.Empty;
+
+    /// <summary>写操作审批档:each 逐项 / highrisk 仅高危 / auto 全免(轨迹仍全量可见);用户没选过 = 产品默认(Product.DefaultAiApproval)。</summary>
+    [ObservableProperty]
+    public partial string AiApprovalMode { get; set; } = "each";
+
+    /// <summary>AI 工具档:fast 快速 / standard 标准 / deep 深度(件数随产品目录)。</summary>
+    [ObservableProperty]
+    public partial string AiToolMode { get; set; } = "standard";
+
+    /// <summary>角色提示词(≤800 字;空 = 默认)。</summary>
+    [ObservableProperty]
+    public partial string AiRolePrompt { get; set; } = string.Empty;
+
+    /// <summary>AI 浮窗展开状态(右下角悬浮按钮点击展开对话)。</summary>
+    [ObservableProperty]
+    public partial bool IsAiDockOpen { get; set; }
+
+    /// <summary>标题栏搜索输入(回车=功能搜索;「问 AI」=发助手浮窗)。</summary>
+    [ObservableProperty]
+    public partial string TitleSearch { get; set; } = string.Empty;
+
+    /// <summary>缩略图档位:0 省空间 / 1 均衡 / 2 大空间(随建库记录,后续单元接线渲染)。</summary>
+    [ObservableProperty]
+    public partial int ThumbProfileIndex { get; set; } = 1;
+
+    public bool ShowSettings => CurrentModule == "settings";
+
+    // —— 欢迎窗/建库向导文案(产品注入) ——
+
+    public string WelcomeWindowTitle => $"{Product.ChineseName} {Product.Brand} · {Product.WindowTitle}";
+    public string WelcomeBrand => Product.ChineseName;
+
+    /// <summary>产品标语(欢迎窗副标题)。</summary>
+    public string ProductSlogan => Product.WelcomeTagline;
+    public string WelcomeTagline => Product.WelcomeTagline;
+    public string WelcomeOpenLabel => Product.WelcomeOpenLabel;
+    public string WelcomeCreateLabel => Product.WelcomeCreateLabel;
+    public string WelcomeHint => Product.WelcomeHint;
+    public string WizardHeadline => Product.WizardHeadline;
+
+    /// <summary>向导勾选项(按产品 WizardLabels 生成,IsChecked 双向接 Enable* 开关)。</summary>
+    public IReadOnlyList<WizardOption> WizardOptions { get; private set; } = [];
+
+    /// <summary>有无可选模块勾选(无则向导只剩标题与创建钮,音乐产品即此形态)。</summary>
+    public bool HasWizardOptions => WizardOptions.Count > 0;
+
+    /// <summary>产品模块集(恒开 + 可插拔)里有没有某模块。</summary>
+    public bool IsProductModule(string key) =>
+        Product.AlwaysModules.Contains(key) || Product.OptionalModules.Contains(key);
+
+    /// <summary>产品的 AI/MCP 工具模块集;产品外壳按需收窄(默认 null = 全目录)。</summary>
+    public virtual IReadOnlySet<CView.Infrastructure.Intelligence.AiToolModule>? ProductToolModules() => null;
+
+    /// <summary>
+    /// 能力边界:设置页模块开关的运行时交集推给助手(关掉的模块,工具/提示词一起消失)。
+    /// </summary>
+    public void PushAiRuntimeBoundary()
+    {
+        if (AiModule is null)
+        {
+            return;
+        }
+
+        var set = new HashSet<CView.Infrastructure.Intelligence.AiToolModule>();
+        foreach (var (key, module) in new[]
+                 {
+                     ("gallery", CView.Infrastructure.Intelligence.AiToolModule.Gallery),
+                     ("cinema", CView.Infrastructure.Intelligence.AiToolModule.Cinema),
+                     ("netcinema", CView.Infrastructure.Intelligence.AiToolModule.NetCinema),
+                     ("resources", CView.Infrastructure.Intelligence.AiToolModule.Resource),
+                     ("tv", CView.Infrastructure.Intelligence.AiToolModule.Tv),
+                     ("music", CView.Infrastructure.Intelligence.AiToolModule.Music),
+                 })
+        {
+            if (IsModuleEnabled(key))
+            {
+                set.Add(module);
+            }
+        }
+
+        var product = ProductToolModules();
+        if (product is not null)
+        {
+            set.IntersectWith(product);
+        }
+
+        AiModule.ApplyRuntimeModules(set);
+    }
+
+    private void RebuildWizardOptions()
+    {
+        WizardOptions = Product.WizardLabels
+            .Select(o => new WizardOption(o.Label, () => EnableOf(o.Key), v => SetEnableOf(o.Key, v)))
+            .ToList();
+        OnPropertyChanged(nameof(WizardOptions));
+    }
+
+    private bool EnableOf(string key) => key switch
+    {
+        "tv" => EnableTv,
+        "cinema" => EnableCinema,
+        "netcinema" => EnableNetworkCinema,
+        "resources" => EnableResource,
+        "ai" => EnableAi,
+        _ => true,
+    };
+
+    private void SetEnableOf(string key, bool value)
+    {
+        switch (key)
+        {
+            case "tv": EnableTv = value; break;
+            case "cinema": EnableCinema = value; break;
+            case "netcinema": EnableNetworkCinema = value; break;
+            case "resources": EnableResource = value; break;
+            case "ai": EnableAi = value; break;
+        }
+    }
+
+    /// <summary>当前库根目录(设置页展示)。</summary>
+    public string? LibraryPath => _session?.PhotoRoot;
+
+    /// <summary>侧栏顶部库卡显隐(产品可覆写;音乐产品不显示,源导航走下方列表)。</summary>
+    public virtual bool ShowLibraryCard => true;
+
+    /// <summary>侧栏顶部库卡主行(产品可覆写;音乐产品显示「本地音乐」而非完整路径)。</summary>
+    public virtual string LibraryCardTitle => LibraryLabel;
+
+    /// <summary>侧栏顶部库卡图标(Lucide kind;产品可覆写)。</summary>
+    public virtual string LibraryCardIcon => "Images";
+
+    /// <summary>侧栏图库卡标题;未开库走资源兜底文案。</summary>
+    public string LibraryLabel => string.IsNullOrWhiteSpace(LibraryPath)
+        ? Tr.R(Lang.Sidebar.LibraryEmpty)
+        : LibraryPath;
+
+    /// <summary>库根目录状态行(设置页展示,已本地化)。</summary>
+    public string LibraryStatusLine => string.IsNullOrWhiteSpace(LibraryPath)
+        ? Localization.Tr.R(Localization.Language.Settings.LibraryNone)
+        : Localization.Tr.F(Localization.Language.Settings.LibraryCurrent, LibraryPath);
+
+    partial void OnCurrentModuleChanged(string value)
+    {
+        OnPropertyChanged(nameof(ShowGallery));
+        OnPropertyChanged(nameof(ShowTV));
+        OnPropertyChanged(nameof(ShowCinema));
+        OnPropertyChanged(nameof(ShowResource));
+        OnPropertyChanged(nameof(ShowNetworkCinema));
+        OnPropertyChanged(nameof(ShowAi));
+        OnPropertyChanged(nameof(ShowMusic));
+        OnPropertyChanged(nameof(ShowSettings));
+        foreach (var item in NavItems)
+        {
+            item.IsSelected = item.Module == value;
+        }
+    }
+
+    public bool IsModuleEnabled(string module) => _enabledModules.Contains(module);
+
+    public bool ShowGallery => CurrentModule == "gallery" && IsModuleEnabled("gallery");
+    public bool ShowTV => CurrentModule == "tv" && IsModuleEnabled("tv");
+    public bool ShowCinema => CurrentModule == "cinema" && IsModuleEnabled("cinema");
+    public bool ShowResource => CurrentModule == "resources" && IsModuleEnabled("resources");
+    public bool ShowNetworkCinema => CurrentModule == "netcinema" && IsModuleEnabled("netcinema");
+    public bool ShowAi => CurrentModule == "ai" && IsModuleEnabled("ai");
+    public bool ShowMusic => CurrentModule == "music" && IsModuleEnabled("music");
+
+    // —— 侧栏导航(数据驱动;产品外壳重写 BuildNavItems 定自家结构) ——
+
+    /// <summary>侧栏导航项(分区头与行混排,顺序即显示顺序)。</summary>
+    public IReadOnlyList<ShellNavItem> NavItems { get; private set; } = [];
+
+    protected void RebuildNavItems()
+    {
+        var items = BuildNavItems();
+        foreach (var item in items)
+        {
+            item.IsSelected = item.Module == CurrentModule;
+        }
+
+        NavItems = items;
+        OnPropertyChanged(nameof(NavItems));
+    }
+
+    /// <summary>
+    /// 高亮侧栏动作项(浏览型动作如在线源直达:Module=action:* 不参与 CurrentModule 匹配,
+    /// 动作执行后由产品外壳显式点名;后续模块导航经 CurrentModule 赋值自然清掉)。
+    /// </summary>
+    public void HighlightNavItem(string module)
+    {
+        foreach (var item in NavItems)
+        {
+            item.IsSelected = item.Module == module;
+        }
+    }
+
+    protected virtual List<ShellNavItem> BuildNavItems() => [];
+
+    /// <summary>侧栏动作键(以 action: 前缀的子级行)由产品 VM 解释;壳层默认无动作。</summary>
+    public virtual void RunSidebarAction(string action)
+    {
+    }
+
+    /// <summary>把界面上的模块勾选/档位/密钥落盘并即时生效。</summary>
+    public void SaveAppSettings()
+    {
+        // 恒开模块全进清单;可插拔模块按勾选。
+        var modules = Product.AlwaysModules.ToList();
+        foreach (var key in Product.OptionalModules)
+        {
+            if (EnableOf(key))
+            {
+                modules.Add(key);
+            }
+        }
+
+        _enabledModules = modules;
+        _settings.Save(WithShellSettings(LibraryPath, modules, ThumbProfileKey));
+        if (CurrentModule is "tv" or "cinema" && !IsModuleEnabled(CurrentModule))
+        {
+            CurrentModule = "gallery";
+        }
+        else
+        {
+            OnPropertyChanged(nameof(ShowTV));
+            OnPropertyChanged(nameof(ShowCinema));
+        }
+    }
+
+    /// <summary>缩略图档位在设置文件里的键(空间优先 / 均衡 / 画质优先)。</summary>
+    private string ThumbProfileKey => ThumbProfileIndex switch
+    {
+        0 => "space",
+        2 => "big",
+        _ => "balanced",
+    };
+
+    /// <summary>
+    /// 已落盘的设置 + 壳层当前拥有的字段(库路径/模块开关/档位/接口/角色提示词/MCP/语言)。
+    /// 必须基于已落盘记录改:整体重建 AppSettings 会把外观、音量、桌面歌词、窗口位置这些别处维护的偏好
+    /// 悄悄清回默认值——开一次库、保存一次通用设置就丢一次。
+    /// </summary>
+    private AppSettings WithShellSettings(string? libraryPath, IReadOnlyList<string> modules, string thumbProfile)
+    {
+        var role = AiRolePrompt.Trim();
+        return _settings.Load() with
+        {
+            LastLibraryPath = libraryPath,
+            TmdbApiKey = TmdbApiKeyForSettings(),
+            EnabledModules = modules,
+            ThumbProfile = thumbProfile,
+            AiBaseUrl = AiBaseUrl.Trim(),
+            AiApiKey = AiApiKey.Trim(),
+            AiModel = AiModel.Trim(),
+            AiAutoApprove = false,
+            AiApprovalMode = AiApprovalMode,
+            AiToolMode = AiToolMode,
+            AiRolePrompt = role.Length == 0 ? null : role[..Math.Min(800, role.Length)],
+            LocalLlmEnabled = LocalLlm.Runtime.IsEnabled,
+            LocalLlmModel = LocalLlm.Runtime.SelectedOptionId,
+            McpEnabled = Mcp.CommittedConfig.Enabled,
+            McpPort = Mcp.CommittedConfig.Port,
+            McpToken = Mcp.CommittedConfig.Token,
+            McpRequireConfirmation = Mcp.CommittedConfig.RequireConfirmation,
+            Language = LanguagePreference,
+        };
+    }
+
+    /// <summary>设置里的 TMDB Key 读回;产品外壳重写为读影院模块的即时值。</summary>
+    protected virtual string? TmdbApiKeyForSettings() => _settings.Load().TmdbApiKey;
+
+    /// <summary>从设置文件载入模块开关与档位(启动时调用一次)。</summary>
+    public void LoadAppSettings()
+    {
+        var app = _settings.Load();
+        // 产品恒开模块无条件并入(旧版本/跨产品迁移的设置脏数据不得关掉产品本体)。
+        _enabledModules = app.Modules.Union(Product.AlwaysModules).ToList();
+        EnableTv = _enabledModules.Contains("tv");
+        EnableCinema = _enabledModules.Contains("cinema");
+        EnableResource = _enabledModules.Contains("resources");
+        EnableNetworkCinema = _enabledModules.Contains("netcinema");
+        EnableAi = _enabledModules.Contains("ai");
+        RebuildWizardOptions();
+        ThumbProfileIndex = app.ThumbProfile switch
+        {
+            "space" => 0,
+            "big" => 2,
+            _ => 1,
+        };
+        AiBaseUrl = app.AiBaseUrl ?? string.Empty;
+        AiApiKey = app.AiApiKey ?? string.Empty;
+        AiModel = app.AiModel ?? string.Empty;
+        AiApprovalMode = CView.Infrastructure.Intelligence.AiPolicy.NormalizeApprovalMode(
+            app.AiApprovalMode, app.AiAutoApprove, Product.DefaultAiApproval);
+        AiToolMode = CView.Infrastructure.Intelligence.AiPolicy.NormalizeToolMode(app.AiToolMode);
+        AiRolePrompt = app.AiRolePrompt ?? string.Empty;
+        LocalLlm.LoadFromSettings(app);
+        LanguagePreference = string.IsNullOrEmpty(app.Language) ? "zh-CN" : app.Language;
+        Localization.LangBootstrap.SetCulture(LanguagePreference);
+        RebuildNavItems();
+        PushAiRuntimeBoundary();
+        // 外观:读上次选的深浅套到主题(没选过 = 产品默认)。
+        Appearance.Initialize();
+    }
+
+    /// <summary>界面语言偏好(zh-CN / en-US);设置页语言选择器读写。</summary>
+    [ObservableProperty]
+    public partial string LanguagePreference { get; set; } = "zh-CN";
+
+    public bool IsChineseLanguage => LanguagePreference == "zh-CN";
+
+    /// <summary>切换界面语言:即时生效(XAML 标记扩展绑 Culture 热刷新),重建导航标签并落盘。</summary>
+    [RelayCommand]
+    public async Task ApplyLanguage(string culture)
+    {
+        if (string.IsNullOrWhiteSpace(culture) || culture == LanguagePreference)
+        {
+            return;
+        }
+
+        LanguagePreference = culture;
+        Localization.LangBootstrap.SetCulture(culture);
+        OnPropertyChanged(nameof(IsChineseLanguage));
+        // XAML 标记扩展绑 Culture 即时热刷新;VM 生成的标签/芯片/可见墙等待子类重算完再落盘。
+        await RaiseLanguageChanged();
+        // 只落语言偏好,不把设置页未保存的草稿一起写盘。
+        var app = _settings.Load();
+        _settings.Save(app with { Language = culture });
+    }
+
+    /// <summary>界面语言切换后触发;订阅方(如窗口级组件)可在此重译自身快照文案。</summary>
+    public event EventHandler? LanguageChanged;
+
+    /// <summary>语言切换核心:基类刷新导航/库状态行/本地模型推荐,子类覆写刷自家模块。</summary>
+    protected virtual Task OnLanguageChanged()
+    {
+        _ = LocalLlm.RefreshAsync();
+        return Task.CompletedTask;
+    }
+
+    private async Task RaiseLanguageChanged()
+    {
+        RebuildNavItems();
+        OnPropertyChanged(nameof(LibraryStatusLine));
+        await OnLanguageChanged();
+        LanguageChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    partial void OnLanguagePreferenceChanged(string value) => OnPropertyChanged(nameof(IsChineseLanguage));
+
+    /// <summary>打开欢迎窗。</summary>
+    [RelayCommand]
+    private void OpenWelcome() => RequestWelcome?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>打开图库完成后通知(欢迎窗关闭)。</summary>
+    protected void NotifyLibraryOpened() => LibraryOpened?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>切模块;没开库提示;模块开关在设置里控制;产品钩子先行。</summary>
+    public async Task NavigateToAsync(string module)
+    {
+        if (module is not ("gallery" or "settings") && _session is null)
+        {
+            StatusLine = Tr.R(Lang.Main.NeedLibrary);
+            return;
+        }
+
+        if (module is not ("gallery" or "settings") && !IsModuleEnabled(module))
+        {
+            StatusLine = Tr.R(Lang.Main.ModuleParked);
+            return;
+        }
+
+        await OnNavigateModuleAsync(module);
+        CurrentModule = module;
+    }
+
+    /// <summary>导航前置钩子(如影院导入影片目录);产品外壳按需重写。</summary>
+    protected virtual Task OnNavigateModuleAsync(string module) => Task.CompletedTask;
+
+    /// <summary>打开 AI 浮窗(可选带一句要发的提问)。</summary>
+    public async Task OpenAiDockAsync(string? question = null)
+    {
+        IsAiDockOpen = true;
+        AiModule?.RefreshSourceHeadline(); // 来源小字按当下设置重算(设置页改完回来即反映)
+        if (!string.IsNullOrWhiteSpace(question) && AiModule is not null)
+        {
+            AiModule.Input = question.Trim();
+            await AiModule.SendCommand.ExecuteAsync(null);
+        }
+    }
+
+    /// <summary>打开 AI 浮窗并预填草稿(播放页「问问 AI」;不自动发送,用户可改,M96)。</summary>
+    public void OpenAiDockDraft(string draft)
+    {
+        IsAiDockOpen = true;
+        AiModule?.RefreshSourceHeadline();
+        if (AiModule is { } ai && draft.Length > 0)
+        {
+            ai.Input = draft;
+        }
+    }
+
+    /// <summary>收起 AI 浮窗。</summary>
+    [RelayCommand]
+    private void CloseAiDock() => IsAiDockOpen = false;
+
+    /// <summary>打开 AI 浮窗(FAB 点击):来源小字按当下设置重算。</summary>
+    [RelayCommand]
+    private void OpenAiDock()
+    {
+        IsAiDockOpen = true;
+        AiModule?.RefreshSourceHeadline();
+    }
+
+    /// <summary>标题栏搜索:回车走产品功能搜索;空查询也路由(音乐产品借此清除曲库筛选)。</summary>
+    [RelayCommand]
+    private async Task SubmitTitleSearchAsync()
+    {
+        var query = TitleSearch.Trim();
+        await RouteSearchAsync(query);
+    }
+
+    /// <summary>标题栏「问 AI」:展开浮窗并把问题直接发给助手。</summary>
+    [RelayCommand]
+    private async Task AskAiAsync()
+    {
+        var query = TitleSearch.Trim();
+        TitleSearch = string.Empty;
+        await OpenAiDockAsync(query.Length == 0 ? null : query);
+    }
+
+    /// <summary>功能搜索路由:产品外壳各自落到自家模块搜索(图库关键词/网络影院/曲库)。</summary>
+    public virtual async Task RouteSearchAsync(string query)
+    {
+        await NavigateToAsync(Product.DefaultModule);
+    }
+
+    /// <summary>导航后的扫描钩子:图库产品重写为首扫 + 首页加载。</summary>
+    protected virtual Task OnLibraryOpenedAsync() => Task.CompletedTask;
+
+    /// <summary>侧栏「重新扫描」;图库产品重写,其余产品无操作。</summary>
+    public virtual Task RescanAsync() => Task.CompletedTask;
+
+    /// <summary>侧栏「切换库文件夹」按钮文案;产品可改。</summary>
+    public virtual string ChooseLibraryLabel => Tr.R(Lang.Main.ChooseLibrary);
+
+    /// <summary>开库:切会话 → 产品装配模块 → 产品首扫 → 设置落盘 → 通知就绪。</summary>
+    public async Task OpenLibraryAsync(string photoRoot)
+    {
+        IsBusy = true;
+        try
+        {
+            SwitchLibrary(photoRoot);
+            await OnLibraryOpenedAsync();
+            _settings.Save(WithShellSettings(photoRoot, _enabledModules.ToList(), ThumbProfileKey));
+            LoadAppSettings();
+            NotifyLibraryOpened();
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>启动时静默恢复上次图库;失败不拦启动。</summary>
+    public async Task OpenLastLibraryAsync()
+    {
+        var last = _settings.Load().LastLibraryPath;
+        if (last is not null && Directory.Exists(last))
+        {
+            await OpenLibraryAsync(last);
+        }
+    }
+
+    /// <summary>切库:建会话 → 产品装配模块 → 数据库属性通知。</summary>
+    protected virtual void SwitchLibrary(string photoRoot)
+    {
+        _session = _sessionFactory.Create(photoRoot);
+        HasLibrary = true;
+        ConstructModules();
+        OnPropertyChanged(nameof(Playback));
+        OnPropertyChanged(nameof(Cinema));
+        OnPropertyChanged(nameof(Resources));
+        OnPropertyChanged(nameof(TV));
+        OnPropertyChanged(nameof(LibraryPath));
+        OnPropertyChanged(nameof(LibraryLabel));
+        OnPropertyChanged(nameof(LibraryStatusLine));
+    }
+
+    /// <summary>AI 助手模块(产品外壳覆写;能力边界推送经此)。</summary>
+    public virtual AiViewModel? AiModule { get; set; }
+
+    /// <summary>产品装配点:开库后构建自家模块视图模型(电视/影院/AI 等)。</summary>
+    protected virtual void ConstructModules()
+    {
+    }
+
+    // —— 统一播放管线:各产品的视频入口都汇到这里,内核由 PlaybackRouter 选型 ——
+
+    /// <summary>统一视频播放入口;forceVlc 用于失败重开。</summary>
+    protected void PlayFile(string title, string filePath) => PlayFile(title, filePath, forceVlc: false);
+
+    protected void PlayFile(string title, string filePath, bool forceVlc)
+    {
+        var session = _session;
+        if (session is null)
+        {
+            return;
+        }
+
+        var resume = session.Playback.GetResumable(filePath)?.PositionMs ?? 0;
+        _ = OpenLocalAsync(title, new Uri(filePath), resume,
+            (position, duration) => _session?.Playback.Save(filePath, position, duration), forceVlc);
+    }
+
+    /// <summary>起播收尾:路由选内核后发 PlayerReady(await 后回到 UI 上下文)。</summary>
+    private async Task OpenLocalAsync(string title, Uri source, long resume,
+        Action<long, long>? persist, bool forceVlc = false)
+    {
+        var player = await PlayerViewModel.CreateAsync(
+            _playerFactory, title, source, resume, persist, forceVlc: forceVlc,
+            introAutoSkip: Settings.Load().IntroAutoSkip);
+        PlayerReady?.Invoke(this, player);
+    }
+
+    /// <summary>直播电视起播:固定 libvlc(MF 不接 HLS),时移版播放器,不落播放进度。
+    /// M45:带同名频道备用线路,起播失败播放器自动换线(关当前窗→用剩余线路重开)。</summary>
+    protected void PlayLiveTv(string title, string url, IReadOnlyList<string>? alternateUrls = null)
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        _ = OpenLiveTvAsync(title, url, alternateUrls);
+    }
+
+    private async Task OpenLiveTvAsync(string title, string url, IReadOnlyList<string>? alternateUrls = null)
+    {
+        var player = await PlayerViewModel.CreateAsync(_playerFactory, title, new Uri(url), isLive: true);
+        if (alternateUrls is { Count: > 0 })
+        {
+            var rest = alternateUrls.Skip(1).ToList();
+            player.AttachLiveReopen(() => OpenLiveTvAsync(title, alternateUrls[0], rest));
+        }
+
+        PlayerReady?.Invoke(this, player);
+    }
+
+}

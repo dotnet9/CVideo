@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 播放内核:直连判定、双后端会话(Vlc/Arc)、字幕解析。
+       IPlaybackSession 纯 BCL;Arc 会话用 TKCode.Arc.Video 的非可视 API(IVideoPlayer),
+       该包传递依赖 Avalonia 但不引入任何可视控件。 -->
+  <PropertyGroup>
+    <TargetFrameworks Condition="'$(CVIEW_MOBILE)' == 'true'">net11.0;net11.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="'$(CVIEW_MOBILE)' != 'true'">net11.0</TargetFrameworks>
+    <Description>播放内核:引擎抽象、ffmpeg 管道、字幕解析;不依赖 UI。</Description>
+    <!-- Arc 帧抓取器逐行拷贝 CPU 帧用固定指针 -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LibVLCSharp" />
+    <!-- Android 原生 libvlc(移动端播放内核;桌面用 VideoLAN.LibVLC.Windows) -->
+    <PackageReference Include="VideoLAN.LibVLC.Android" Condition="'$(TargetFramework)' == 'net11.0-android'" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="TKCode.Arc.Video" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CView.Core\CView.Core.csproj" />
+  </ItemGroup>
+
+</Project>

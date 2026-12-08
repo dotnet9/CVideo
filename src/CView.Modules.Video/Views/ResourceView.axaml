@@ -1,0 +1,240 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CView.Modules.Video.ViewModels"
+             xmlns:content="using:CView.Content.Resources"
+             xmlns:infra="using:CView.Infrastructure.Resources"
+             xmlns:views="using:CView.Modules.Video.Views"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:codewf="https://codewf.com"
+             x:Class="CView.Modules.Video.Views.ResourceView"
+             x:DataType="vm:ResourceViewModel">
+
+  <Grid ColumnDefinitions="280,*" Margin="12" ColumnSpacing="12">
+
+    <!-- 左:站点管理 -->
+    <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="8">
+      <TextBlock Grid.Row="0" Text="{codewf:I18n Localization.CView_Video.Resource.SitesTitle}" FontSize="15" FontWeight="SemiBold"
+                 Foreground="{arc:ArcDesignTokenResource Foreground}" />
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <ItemsControl ItemsSource="{Binding Sources}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="infra:ResourceSource">
+              <arc:Button Variant="Ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                          Click="OnSourceClicked" Margin="0,2">
+                <!-- 站点右键菜单:挂 Arc 菜单(应用只挂 Arc 主题,原生 ContextMenu 没有控件模板、画不出来) -->
+                <arc:ContextMenu.Menu>
+                  <arc:MenuSurface ItemClicked="OnDeleteSourceMenuItemClicked">
+                    <arc:MenuEntry Header="{codewf:I18n Localization.CView_Video.Resource.DeleteSiteMenu}" />
+                  </arc:MenuSurface>
+                </arc:ContextMenu.Menu>
+                <arc:Button.Variant>
+                  <MultiBinding Converter="{x:Static views:SelectedVariantConverter.Instance}" x:CompileBindings="False">
+                    <Binding Path="." />
+                    <Binding Path="DataContext.SelectedSource" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                  </MultiBinding>
+                </arc:Button.Variant>
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                             Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                  <TextBlock Text="{Binding ApiUrl}" Opacity="0.6" FontSize="11"
+                             TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </arc:Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <StackPanel Grid.Row="2" Spacing="6">
+        <arc:Input PlaceholderText="{codewf:I18n Localization.CView_Video.Resource.SiteNamePlaceholder}" Text="{Binding NewName}" />
+        <arc:Input PlaceholderText="https://site/api.php/provide/vod/" Text="{Binding NewUrl}" />
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Resource.SaveSite}" Command="{Binding SaveSourceCommand}" />
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Resource.Delete}" Variant="Ghost" Command="{Binding DeleteSourceCommand}" />
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Resource.WatchLater}" Variant="Secondary" Command="{Binding ShowBookmarksCommand}" />
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Resource.Follow}" Variant="Secondary" Command="{Binding ShowFollowsCommand}" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Follows}" IsVisible="{Binding HasFollows}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ResourceActorViewModel">
+              <arc:Button Margin="0,0,6,6" Variant="Secondary" Size="Small"
+                          Content="{Binding Name}" Command="{Binding OpenCommand}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Resource.ListImport}" Variant="Ghost" Click="OnSourcesImportClicked" />
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Resource.ListExport}" Variant="Ghost" Click="OnSourcesExportClicked" />
+        </StackPanel>
+      </StackPanel>
+      <TextBlock Grid.Row="3" Text="{Binding StatusLine}" TextWrapping="Wrap" FontSize="11"
+                 Opacity="0.7"
+                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+    </Grid>
+
+    <!-- 右:分类 + 海报墙 + 详情 -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+
+      <DockPanel Grid.Row="0" LastChildFill="False">
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
+          <arc:Input Width="220" PlaceholderText="{codewf:I18n Localization.CView_Video.Resource.SearchPlaceholder}" Text="{Binding SearchText}" />
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Resource.Search}" Command="{Binding SearchCommand}" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Resource.PrevPage}" Variant="Ghost" Command="{Binding PrevPageCommand}" />
+          <TextBlock Text="{Binding PageIndex, StringFormat='{}{0}'}" VerticalAlignment="Center"
+                     Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Resource.NextPage}" Variant="Ghost" Command="{Binding NextPageCommand}" />
+        </StackPanel>
+      </DockPanel>
+
+      <ItemsControl Grid.Row="1" ItemsSource="{Binding Categories}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="content:CmsCategory">
+            <arc:Button Margin="0,0,6,6" Content="{Binding Name}" Variant="Secondary"
+                        Command="{Binding $parent[UserControl].DataContext.SelectCategoryCommand}"
+                        CommandParameter="{Binding}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Grid Grid.Row="2" ColumnDefinitions="*,380" ColumnSpacing="12">
+        <Panel Grid.Column="0">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Cards}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ResourceCardViewModel">
+                  <views:ResourceCardView />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <!-- 演员作品页覆盖层:跨源搜索结果墙 -->
+          <Border IsVisible="{Binding InActorMode}" Padding="16" ZIndex="40"
+                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                  Background="{DynamicResource CViewPanelFill}">
+            <Grid RowDefinitions="Auto,*">
+              <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,10">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="{Binding ActorName}" FontSize="17" FontWeight="SemiBold"
+                             Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                  <TextBlock VerticalAlignment="Center"
+                             Foreground="{arc:ArcDesignTokenResource TextSecondary}"><Run Text="{Binding ActorResults.Count}" /><Run Text="{codewf:I18n Localization.CView_Video.Vm.ActorResultsSuffix}" /></TextBlock>
+                </StackPanel>
+                <arc:Button DockPanel.Dock="Right" Content="{codewf:I18n Localization.CView_Video.Resource.ExitActor}" Variant="Ghost"
+                            Click="OnCloseActorClicked" />
+              </DockPanel>
+              <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding ActorResults}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ResourceCardViewModel">
+                      <views:ResourceCardView />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+        </Panel>
+
+        <!-- 详情侧栏:CView 面板规格(圆角 18 + 面板填充) -->
+        <Border Grid.Column="1" CornerRadius="18" Padding="14" BorderThickness="1"
+                BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}"
+                Background="{DynamicResource CViewPanelFill}"
+                IsVisible="{Binding SelectedCard, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <DockPanel>
+            <arc:Button DockPanel.Dock="Top" Content="{codewf:I18n Localization.CView_Video.Resource.Close}" Variant="Ghost"
+                        HorizontalAlignment="Right" Command="{Binding CloseDetailCommand}" />
+            <ScrollViewer Margin="0,8,0,0">
+              <StackPanel Spacing="10">
+                <TextBlock Text="{Binding SelectedCard.Name}" FontSize="19" FontWeight="Bold"
+                           TextWrapping="Wrap"
+                           Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                <TextBlock Text="{Binding DetailLine}" TextWrapping="Wrap"
+                           Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+
+                <!-- 演员:点名字进作品页;☆ 关注主演 -->
+                <StackPanel Spacing="6" IsVisible="{Binding Actors.Count}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{codewf:I18n Localization.CView_Video.Resource.CastSection}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"
+                               Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                    <arc:Button Content="{codewf:I18n Localization.CView_Video.Resource.FollowCast}" Variant="Ghost" Size="Small"
+                                Command="{Binding ToggleFollowActorCommand}" />
+                  </StackPanel>
+                  <ItemsControl ItemsSource="{Binding Actors}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ResourceActorViewModel">
+                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,8,6">
+                          <arc:Button Content="{Binding Name}" Variant="Secondary" Size="Small"
+                                      Command="{Binding OpenCommand}" />
+                          <arc:Button Content="{Binding FollowGlyph}" FontSize="11" Padding="4,2"
+                                  Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
+                                  Click="OnActorFollowClicked" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <ItemsControl ItemsSource="{Binding PlayGroups}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ResourcePlayGroup">
+                      <StackPanel Spacing="6" Margin="0,4">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"
+                                   Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                        <ItemsControl ItemsSource="{Binding Episodes}">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <WrapPanel />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ResourceEpisode">
+                              <arc:Button Margin="0,0,6,6" Content="{Binding Title}"
+                                          Variant="Secondary"
+                                          Click="OnEpisodeClicked" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <TextBlock Grid.Row="3" FontSize="11" Opacity="0.55"
+                 Text="{codewf:I18n Localization.CView_Video.Resource.Footer}"
+                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+    </Grid>
+  </Grid>
+</UserControl>

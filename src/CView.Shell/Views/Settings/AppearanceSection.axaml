@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          xmlns:settings="using:CView.Shell.Views.Settings"
+                          xmlns:vm="using:CView.Shell.ViewModels"
+                          xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+                          xmlns:codewf="https://codewf.com"
+                          x:Class="CView.Shell.Views.Settings.AppearanceSection"
+                          x:DataType="vm:ShellViewModel">
+
+  <!-- 设置页「外观」分区:深浅主题(与标题栏月亮钮同一偏好)+ 界面语言。 -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://CView.Shell/Views/Settings/SectionStyles.axaml" />
+  </UserControl.Styles>
+
+  <Border Classes="sectionchrome"
+          Classes.chromeless="{Binding !(settings:SettingsChrome.ShowChrome), RelativeSource={RelativeSource AncestorType=UserControl}}">
+    <StackPanel Spacing="8">
+      <TextBlock Text="{codewf:I18n Localization.CView_Shell.Settings.Appearance}" FontSize="15" FontWeight="SemiBold"
+                 Foreground="{arc:ArcDesignTokenResource Foreground}" />
+      <arc:ThemeSwitcher IsIconOnly="False" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{codewf:I18n Localization.CView_Shell.Settings.LanguageLabel}"
+                   VerticalAlignment="Center" FontSize="12"
+                   Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+        <arc:Button Classes.chipdim="{Binding IsChineseLanguage}"
+                    Content="{codewf:I18n Localization.CView_Shell.Settings.LangEn}"
+                    Variant="Secondary" Size="Small"
+                    Command="{Binding ApplyLanguageCommand}" CommandParameter="en-US" />
+        <arc:Button Classes.chipdim="{Binding !IsChineseLanguage}"
+                    Content="{codewf:I18n Localization.CView_Shell.Settings.LangZh}"
+                    Variant="Secondary" Size="Small"
+                    Command="{Binding ApplyLanguageCommand}" CommandParameter="zh-CN" />
+      </StackPanel>
+      <TextBlock Text="{codewf:I18n Localization.CView_Shell.Settings.AppearanceHint}"
+                 Opacity="0.6" FontSize="11"
+                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+    </StackPanel>
+  </Border>
+</UserControl>

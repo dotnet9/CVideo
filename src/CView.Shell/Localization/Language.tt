@@ -1,0 +1,7 @@
+<#@ template debug="false" hostspecific="true" language="C#" #>
+<#@ output extension=".g.cs" #>
+<#@ include file="LocalizationKeys.ttinclude" #>
+<#+
+private string resourceNamespace = "CView.Shell.Localization";
+private string resourcePrefix = "Localization.CView_Shell.";
+#>

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 命令行工具链下的无 UI 断言检查:dotnet run 跑 tests/CView.Checks -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Description>无 UI 断言自测。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LibVLCSharp" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CView.Content\CView.Content.csproj" />
+    <ProjectReference Include="..\..\src\CView.Core\CView.Core.csproj" />
+    <ProjectReference Include="..\..\src\CView.Infrastructure\CView.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\CView.Playback\CView.Playback.csproj" />
+    <ProjectReference Include="..\..\src\CView.Shell\CView.Shell.csproj" />
+    <ProjectReference Include="..\..\src\CView.Modules.Video\CView.Modules.Video.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 语言 JSON 拷到输出 I18n/<项目名>/,RunLocalizationChecks 直接注册扫描 -->
+    <Content Include="..\..\src\CView.Shell\I18n\**\*.json"
+             Link="I18n\CView.Shell\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\CView.Modules.Video\I18n\**\*.json"
+             Link="I18n\CView.Modules.Video\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

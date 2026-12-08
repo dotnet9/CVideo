@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 纯算法与尺寸策略:不依赖 UI,便于单测。 -->
+  <PropertyGroup>
+    <Description>纯算法层:网格布局、缩略图档位、感知哈希;不依赖 UI。</Description>
+  </PropertyGroup>
+
+</Project>

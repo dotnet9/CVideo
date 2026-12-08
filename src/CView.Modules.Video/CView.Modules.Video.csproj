@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- 影视功能层:影院/网络影院/网络资源/网络电视 + 影视产品外壳 VM -->
+    <TargetFramework>net11.0</TargetFramework>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <LucideIconsIncludeAll>true</LucideIconsIncludeAll>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="CodeWF.Avalonia.Lang" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="TKCode.Arc" />
+    <PackageReference Include="TKCode.Arc.Icons.Lucide" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CView.Shell\CView.Shell.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 语言 JSON 随包输出到 I18n/(CodeWF.Avalonia.Lang 的 JsonLangPlugin 读取) -->
+    <Content Include="I18n\*.json" CopyToOutputDirectory="PreserveNewest"
+             Link="I18n\CView.Modules.Video\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

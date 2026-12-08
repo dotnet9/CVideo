@@ -1,0 +1,30 @@
+{
+  "exportedAt": "2026-11-27T15:20:27Z",
+  "format": "cview.sources",
+  "items": [
+    {
+      "epgURLString": "https://cdn.jsdelivr.net/gh/fanmingming/live@main/e.xml",
+      "id": "DA648E51-7F50-4348-9D32-9342894BB654",
+      "isEnabled": true,
+      "lastChannelCount": 119,
+      "lastCheckedAt": "2026-11-27T09:01:30Z",
+      "lastLatencyMilliseconds": 255,
+      "name": "APTV 公开源 · 直播 + 回看（直连）",
+      "region": "mainland",
+      "urlString": "https://gh-proxy.org/raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u"
+    },
+    {
+      "epgURLString": "https://cdn.jsdelivr.net/gh/fanmingming/live@main/e.xml",
+      "id": "A924417D-3307-449B-8F26-9E3C14F830A9",
+      "isEnabled": true,
+      "lastChannelCount": 216,
+      "lastCheckedAt": "2026-11-27T09:01:30Z",
+      "lastLatencyMilliseconds": 312,
+      "name": "IPTV 组织 · 中文频道（需代理）",
+      "region": "mainland",
+      "urlString": "https://iptv-org.github.io/iptv/languages/zho.m3u"
+    }
+  ],
+  "scope": "television",
+  "version": 1
+}

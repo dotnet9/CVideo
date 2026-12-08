@@ -1,0 +1,28 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:arc="https://github.com/AIDotNet/TKCode.Arc">
+
+  <!--
+    设置分区外壳(外观 / AI 助理 / 本地语言模型 / MCP 四个分区共用):
+    面板底 + 细线描边 + 18 圆角 + 16 内边距;宿主自带卡片版式时分区挂 chromeless 类,外壳全部归零。
+  -->
+  <Style Selector="Border.sectionchrome">
+    <Setter Property="Background" Value="{DynamicResource CViewPanelFill}" />
+    <Setter Property="BorderBrush" Value="{arc:ArcDesignTokenResource BorderSubtle}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <Style Selector="Border.sectionchrome.chromeless">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+
+  <!-- 语言芯片:未选中压暗 -->
+  <Style Selector="arc|Button.chipdim">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+</Styles>

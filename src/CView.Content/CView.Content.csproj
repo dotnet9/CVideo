@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 内容契约层:源、内容、播放目标、搜索、任务接口。纯 BCL。 -->
+  <PropertyGroup>
+    <Description>内容契约:源、内容引用、播放目标、搜索与任务接口。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CView.Core\CView.Core.csproj" />
+    <ProjectReference Include="..\CView.Playback\CView.Playback.csproj" />
+  </ItemGroup>
+
+</Project>

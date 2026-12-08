@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CView.Shell.ViewModels"
+             xmlns:settings="using:CView.Shell.Views.Settings"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:codewf="https://codewf.com"
+             x:Class="CView.Shell.Views.SettingsCoreView">
+
+  <!--
+    设置页共享核心 = 四个分区按序摆开:外观 / AI 助理 / 本地语言模型 / MCP 服务,末尾一颗保存键。
+    分区各自成视图(Views/Settings/*Section),需要自带卡片版式的宿主可以单独嵌某几块;
+    产品设置视图(图库 / 影视 / 音乐)在自己的分区间嵌入这块,保存各自接 SaveAppSettings。
+  -->
+
+  <!-- 自带滚动:无论宿主(卡片页 / 直接嵌入)内容超屏都可滚达 -->
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="16">
+      <settings:AppearanceSection />
+      <settings:AiSection />
+      <settings:LocalLlmSection x:Name="LocalLlm" />
+      <settings:McpSection />
+      <arc:Button Content="{codewf:I18n Localization.CView_Shell.Settings.Save}" HorizontalAlignment="Left" Click="OnSaveClicked" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

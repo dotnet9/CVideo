@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 界面快照:无头渲染各视图为 PNG + 裁切检测报告。dotnet run 跑 tests/CView.Snaps [输出目录] -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Description>界面快照与布局裁切自检。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="LibVLCSharp" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" />
+    <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CView.Shell\CView.Shell.csproj" />
+    <ProjectReference Include="..\..\src\CView.Modules.Video\CView.Modules.Video.csproj" />
+  </ItemGroup>
+</Project>

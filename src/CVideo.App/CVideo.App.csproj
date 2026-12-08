@@ -1,0 +1,87 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- CVideo 产品薄壳:桌面默认单目标;移动端按开关追加(需先装对应 workload)。
+         dotnet build -p:CVIEW_MOBILE=true -f net11.0-android   (Windows 可构建可部署)
+         dotnet build -p:CVIEW_IOS=true    -f net11.0-ios       (Windows 仅编译;打包须 macOS) -->
+    <TargetFrameworks>net11.0</TargetFrameworks>
+    <!-- Android 包名(缺失时默认拼出 CVideo.CVideo 这类错包名) -->
+    <ApplicationId Condition="'$(TargetFramework)' == 'net11.0-android'">com.dotnet9.cvideo</ApplicationId>
+    <TargetFrameworks Condition="'$(CVIEW_MOBILE)' == 'true'">net11.0;net11.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="'$(CVIEW_IOS)' == 'true'">net11.0;net11.0-ios</TargetFrameworks>
+    <RuntimeIdentifiers Condition="'$(CVIEW_IOS)' == 'true'">iossimulator-x64;ios-arm64</RuntimeIdentifiers>
+    <AssemblyName>CVideo</AssemblyName>
+    <OutputType Condition="'$(TargetFramework)' == 'net11.0'">WinExe</OutputType>
+    <OutputType Condition="'$(TargetFramework)' != 'net11.0' and '$(TargetFramework)' != ''">Exe</OutputType>
+    <BuiltInComInteropSupport Condition="'$(TargetFramework)' == 'net11.0'">true</BuiltInComInteropSupport>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net11.0-android'">24</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net11.0-ios'">13.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers Condition="'$(CVIEW_MOBILE)' == 'true'">android-arm64;android-x64</RuntimeIdentifiers>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationIcon Condition="'$(TargetFramework)' == 'net11.0'">..\..\logo.ico</ApplicationIcon>
+    <ApplicationManifest Condition="'$(TargetFramework)' == 'net11.0'">app.manifest</ApplicationManifest>
+    <LucideIconsIncludeAll>true</LucideIconsIncludeAll>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\..\brand\cvideo\logo.ico" Link="Assets\logo.ico" />
+    <AvaloniaResource Include="..\..\brand\cvideo\logo-256.png" Link="Assets\logo.png" />
+    <AvaloniaResource Include="..\..\brand\cvideo\logo.svg" Link="Assets\logo.svg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" Condition="'$(TargetFramework)' == 'net11.0'" />
+    <PackageReference Include="Avalonia.Android" Condition="'$(TargetFramework)' == 'net11.0-android'" />
+    <PackageReference Include="Avalonia.iOS" Condition="'$(TargetFramework)' == 'net11.0-ios'" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="LibVLCSharp.Avalonia" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Condition="'$(TargetFramework)' == 'net11.0'" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="TKCode.Arc" />
+    <PackageReference Include="TKCode.Arc.Foundation" />
+    <PackageReference Include="TKCode.Arc.Fonts" />
+    <PackageReference Include="TKCode.Arc.Icons.Lucide" />
+    <PackageReference Include="TKCode.Arc.Markdown" />
+    <PackageReference Include="TKCode.Arc.Video.Native" Condition="'$(TargetFramework)' == 'net11.0'" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('..\..\Vendor\ffmpeg\ffmpeg.exe')">
+    <Content Include="..\..\Vendor\ffmpeg\**\*" CopyToOutputDirectory="PreserveNewest"
+             Link="Vendor\ffmpeg\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\Resources\Models\local-llm.json" CopyToOutputDirectory="PreserveNewest"
+             Link="Resources\Models\local-llm.json" />
+    <Content Include="..\..\tools\mcp_stdio_bridge.py" CopyToOutputDirectory="PreserveNewest"
+             Link="Vendor\mcp\mcp_stdio_bridge.py" />
+    <Content Include="..\..\Resources\Sources\*.json" CopyToOutputDirectory="PreserveNewest"
+             Link="Resources\Sources\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Platforms\Android\**\*.cs" />
+    <Compile Remove="Platforms\iOS\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
+    <Compile Include="Platforms\Android\**\*.cs" />
+    <AndroidResource Include="Platforms\Android\Resources\**\*" />
+    <None Include="Platforms\Android\AndroidManifest.xml" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-ios'">
+    <Compile Include="Platforms\iOS\**\*.cs" />
+    <None Include="Platforms\iOS\Info.plist" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CView.Shell\CView.Shell.csproj" />
+    <ProjectReference Include="..\CView.Modules.Video\CView.Modules.Video.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\brand\cvideo\product.json" CopyToOutputDirectory="PreserveNewest"
+             Link="product.json" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- android 目标声明 RID 集(restore 生成 per-ABI targets;仅 android TFM 生效) -->
+    <!-- 共享 UI 层:壳架/侧栏/播放窗/AI 面板/设置核心/主题;产品外壳(图库/影视/音乐)引用它组装 -->
+    <TargetFrameworks Condition="'$(CVIEW_MOBILE)' == 'true'">net11.0;net11.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="'$(CVIEW_MOBILE)' != 'true'">net11.0</TargetFrameworks>
+    <!-- 出完整程序集(禁 ref 件):宿主 XAML 编译跨程序集解析 avares:// 需要 !AvaloniaResources 标记 -->
+    <!-- 出完整程序集(禁 ref 件):宿主 XAML 编译要跨程序集解析 avares://CView.Shell 资源引用 -->
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <LucideIconsIncludeAll>true</LucideIconsIncludeAll>
+    <!-- 移动端 RID 与宿主一致,否则还原资产缺 RID 限定目标(NETSDK1047) -->
+    <!-- 库工程不声明 ABI 列表:per-ABI XamlIl 由 App 工程统一做(库声明会触发自找 android-arm64 产物报 AVLN9999) -->
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
+    <!-- Android 隐式 global using 与 Avalonia 控件命名冲突(Application/Button/VideoView CS0104),移动端壳层是纯 Avalonia,移除之 -->
+    <Using Remove="Android.App" />
+    <Using Remove="Android.Content.PM" />
+    <Using Remove="Android.OS" />
+    <Using Remove="Android.Runtime" />
+    <Using Remove="Android.Widget" />
+    <Using Remove="Java.Interop" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="CodeWF.Avalonia.Lang" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="LibVLCSharp.Avalonia" />
+    <PackageReference Include="TKCode.Arc" />
+    <PackageReference Include="TKCode.Arc.Foundation" />
+    <PackageReference Include="TKCode.Arc.Fonts" />
+    <PackageReference Include="TKCode.Arc.Icons.Lucide" />
+    <PackageReference Include="TKCode.Arc.Markdown" />
+    <PackageReference Include="TKCode.Arc.Video.Native" Condition="'$(TargetFramework)' == 'net11.0'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 界面快照工具:无头渲染壳层窗口(命名控件生成字段是 internal) -->
+    <InternalsVisibleTo Include="CView.Snaps" />
+    <!-- 单测:助手的内部件(输入历史 / 行动候选 / 提示词拼装)直接测 -->
+    <InternalsVisibleTo Include="CView.Shell.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CView.Core\CView.Core.csproj" />
+    <ProjectReference Include="..\CView.Playback\CView.Playback.csproj" />
+    <ProjectReference Include="..\CView.Content\CView.Content.csproj" />
+    <ProjectReference Include="..\CView.Infrastructure\CView.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 语言 JSON 随包输出到 I18n/(CodeWF.Avalonia.Lang 的 JsonLangPlugin 读取) -->
+    <Content Include="I18n\*.json" CopyToOutputDirectory="PreserveNewest"
+             Link="I18n\CView.Shell\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

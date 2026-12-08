@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          xmlns:settings="using:CView.Shell.Views.Settings"
+                          xmlns:vm="using:CView.Shell.ViewModels"
+                          xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+                          xmlns:codewf="https://codewf.com"
+                          x:Class="CView.Shell.Views.Settings.McpSection"
+                          x:DataType="vm:ShellViewModel">
+
+  <!-- 设置页「MCP 服务」分区:把助手工具暴露给 Claude Desktop / Cursor 等外部 AI 客户端。 -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://CView.Shell/Views/Settings/SectionStyles.axaml" />
+  </UserControl.Styles>
+
+  <Border Classes="sectionchrome"
+          Classes.chromeless="{Binding !(settings:SettingsChrome.ShowChrome), RelativeSource={RelativeSource AncestorType=UserControl}}">
+    <StackPanel Spacing="8">
+      <TextBlock Text="{codewf:I18n Localization.CView_Shell.Settings.McpTitle}" FontSize="15" FontWeight="SemiBold"
+                 Foreground="{arc:ArcDesignTokenResource Foreground}" />
+      <TextBlock x:Name="McpStatus" TextWrapping="Wrap" FontWeight="SemiBold"
+                 Foreground="{arc:ArcDesignTokenResource Foreground}" />
+      <arc:Checkbox x:Name="McpToggle" Content="{codewf:I18n Localization.CView_Shell.Settings.McpToggle}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <arc:Input Width="120" PlaceholderText="{codewf:I18n Localization.CView_Shell.Settings.McpPortPlaceholder}" Text="{Binding Mcp.PortText}" />
+        <arc:Input Width="340" PlaceholderText="{codewf:I18n Localization.CView_Shell.Settings.McpTokenPlaceholder}" Text="{Binding Mcp.Token}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <arc:Button Content="{codewf:I18n Localization.CView_Shell.Settings.McpApply}" Variant="Primary" Click="OnMcpApplyClicked" />
+        <arc:Button Content="{codewf:I18n Localization.CView_Shell.Settings.McpRegenToken}" Variant="Secondary" Click="OnMcpRegenerateClicked" />
+        <arc:Button Content="{codewf:I18n Localization.CView_Shell.Settings.McpTest}" Variant="Secondary" Click="OnMcpTestClicked" />
+      </StackPanel>
+      <arc:Checkbox x:Name="McpConfirmToggle" Content="{codewf:I18n Localization.CView_Shell.Settings.McpConfirmToggle}" />
+      <TextBlock x:Name="McpHint" TextWrapping="Wrap" FontSize="11" Opacity="0.8"
+                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+      <TextBlock Text="{codewf:I18n Localization.CView_Shell.Settings.McpConfigHint}"
+                 FontSize="11" Opacity="0.7"
+                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <arc:Button Content="{codewf:I18n Localization.CView_Shell.Settings.McpCopyHttp}" Variant="Ghost" Click="OnMcpCopyHttpClicked" />
+        <arc:Button Content="{codewf:I18n Localization.CView_Shell.Settings.McpCopyStdio}" Variant="Ghost" Click="OnMcpCopyStdioClicked" />
+      </StackPanel>
+      <TextBlock Text="{codewf:I18n Localization.CView_Shell.Settings.McpPrivacyHint}"
+                 Opacity="0.6" FontSize="11"
+                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+    </StackPanel>
+  </Border>
+</UserControl>

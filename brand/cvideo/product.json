@@ -1,0 +1,80 @@
+{
+  "id": "cvideo",
+  "brand": "CVideo",
+  "chineseName": "包场",
+  "windowTitle": "本地优先的影视库",
+  "welcomeTagline": "整座影院，只放给你 · 本地优先 · 不迁移、不上传、免账号",
+  "welcomeOpenLabel": "📁  打开媒体库",
+  "welcomeCreateLabel": "✨  新建媒体库",
+  "welcomeHint": "选择一个影片根目录,影院/网络影院/资源/电视数据旁挂保存,不改你的文件。",
+  "wizardHeadline": "这个媒体库想拾起哪些能力?",
+  "defaultModule": "cinema",
+  "alwaysModules": [
+    "cinema",
+    "netcinema"
+  ],
+  "optionalModules": [
+    "tv",
+    "resources",
+    "ai"
+  ],
+  "accentHex": "#6A48E8",
+  "defaultMcpPort": 17910,
+  "recommendedModelId": "cview-qwen2.5vl:3b",
+  "wizardLabels": [
+    {
+      "key": "tv",
+      "label": "📺 网络电视(直播 · 节目单 · 回看 · 录制)"
+    },
+    {
+      "key": "resources",
+      "label": "🌐 网络资源(站点聚合 · 海报墙)"
+    },
+    {
+      "key": "ai",
+      "label": "✨ AI 助手(工具面 = 影院/资源/电视)"
+    }
+  ],
+  "welcomeCases": [
+    {
+      "title": "今天有什么新片",
+      "detail": "影视源今日更新",
+      "prompt": "列出最近更新的电影和电视剧",
+      "titleEn": "New this week",
+      "detailEn": "Latest updates",
+      "promptEn": "List recently updated movies and series"
+    },
+    {
+      "title": "搜一部片",
+      "detail": "跨源找片",
+      "prompt": "搜索《流浪地球》并告诉我有哪些源可以播放",
+      "titleEn": "Find a movie",
+      "detailEn": "Cross-source search",
+      "promptEn": "Search for Interstellar and tell me which sources can play it"
+    },
+    {
+      "title": "追剧进度",
+      "detail": "继续观看/缺集",
+      "prompt": "看看我追的剧都更新到第几集了",
+      "titleEn": "Watching progress",
+      "detailEn": "Continue watching",
+      "promptEn": "Check how far my shows have progressed"
+    },
+    {
+      "title": "电视节目单",
+      "detail": "直播·EPG",
+      "prompt": "现在有哪些电视频道在播节目?",
+      "titleEn": "TV schedule",
+      "detailEn": "Live EPG",
+      "promptEn": "What are the TV channels playing right now?"
+    },
+    {
+      "title": "缺海报的片子",
+      "detail": "海报补全",
+      "prompt": "列出还没有海报的影片",
+      "titleEn": "Missing posters",
+      "detailEn": "Poster completion",
+      "promptEn": "List movies that are missing posters"
+    }
+  ]
+}

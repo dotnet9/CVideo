@@ -1,0 +1,32 @@
+<Application xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+               xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CVideo.App.App"
+             RequestedThemeVariant="Light">
+
+  <!-- Arc 主题由 ShellProgram.ConfigureApp 注册;这里只挂 CView 品牌色/画刷字典。 -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="Themes/CViewPalette.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+
+  <!-- 品牌主按钮:Arc 的 Primary 变体默认前景色填充(黑),这里覆盖为品牌 accent 填充 -->
+  <Application.Styles>
+    <Style Selector="arc|Button:primary">
+      <Setter Property="Background" Value="{arc:ArcDesignTokenResource Accent}" />
+      <Setter Property="BorderBrush" Value="{arc:ArcDesignTokenResource AccentStrong}" />
+      <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource AccentForeground}" />
+      <Style Selector="^:pointerover">
+        <Setter Property="Opacity" Value="0.88" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Opacity" Value="0.78" />
+      </Style>
+    </Style>
+  </Application.Styles>
+
+</Application>

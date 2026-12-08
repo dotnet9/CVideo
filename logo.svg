@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- 晰览 CView:白色「C」取景弧 + 中心圆点(瞳/焦点),底为品牌渐变(amber→coral→pink→violet→cyan) -->
+  <defs>
+    <linearGradient id="cview-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC46B"/>
+      <stop offset="0.25" stop-color="#FF8F7A"/>
+      <stop offset="0.5" stop-color="#FF7AC7"/>
+      <stop offset="0.75" stop-color="#A88CFF"/>
+      <stop offset="1" stop-color="#5ED9FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" ry="56" fill="url(#cview-brand)"/>
+  <path d="M160.1 82.1 A56 56 0 1 0 160.1 173.9" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round"/>
+  <circle cx="128" cy="128" r="14" fill="#FFFFFF"/>
+</svg>

@@ -1,0 +1,367 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CView.Modules.Video.ViewModels"
+             xmlns:views="using:CView.Modules.Video.Views"
+             xmlns:shell="using:CView.Shell.Views"
+             xmlns:tv="using:CView.Infrastructure.TV"
+             xmlns:vlc="using:LibVLCSharp.Avalonia"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:codewf="https://codewf.com"
+             x:Class="CView.Modules.Video.Views.TVView"
+             x:DataType="vm:TVViewModel"
+             Focusable="True" KeyDown="OnKeyDown">
+
+  <UserControl.Resources>
+    <views:BoolToVariantConverter x:Key="ChipVariant" />
+  </UserControl.Resources>
+
+  <Panel>
+  <Grid ColumnDefinitions="300,*" Margin="12" ColumnSpacing="12">
+
+    <!-- 左:播放列表管理 -->
+    <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="8">
+      <TextBlock Grid.Row="0" Text="{codewf:I18n Localization.CView_Video.Tv.PlaylistTitle}" FontSize="15" FontWeight="SemiBold"
+                 Foreground="{arc:ArcDesignTokenResource Foreground}" />
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <ItemsControl ItemsSource="{Binding Playlists}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="tv:TVPlaylist">
+              <arc:Button Variant="Ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                          Click="OnPlaylistClicked" Margin="0,2">
+                <arc:Button.Variant>
+                  <MultiBinding Converter="{x:Static views:SelectedVariantConverter.Instance}" x:CompileBindings="False">
+                    <Binding Path="." />
+                    <Binding Path="DataContext.SelectedPlaylist" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                  </MultiBinding>
+                </arc:Button.Variant>
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                             Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                  <TextBlock Opacity="0.6" FontSize="11"><Run Text="{Binding ChannelCount}" /><Run Text="{codewf:I18n Localization.CView_Video.Vm.ChannelCountSuffix}" /></TextBlock>
+                </StackPanel>
+              </arc:Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <arc:Input Grid.Row="2" PlaceholderText="{codewf:I18n Localization.CView_Video.Tv.UrlPlaceholder}" Text="{Binding ImportUrl}" />
+      <StackPanel Grid.Row="3" Spacing="6">
+        <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.ImportUrl}" Command="{Binding ImportFromUrlCommand}" HorizontalAlignment="Stretch" />
+        <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.ImportFile}" Variant="Secondary" Click="OnImportFileClicked" HorizontalAlignment="Stretch" />
+        <arc:Input PlaceholderText="{codewf:I18n Localization.CView_Video.Tv.EpgPlaceholder}" Text="{Binding EpgOverride}" />
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.RefreshEpg}" Variant="Ghost" Command="{Binding RefreshEpgCommand}" HorizontalAlignment="Stretch" />
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.DeleteList}" Variant="Ghost" Command="{Binding DeletePlaylistCommand}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.ListImport}" Variant="Ghost" Click="OnSourcesImportClicked" HorizontalAlignment="Stretch" />
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.ListExport}" Variant="Ghost" Click="OnSourcesExportClicked" HorizontalAlignment="Stretch" />
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+
+    <!-- 右:工具条 + 分组芯片 + 详情条 + 频道墙 -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" RowSpacing="8">
+
+      <DockPanel Grid.Row="0" LastChildFill="False">
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
+          <arc:Input Width="180" PlaceholderText="{codewf:I18n Localization.CView_Video.Tv.SearchPlaceholder}" Text="{Binding SearchText}" />
+          <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.Search}" Variant="Ghost" Command="{Binding RebuildWallCommand}" />
+          <arc:Button Content="{Binding FilterLabel}" Variant="Secondary" Command="{Binding CycleFilterCommand}" />
+          <arc:Button Content="{Binding ViewModeLabel}" Variant="Secondary" Command="{Binding CycleViewModeCommand}" />
+          <arc:Button Content="{Binding DimensionLabel}" Variant="Secondary" Command="{Binding CycleDimensionCommand}" />
+        </StackPanel>
+  
+      </DockPanel>
+
+      <!-- 分组芯片:CView 胶囊托盘 -->
+      <Border Grid.Row="1" CornerRadius="20" Padding="10,6"
+              Background="{arc:ArcDesignTokenResource SurfaceRaised}"
+              BorderThickness="1" BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}"
+              HorizontalAlignment="Left"
+              IsVisible="{Binding HasGroupChips}">
+        <ItemsControl ItemsSource="{Binding GroupChips}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CinemaChipViewModel">
+              <arc:Button Margin="0,0,6,0" Content="{Binding Name}"
+                          Variant="{Binding IsSelected, Converter={StaticResource ChipVariant}}"
+                          Command="{Binding SelectCommand}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <!-- 选中频道详情条(过窄时横向滚动,不越界);未选中整条隐藏,44px logo 槽不残留杂块 -->
+      <Border Grid.Row="2" Padding="12,8" CornerRadius="14"
+              BorderThickness="1" BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}"
+              Background="{arc:ArcDesignTokenResource SurfaceRaised}"
+              IsVisible="{Binding SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+          <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="10" MinWidth="520">
+          <Image Grid.Column="0" Source="{Binding SelectedLogo}" Width="40" Height="40"
+                 VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="{Binding SelectedItem.Name}" FontWeight="SemiBold"
+                       Foreground="{arc:ArcDesignTokenResource Foreground}" />
+            <TextBlock Text="{Binding NowLine}" FontSize="12"
+                       Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+            <TextBlock Text="{Binding NextLine}" FontSize="12"
+                       Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+          </StackPanel>
+          <WrapPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+            <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.Play}" Command="{Binding PlayCommand}" Margin="0,0,6,6" />
+            <arc:Button Content="{Binding SelectedItem.Favorite, Converter={x:Static views:FavTextConverter.Instance}}"
+                        Variant="Secondary" Command="{Binding ToggleFavoriteCommand}" Margin="0,0,6,6" />
+            <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.Multiview}" Command="{Binding ToggleMultiviewCommand}" Margin="0,0,6,6" />
+            <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.AddMultiview}" Command="{Binding AddSelectedToMultiviewCommand}"
+                        Margin="0,0,6,6" />
+            <arc:DropdownMenu Label="{codewf:I18n Localization.CView_Video.Tv.More}" Side="Bottom">
+              <arc:MenuEntry Header="{codewf:I18n Localization.CView_Video.Tv.CatchupNow}" Command="{Binding PlayCatchupNowCommand}"
+                            IsVisible="{Binding NowProgram, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <arc:MenuEntry Header="{codewf:I18n Localization.CView_Video.Tv.CatchupNext}" Command="{Binding PlayCatchupNextCommand}"
+                            IsVisible="{Binding NextProgram, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <arc:MenuEntry Header="{codewf:I18n Localization.CView_Video.Tv.Record30}" Command="{Binding RecordClipCommand}" />
+              <arc:MenuEntry Header="{codewf:I18n Localization.CView_Video.Tv.RecordFull}" Command="{Binding RecordFullProgramCommand}"
+                            IsVisible="{Binding NowProgram, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <arc:MenuEntry Header="{codewf:I18n Localization.CView_Video.Tv.StopRecord}" Command="{Binding CancelRecordCommand}"
+                            IsVisible="{Binding IsRecording}" />
+              <arc:MenuEntry Header="{codewf:I18n Localization.CView_Video.Tv.RemindNext}" Command="{Binding RemindNextProgramCommand}"
+                            IsVisible="{Binding NextProgram, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </arc:DropdownMenu>
+          </WrapPanel>
+          </Grid>
+        </ScrollViewer>
+      </Border>
+
+      <!-- 面板内播放:单路直播/回看,不再弹窗;✕ 停止 -->
+      <Border Grid.Row="3" CornerRadius="12" ClipToBounds="True" Height="320"
+              BorderThickness="1" BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}"
+              Background="Black" IsVisible="{Binding IsPlaying}"
+              DoubleTapped="OnVideoDoubleTapped" Cursor="Hand">
+        <Panel>
+          <shell:ResilientVideoView x:Name="InlineVideo" />
+          <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Padding="16,10" Background="#AA101014" CornerRadius="10" IsVisible="{Binding HasNoticeToast}">
+            <TextBlock Text="{Binding NoticeToast}" Foreground="White" FontSize="15" TextWrapping="Wrap" MaxWidth="480"
+                       TextAlignment="Center" />
+          </Border>
+          <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Padding="14,8" CornerRadius="8" Background="#CC1A1A1E" IsVisible="{Binding HasPlayError}">
+            <TextBlock Text="{Binding PlayError}" Foreground="#FFC46B" FontSize="13"
+                       TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center" />
+          </Border>
+          <Border VerticalAlignment="Top" HorizontalAlignment="Stretch" Padding="10,6"
+                  Background="#99000000">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="{Binding PlayingTitle}" Foreground="White"
+                         FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="600" />
+              <arc:Button Grid.Column="1" Content="{codewf:I18n Localization.CView_Video.Tv.Stop}" Padding="8,3" Click="OnCloseInlineClicked" />
+            </Grid>
+          </Border>
+        </Panel>
+      </Border>
+
+      <!-- EPG 时间轴(M34):前后 6/12 小时节目条,宽度=时长比例;点击回看/设提醒 -->
+      <ScrollViewer Grid.Row="4" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                    IsVisible="{Binding HasTimeline}">
+        <ItemsControl ItemsSource="{Binding TimelineItems}" Margin="2,0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="2" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TVViewModel+TVTimelineItem">
+              <arc:Button Click="OnTimelineClicked" Width="{Binding Width}" Height="40"
+                      Padding="6,2" HorizontalAlignment="Left"
+                      Background="{Binding IsNow, Converter={x:Static views:TimelineBackgroundConverter.Instance}}"
+                      BorderThickness="1"
+                      BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}" CornerRadius="6"
+                      ToolTip.Tip="{Binding TimeText}">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Title}" FontSize="11" TextTrimming="CharacterEllipsis"
+                             Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                  <TextBlock Text="{Binding TimeText}" FontSize="9" Opacity="0.6"
+                             TextTrimming="CharacterEllipsis"
+                             Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+                </StackPanel>
+              </arc:Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <!-- 频道墙 -->
+      <Panel Grid.Row="5">
+        <ScrollViewer IsVisible="{Binding !IsListView}">
+          <ItemsControl ItemsSource="{Binding ChannelItems}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TVChannelItemViewModel">
+                <views:TVChannelCardView Margin="6"
+                                         Host="{Binding $parent[UserControl].DataContext}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <ScrollViewer IsVisible="{Binding IsListView}" VerticalScrollBarVisibility="Auto">
+          <ItemsControl ItemsSource="{Binding ChannelItems}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TVChannelItemViewModel">
+                <Border Tapped="OnChannelTapped" DoubleTapped="OnChannelDoubleTapped" Padding="8,4" Margin="0,1" CornerRadius="8"
+                        Background="Transparent">
+                  <Grid ColumnDefinitions="46,4*,*,90,70" VerticalAlignment="Center">
+                    <TextBlock Grid.Column="0" Text="{Binding Number}" Opacity="0.5" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                    <TextBlock Grid.Column="2" Text="{Binding GroupTitle}" Opacity="0.6" Margin="10,0"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="3" Text="{Binding NowText}" Opacity="0.65" Margin="0,0,10,0"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+                    <TextBlock Grid.Column="4" Text="{Binding BadgeText}" TextAlignment="Right" Opacity="0.8" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Panel>
+
+      <TextBlock Grid.Row="6" FontSize="11" Opacity="0.55"
+                 Text="{Binding HelpLine}"
+                 TextTrimming="CharacterEllipsis"
+                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+    </Grid>
+  </Grid>
+
+  <!-- 全屏播放覆盖层:双击进入/退出,Esc 同效;画面在同一 MediaPlayer 上搬运 -->
+  <Border IsVisible="{Binding IsFullscreen}" Background="Black" ZIndex="60">
+    <Panel>
+      <shell:ResilientVideoView x:Name="FullVideo" DoubleTapped="OnVideoDoubleTapped" Cursor="Hand" />
+      <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+              Padding="16,10" Background="#AA101014" CornerRadius="10" IsVisible="{Binding HasNoticeToast}">
+        <TextBlock Text="{Binding NoticeToast}" Foreground="White" FontSize="17" TextWrapping="Wrap" MaxWidth="620"
+                   TextAlignment="Center" />
+      </Border>
+      <Border VerticalAlignment="Top" HorizontalAlignment="Stretch" Padding="12,8"
+              Background="#88000000">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Grid.Column="0" Text="{Binding PlayingTitle}" Foreground="White"
+                     FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" MaxWidth="700" />
+          <arc:Button Grid.Column="1" Content="{codewf:I18n Localization.CView_Video.Tv.ExitFullscreen}" Padding="10,4" Click="OnExitFullscreenClicked" />
+        </Grid>
+      </Border>
+      <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+              Padding="14,8" CornerRadius="8" Background="#CC1A1A1E" IsVisible="{Binding HasPlayError}">
+        <TextBlock Text="{Binding PlayError}" Foreground="#FFC46B" FontSize="14"
+                   TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center" />
+      </Border>
+      <TextBlock Text="{codewf:I18n Localization.CView_Video.Tv.FullscreenHint}" FontSize="11" Opacity="0.45"
+                 HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14"
+                 Foreground="White" />
+    </Panel>
+  </Border>
+
+  <!-- 悬浮直播预览层:宿主常驻(不反复创建原生窗口),位置跟手移动 -->
+  <Border x:Name="PreviewLayer" IsVisible="False" Width="240" Height="140"
+          CornerRadius="10" ClipToBounds="True" BorderThickness="1"
+          BorderBrush="DimGray" Background="Black" ZIndex="45">
+    <shell:ResilientVideoView x:Name="PreviewVideo" />
+  </Border>
+
+  <!-- 待播提醒横幅:到点弹 90 秒(避开顶栏工具行与分类芯片行);CView amber 胶囊 + 深字 -->
+  <Border IsVisible="{Binding HasReminderBanner}"
+          HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,100,0,0"
+          Padding="14,8" CornerRadius="12"
+          Background="{arc:ArcDesignTokenResource Accent}"
+          BorderThickness="1" BorderBrush="{arc:ArcDesignTokenResource AccentStrong}" ZIndex="50">
+    <StackPanel Orientation="Horizontal" Spacing="10">
+      <TextBlock Text="{Binding ReminderBanner}" VerticalAlignment="Center" FontWeight="SemiBold"
+                 Foreground="{arc:ArcDesignTokenResource AccentForeground}" MaxWidth="520" TextWrapping="Wrap" />
+      <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.GoPlay}" Command="{Binding PlayReminderCommand}" />
+      <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.GotIt}" Variant="Ghost" Command="{Binding DismissReminderBannerCommand}" />
+    </StackPanel>
+  </Border>
+
+  <!-- 多画面覆盖层:固定 2×2 四路 HLS(VideoView 由代码后置按槽位挂 MediaPlayer) -->
+  <Border IsVisible="{Binding IsMultiview}" Padding="12" Background="{DynamicResource CViewOverlayFill}" ZIndex="40">
+    <Grid RowDefinitions="Auto,*,Auto">
+      <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,8">
+        <TextBlock Text="{codewf:I18n Localization.CView_Video.Tv.MultiviewTitle}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
+                   Foreground="{arc:ArcDesignTokenResource Foreground}" />
+        <arc:Button DockPanel.Dock="Right" Content="{codewf:I18n Localization.CView_Video.Tv.ExitMultiview}" Command="{Binding ToggleMultiviewCommand}" />
+      </DockPanel>
+      <UniformGrid Grid.Row="1" Rows="2" Columns="2">
+        <Border Margin="4" CornerRadius="8" BorderThickness="1" BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}"
+                IsVisible="{Binding Slots[0], Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Panel>
+            <shell:ResilientVideoView x:Name="MultiVideo0" />
+            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left"
+                        VerticalAlignment="Top" Margin="8">
+              <TextBlock Text="{Binding Slots[0].ChannelName}" Foreground="White" FontWeight="SemiBold"
+                         MaxWidth="180" TextTrimming="CharacterEllipsis" />
+              <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.PromoteFullscreen}" Padding="6,2" Tag="0" Click="OnPromoteCell" />
+              <arc:Button Content="×" Padding="6,2" Tag="0" Click="OnCloseCell" />
+            </StackPanel>
+          </Panel>
+        </Border>
+        <Border Margin="4" CornerRadius="8" BorderThickness="1" BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}"
+                IsVisible="{Binding Slots[1], Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Panel>
+            <shell:ResilientVideoView x:Name="MultiVideo1" />
+            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left"
+                        VerticalAlignment="Top" Margin="8">
+              <TextBlock Text="{Binding Slots[1].ChannelName}" Foreground="White" FontWeight="SemiBold"
+                         MaxWidth="180" TextTrimming="CharacterEllipsis" />
+              <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.PromoteFullscreen}" Padding="6,2" Tag="1" Click="OnPromoteCell" />
+              <arc:Button Content="×" Padding="6,2" Tag="1" Click="OnCloseCell" />
+            </StackPanel>
+          </Panel>
+        </Border>
+        <Border Margin="4" CornerRadius="8" BorderThickness="1" BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}"
+                IsVisible="{Binding Slots[2], Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Panel>
+            <shell:ResilientVideoView x:Name="MultiVideo2" />
+            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left"
+                        VerticalAlignment="Top" Margin="8">
+              <TextBlock Text="{Binding Slots[2].ChannelName}" Foreground="White" FontWeight="SemiBold"
+                         MaxWidth="180" TextTrimming="CharacterEllipsis" />
+              <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.PromoteFullscreen}" Padding="6,2" Tag="2" Click="OnPromoteCell" />
+              <arc:Button Content="×" Padding="6,2" Tag="2" Click="OnCloseCell" />
+            </StackPanel>
+          </Panel>
+        </Border>
+        <Border Margin="4" CornerRadius="8" BorderThickness="1" BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}"
+                IsVisible="{Binding Slots[3], Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Panel>
+            <shell:ResilientVideoView x:Name="MultiVideo3" />
+            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left"
+                        VerticalAlignment="Top" Margin="8">
+              <TextBlock Text="{Binding Slots[3].ChannelName}" Foreground="White" FontWeight="SemiBold"
+                         MaxWidth="180" TextTrimming="CharacterEllipsis" />
+              <arc:Button Content="{codewf:I18n Localization.CView_Video.Tv.PromoteFullscreen}" Padding="6,2" Tag="3" Click="OnPromoteCell" />
+              <arc:Button Content="×" Padding="6,2" Tag="3" Click="OnCloseCell" />
+            </StackPanel>
+          </Panel>
+        </Border>
+      </UniformGrid>
+      <TextBlock Grid.Row="2" FontSize="11" Opacity="0.55"
+                 Text="{codewf:I18n Localization.CView_Video.Tv.MultiviewHint}"
+                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+    </Grid>
+  </Border>
+  </Panel>
+
+</UserControl>

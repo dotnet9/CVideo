@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    x:Class="CView.Snaps.SnapsPalette">
+  <!-- 快照宿主品牌字典转接:产品宿主各自合并自家 CViewPalette.axaml,本工程不引用任何产品 App;
+       这里以编译期安全的方式挂共享原件(ResourceInclude 在 XAML 编译期解析,代码 new 不可靠)。 -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://CView.Shell/Themes/CViewPalette.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

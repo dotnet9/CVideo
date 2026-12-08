@@ -1,0 +1,43 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Fetch ffmpeg (release packaging only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        continue-on-error: true
+        run: pwsh tools/fetch-ffmpeg.ps1
+
+      - name: Restore and build
+        run: dotnet build CView.slnx -c Release
+
+      - name: Full automated tests
+        run: dotnet test CView.slnx -c Release --no-build
+
+      - name: Logic checks
+        run: dotnet run --project tests/CView.Checks -c Release
+
+      - name: Package
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: pwsh build.ps1
+
+      - name: Upload release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/*-win64.zip

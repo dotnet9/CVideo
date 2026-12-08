@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CView.Modules.Video.ViewModels"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             x:Class="CView.Modules.Video.Views.CinemaCardView"
+             x:DataType="vm:CinemaCardViewModel">
+
+  <!-- 一张海报卡:0 书架 1 海报墙 2 卡片 3 迷你(继续观看);尺寸与文字层由代码按 Mode 调整。 -->
+  <Panel x:Name="Root">
+    <StackPanel Spacing="6">
+      <Border x:Name="PosterFrame" CornerRadius="14" ClipToBounds="True"
+              BorderThickness="1"
+              BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}"
+              Background="{arc:ArcDesignTokenResource SurfaceMuted}">
+        <Panel Tapped="OnTapped" DoubleTapped="OnDoubleTapped">
+          <!-- 无海报时露出标题占位 -->
+          <TextBlock Text="{Binding Title}" TextWrapping="Wrap" TextAlignment="Center"
+                     VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8,0"
+                     Opacity="0.65" MaxLines="3"
+                     Foreground="{arc:ArcDesignTokenResource Foreground}" />
+
+          <Image x:Name="Poster" Stretch="UniformToFill" />
+
+          <!-- 状态角标(未看/在看/已看/待识别) -->
+          <Border x:Name="StateBadge" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7"
+                  CornerRadius="5" Background="{DynamicResource CViewBadgeFill}" Padding="6,2">
+            <TextBlock Text="{Binding StateText}" FontSize="10.5" Foreground="#EBFFFFFF" />
+          </Border>
+
+          <!-- 评分角标 -->
+          <Border x:Name="RatingBadge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="7"
+                  CornerRadius="5" Background="{DynamicResource CViewBadgeFill}" Padding="6,2">
+            <TextBlock Text="{Binding RatingText}" FontSize="10.5" FontWeight="SemiBold"
+                       Foreground="#FFC46B" />
+          </Border>
+
+          <!-- 收藏星标 -->
+          <TextBlock x:Name="FavStar" Text="★" FontSize="14" Foreground="#FFC46B"
+                     HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,6,10"
+                     IsVisible="{Binding Favorite}" />
+
+          <!-- 迷你模式标题浮层 -->
+          <Border x:Name="OverlayTitle" HorizontalAlignment="Stretch" VerticalAlignment="Bottom"
+                  Background="{DynamicResource CViewPosterScrim}" Padding="8,4" IsVisible="False">
+            <StackPanel>
+              <TextBlock Text="{Binding Title}" FontSize="12" TextTrimming="CharacterEllipsis"
+                         Foreground="#EBFFFFFF" />
+              <TextBlock Text="{Binding ProgressText}" FontSize="10" Opacity="0.8"
+                         Foreground="#DDDDDD" />
+            </StackPanel>
+          </Border>
+
+          <!-- 续播进度条 -->
+          <arc:Progress HorizontalAlignment="Stretch" VerticalAlignment="Bottom"
+                        Height="4" CornerRadius="2" Minimum="0" Maximum="100"
+                        Value="{Binding ProgressPercent}" IsValueVisible="False"
+                        IsVisible="{Binding HasProgress}" />
+        </Panel>
+      </Border>
+
+      <!-- 卡片模式的文字层 -->
+      <StackPanel x:Name="CardText" Spacing="2" IsVisible="False">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                   Foreground="{arc:ArcDesignTokenResource Foreground}" />
+        <TextBlock Text="{Binding MetaLine}" FontSize="11" Opacity="0.7"
+                   TextTrimming="CharacterEllipsis"
+                   Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+      </StackPanel>
+    </StackPanel>
+
+    <!-- 书架模式的书架横线 -->
+    <Rectangle x:Name="Shelf" Height="5" RadiusX="2" RadiusY="2" Margin="-6,4,6,0"
+               VerticalAlignment="Bottom" IsVisible="False"
+               HorizontalAlignment="Stretch" Fill="#59808080" />
+  </Panel>
+</UserControl>
