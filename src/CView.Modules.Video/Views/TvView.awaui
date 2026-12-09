@@ -1,0 +1,887 @@
+@using AwAUI.Shadcn
+@using AwAUI.Media
+@using Lang = CView.Modules.Video.Localization.Language
+@using Tr = CView.Shell.Localization.Tr
+
+@*
+  电视直播面板:左侧播放列表管理(M3U 导入/刷新/删除 + 源清单导入导出),
+  右侧搜索 + 分组芯片 + 选中频道详情条 + 面板内播放 + EPG 时间轴 + 频道墙。
+  覆盖层:系统全屏播放、节目提醒横幅、2×2 多画面。
+*@
+
+<div class="tv-root" tabindex="0" @onkeydown="OnKey" @ref="_rootRef">
+    @if (_vm is { } vm)
+    {
+        <div class="tv-body">
+            @* 左:播放列表管理 *@
+            <div class="tv-side">
+                <text class="tv-sidetitle">@Tr.R(Lang.Tv.PlaylistTitle)</text>
+                <div class="tv-playlists">
+                    @foreach (var p in vm.Playlists)
+                    {
+                        <Button @key="p.Id"
+                                Variant="@(vm.SelectedPlaylist?.Id == p.Id ? ButtonVariant.Secondary : ButtonVariant.Ghost)"
+                                Size="ButtonSize.Sm" Class="tv-playlistrow" @onclick="() => SelectPlaylist(p)">
+                            <div class="tv-playlistcol">
+                                <text class="tv-playlistname">@p.Name</text>
+                                <text class="tv-playlistcount">@p.ChannelCount@(Tr.R(Lang.Vm.ChannelCountSuffix))</text>
+                            </div>
+                        </Button>
+                    }
+                </div>
+                <Input Class="tv-input" Placeholder="@Tr.R(Lang.Tv.UrlPlaceholder)"
+                       Value="@vm.ImportUrl" ValueChanged="v => vm.ImportUrl = v" />
+                <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="() => vm.ImportFromUrlCommand.Execute(null)">
+                    <text>@Tr.R(Lang.Tv.ImportUrl)</text>
+                </Button>
+                <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="ImportFile">
+                    <text>@Tr.R(Lang.Tv.ImportFile)</text>
+                </Button>
+                <Input Class="tv-input" Placeholder="@Tr.R(Lang.Tv.EpgPlaceholder)"
+                       Value="@vm.EpgOverride" ValueChanged="v => vm.EpgOverride = v" />
+                <div class="tv-btnrow">
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="tv-btnhalf" @onclick="() => vm.RefreshEpgCommand.Execute(null)">
+                        <text>@Tr.R(Lang.Tv.RefreshEpg)</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="tv-btnhalf" @onclick="() => vm.DeletePlaylistCommand.Execute(null)">
+                        <text>@Tr.R(Lang.Tv.DeleteList)</text>
+                    </Button>
+                </div>
+                <div class="tv-btnrow">
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="tv-btnhalf" @onclick="ImportSources">
+                        <text>@Tr.R(Lang.Tv.ListImport)</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="tv-btnhalf" @onclick="ExportSources">
+                        <text>@Tr.R(Lang.Tv.ListExport)</text>
+                    </Button>
+                </div>
+            </div>
+
+            @* 右:工具条 + 分组芯片 + 详情条 + 播放区 + 时间轴 + 频道墙 *@
+            <div class="tv-main">
+                <div class="tv-toolbar">
+                    <Input Class="tv-input-search" Placeholder="@Tr.R(Lang.Tv.SearchPlaceholder)"
+                           Value="@vm.SearchText" ValueChanged="v => vm.SearchText = v" />
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => vm.RebuildWallCommand.Execute(null)">
+                        <text>@Tr.R(Lang.Tv.Search)</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="() => vm.CycleFilterCommand.Execute(null)">
+                        <text>@vm.FilterLabel</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="() => vm.CycleViewModeCommand.Execute(null)">
+                        <text>@vm.ViewModeLabel</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="() => vm.CycleDimensionCommand.Execute(null)">
+                        <text>@vm.DimensionLabel</text>
+                    </Button>
+                </div>
+
+                @if (vm.HasGroupChips)
+                {
+                    <div class="tv-chips">
+                        @foreach (var chip in vm.GroupChips)
+                        {
+                            <Button @key="chip.Value"
+                                    Variant="@(chip.IsSelected ? ButtonVariant.Default : ButtonVariant.Ghost)"
+                                    Size="ButtonSize.Xs" @onclick="() => chip.SelectCommand.Execute(null)">
+                                <text>@chip.Name</text>
+                            </Button>
+                        }
+                    </div>
+                }
+
+                @* 选中频道详情条;未选中整条隐藏 *@
+                @if (vm.SelectedItem is { } selected)
+                {
+                    <div class="tv-detail">
+                        <div class="tv-detaillogo">
+                            @if (vm.SelectedLogo is { } logo)
+                            {
+                                <img class="tv-detailimg" src="@AwAUI.UI.ImageSource.FromBitmap(logo)" alt="@selected.Name" />
+                            }
+                        </div>
+                        <div class="tv-detailtext">
+                            <text class="tv-detailname">@selected.Name</text>
+                            @if (vm.NowLine.Length > 0)
+                            {
+                                <text class="tv-detailline">@vm.NowLine</text>
+                            }
+                            @if (vm.NextLine.Length > 0)
+                            {
+                                <text class="tv-detailline">@vm.NextLine</text>
+                            }
+                        </div>
+                        <div class="tv-detailactions">
+                            <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="() => vm.PlayCommand.Execute(null)">
+                                <text>@Tr.R(Lang.Tv.Play)</text>
+                            </Button>
+                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="() => vm.ToggleFavoriteCommand.Execute(null)">
+                                <text>@(selected.Favorite ? Tr.R(Lang.Tv.FavOn) : Tr.R(Lang.Tv.FavOff))</text>
+                            </Button>
+                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="() => vm.ToggleMultiviewCommand.Execute(null)">
+                                <text>@Tr.R(Lang.Tv.Multiview)</text>
+                            </Button>
+                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="() => vm.AddSelectedToMultiviewCommand.Execute(null)">
+                                <text>@Tr.R(Lang.Tv.AddMultiview)</text>
+                            </Button>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger AsChild>
+                                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm">
+                                        <text>@Tr.R(Lang.Tv.More)</text>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    @if (vm.NowProgram is not null)
+                                    {
+                                        <DropdownMenuItem OnSelect="_ => vm.PlayCatchupNowCommand.Execute(null)">
+                                            <text>@Tr.R(Lang.Tv.CatchupNow)</text>
+                                        </DropdownMenuItem>
+                                    }
+                                    @if (vm.NextProgram is not null)
+                                    {
+                                        <DropdownMenuItem OnSelect="_ => vm.PlayCatchupNextCommand.Execute(null)">
+                                            <text>@Tr.R(Lang.Tv.CatchupNext)</text>
+                                        </DropdownMenuItem>
+                                    }
+                                    @if (vm.IsRecording)
+                                    {
+                                        <DropdownMenuItem OnSelect="_ => vm.CancelRecordCommand.Execute(null)">
+                                            <text>@Tr.R(Lang.Tv.StopRecord)</text>
+                                        </DropdownMenuItem>
+                                    }
+                                    else
+                                    {
+                                        <DropdownMenuItem OnSelect="_ => vm.RecordClipCommand.Execute(null)">
+                                            <text>@Tr.R(Lang.Tv.Record30)</text>
+                                        </DropdownMenuItem>
+                                    }
+                                    @if (vm.NowProgram is not null)
+                                    {
+                                        <DropdownMenuItem OnSelect="_ => vm.RecordFullProgramCommand.Execute(null)">
+                                            <text>@Tr.R(Lang.Tv.RecordFull)</text>
+                                        </DropdownMenuItem>
+                                    }
+                                    @if (vm.NextProgram is not null)
+                                    {
+                                        <DropdownMenuItem OnSelect="_ => vm.RemindNextProgramCommand.Execute(null)">
+                                            <text>@Tr.R(Lang.Tv.RemindNext)</text>
+                                        </DropdownMenuItem>
+                                    }
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+                    </div>
+                }
+
+                @* 面板内播放:单路直播/回看;双击进系统全屏 ✕ 停止 *@
+                @if (vm.IsPlaying && !vm.IsFullscreen)
+                {
+                    <div class="tv-player">
+                        <div class="tv-videowrap" @onclick="OnVideoClick">
+                            <Video Controller="@_controller.Value" Backend="@_backend.Value" Class="tv-video" />
+                        </div>
+                        @if (vm.HasNoticeToast)
+                        {
+                            <div class="tv-toast"><text class="tv-toasttext">@vm.NoticeToast</text></div>
+                        }
+                        @if (vm.HasPlayError)
+                        {
+                            <div class="tv-playerror"><text class="tv-playerrortext">@vm.PlayError</text></div>
+                        }
+                        <div class="tv-playertop">
+                            <text class="tv-playertitle">@vm.PlayingTitle</text>
+                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs" @onclick="StopInline">
+                                <text>@Tr.R(Lang.Tv.Stop)</text>
+                            </Button>
+                        </div>
+                    </div>
+                }
+
+                @* EPG 时间轴:前后 6/12 小时节目条;过去的回看、未来的设提醒 *@
+                @if (vm.HasTimeline)
+                {
+                    <div class="tv-timeline">
+                        @foreach (var tl in vm.TimelineItems)
+                        {
+                            <div @key="tl" class="@(tl.IsNow ? "tl-item tl-now" : tl.IsPast ? "tl-item tl-past" : "tl-item")"
+                                 style="@($"width:{tl.Width}px")" @onclick="() => vm.TimelineItemClicked(tl)">
+                                <text class="tl-title">@tl.Title</text>
+                                <text class="tl-time">@tl.TimeText</text>
+                            </div>
+                        }
+                    </div>
+                }
+
+                @* 频道墙:卡片 / 列表两档 *@
+                @if (!vm.IsListView)
+                {
+                    <div class="tv-wall">
+                        @foreach (var item in vm.ChannelItems)
+                        {
+                            @* 键用条目实例:收藏切换会换条目 VM,换实例即重建卡片(台标重挂) *@
+                            <TvChannelCardView @key="item" Item="item" Host="vm" />
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="tv-list">
+                        @foreach (var item in vm.ChannelItems)
+                        {
+                            <div @key="item.Id" class="tv-listrow" @onclick="() => PlayListRow(item)">
+                                <text class="tv-listnumber">@item.Number</text>
+                                <text class="tv-listname">@item.Name</text>
+                                <text class="tv-listgroup">@(item.GroupTitle ?? string.Empty)</text>
+                                <text class="tv-listnow">@item.NowText</text>
+                                <text class="tv-listbadge">@item.BadgeText</text>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <text class="tv-helpline">@vm.HelpLine</text>
+            </div>
+        </div>
+
+        @* 系统全屏播放覆盖层:双击进入/退出,Esc 同效 *@
+        @if (vm.IsFullscreen)
+        {
+            <div class="tv-fullscreen">
+                <div class="tv-fullvideo" @onclick="OnVideoClick">
+                    <Video Controller="@_controller.Value" Backend="@_backend.Value" Class="tv-video" />
+                </div>
+                @if (vm.HasNoticeToast)
+                {
+                    <div class="tv-toast tv-toast-full"><text class="tv-toasttext">@vm.NoticeToast</text></div>
+                }
+                <div class="tv-fulltop">
+                    <text class="tv-playertitle">@vm.PlayingTitle</text>
+                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs" @onclick="ToggleFullscreen">
+                        <text>@Tr.R(Lang.Tv.ExitFullscreen)</text>
+                    </Button>
+                </div>
+                @if (vm.HasPlayError)
+                {
+                    <div class="tv-playerror"><text class="tv-playerrortext">@vm.PlayError</text></div>
+                }
+                <text class="tv-fullhint">@Tr.R(Lang.Tv.FullscreenHint)</text>
+            </div>
+        }
+
+        @* 待播提醒横幅:到点弹 90 秒;amber 胶囊 + 去播/知道了 *@
+        @if (vm.HasReminderBanner)
+        {
+            <div class="tv-banner">
+                <text class="tv-bannertext">@vm.ReminderBanner</text>
+                <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="() => vm.PlayReminderCommand.Execute(null)">
+                    <text>@Tr.R(Lang.Tv.GoPlay)</text>
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => vm.DismissReminderBannerCommand.Execute(null)">
+                    <text>@Tr.R(Lang.Tv.GotIt)</text>
+                </Button>
+            </div>
+        }
+
+        @* 多画面覆盖层:固定 2×2 四路;槽位会话由 VM 持有,画面挂载待控制器适配 *@
+        @if (vm.IsMultiview)
+        {
+            <div class="tv-multi">
+                <div class="tv-multitop">
+                    <text class="tv-multititle">@Tr.R(Lang.Tv.MultiviewTitle)</text>
+                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="() => vm.ToggleMultiviewCommand.Execute(null)">
+                        <text>@Tr.R(Lang.Tv.ExitMultiview)</text>
+                    </Button>
+                </div>
+                <div class="tv-multigrid">
+                    @for (var row = 0; row < 2; row++)
+                    {
+                        <div class="tv-multirow">
+                            @for (var col = 0; col < 2; col++)
+                            {
+                                var index = row * 2 + col;
+                                var cell = vm.Slots[index];
+                                <div class="tv-multicell">
+                                    @if (cell is not null)
+                                    {
+                                        <div class="tv-multilabel">
+                                            <text class="tv-multichannel">@cell.ChannelName</text>
+                                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs" @onclick="() => PromoteCell(cell)">
+                                                <text>@Tr.R(Lang.Tv.PromoteFullscreen)</text>
+                                            </Button>
+                                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.IconXs" @onclick="() => CloseCell(cell)" aria-label="Close">
+                                                <text>✕</text>
+                                            </Button>
+                                        </div>
+                                        <Video Controller="@cell.Controller" Backend="@cell.Backend" Class="tv-video" />
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                <text class="tv-multihint">@Tr.R(Lang.Tv.MultiviewHint)</text>
+            </div>
+        }
+    }
+</div>
+
+<style>
+.tv-root {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    outline: none;
+}
+
+.tv-body {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+    padding: 12px;
+}
+
+.tv-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 300px;
+    flex-shrink: 0;
+    min-height: 0;
+}
+
+.tv-sidetitle {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.tv-playlists {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.tv-playlistrow {
+    justify-content: flex-start;
+    align-items: stretch;
+}
+
+.tv-playlistcol {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.tv-playlistname {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tv-playlistcount {
+    font-size: 11px;
+    opacity: 0.6;
+    color: var(--muted-foreground);
+}
+
+.tv-input {
+    width: 100%;
+}
+
+.tv-btnrow {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+}
+
+.tv-btnhalf {
+    flex: 1;
+    min-width: 0;
+}
+
+.tv-main {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.tv-toolbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tv-input-search {
+    width: 180px;
+}
+
+.tv-chips {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.tv-detail {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.tv-detaillogo {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+.tv-detailimg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.tv-detailtext {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.tv-detailname {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tv-detailline {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tv-detailactions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.tv-player {
+    position: relative;
+    height: 320px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: #000000;
+    border: 1px solid var(--border);
+}
+
+.tv-videowrap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.tv-video {
+    width: 100%;
+    height: 100%;
+}
+
+.tv-toast {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background-color: rgba(16, 16, 20, 0.67);
+}
+
+.tv-toast-full {
+    top: 45%;
+}
+
+.tv-toasttext {
+    max-width: 480px;
+    text-align: center;
+    color: #ffffff;
+    font-size: 15px;
+}
+
+.tv-playerror {
+    position: absolute;
+    left: 50%;
+    bottom: 56px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background-color: rgba(26, 26, 30, 0.8);
+}
+
+.tv-playerrortext {
+    max-width: 420px;
+    text-align: center;
+    color: #ffc46b;
+    font-size: 13px;
+}
+
+.tv-playertop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.tv-playertitle {
+    flex: 1;
+    min-width: 0;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tv-timeline {
+    display: flex;
+    flex-direction: row;
+    gap: 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-shrink: 0;
+}
+
+.tl-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    height: 40px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    cursor: pointer;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.tl-now {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.tl-past {
+    opacity: 0.55;
+}
+
+.tl-title {
+    font-size: 11px;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tl-time {
+    font-size: 9px;
+    opacity: 0.6;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tv-wall {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.tv-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.tv-listrow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.tv-listnumber {
+    width: 40px;
+    flex-shrink: 0;
+    font-size: 12px;
+    opacity: 0.5;
+    color: var(--foreground);
+}
+
+.tv-listname {
+    flex: 2;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tv-listgroup {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    opacity: 0.6;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tv-listnow {
+    width: 110px;
+    flex-shrink: 0;
+    font-size: 12px;
+    opacity: 0.65;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tv-listbadge {
+    width: 56px;
+    flex-shrink: 0;
+    text-align: right;
+    font-size: 11px;
+    opacity: 0.8;
+    color: var(--muted-foreground);
+}
+
+.tv-helpline {
+    font-size: 11px;
+    opacity: 0.55;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+}
+
+.tv-fullscreen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #000000;
+    overflow: hidden;
+}
+
+.tv-fullvideo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.tv-fulltop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background-color: rgba(0, 0, 0, 0.53);
+}
+
+.tv-fullhint {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 11px;
+}
+
+.tv-banner {
+    position: absolute;
+    left: 50%;
+    top: 100px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background-color: var(--accent);
+    border: 1px solid var(--primary);
+}
+
+.tv-bannertext {
+    max-width: 520px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-foreground);
+}
+
+.tv-multi {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    background-color: var(--background);
+}
+
+.tv-multitop {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.tv-multititle {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.tv-multigrid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+}
+
+.tv-multirow {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+}
+
+.tv-multicell {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background-color: #000000;
+    overflow: hidden;
+}
+
+.tv-multilabel {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+.tv-multichannel {
+    max-width: 180px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tv-multislot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tv-multislottext {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 12px;
+}
+
+.tv-multihint {
+    font-size: 11px;
+    opacity: 0.55;
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+}
+</style>

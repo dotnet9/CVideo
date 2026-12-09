@@ -1,12 +1,13 @@
 using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
-using Avalonia.Media.Imaging;
-using Avalonia.Threading;
+using AwAUI.Graphics;
+using AwAUI.Imaging;
 using CView.Content.Cinema;
 using CView.Infrastructure.Cinema;
 using CView.Infrastructure.Platform;
 using CView.Infrastructure.Playback;
 using CView.Playback.Engine;
+using CView.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -712,14 +713,14 @@ public partial class CinemaViewModel : ObservableObject
 
         if (!url.Contains("://"))
         {
-            _ = Task.Run(() => File.Exists(url) ? new Bitmap(url) : null)
+            _ = Task.Run(() => File.Exists(url) ? ImageDecoder.Load(url) : null)
                 .ContinueWith(t =>
                 {
                     var bitmap = t.Result;
                     _imageCache[url] = bitmap;
                     if (bitmap is not null)
                     {
-                        Dispatcher.UIThread.Post(() => done(bitmap));
+                        AwUi.Post(() => done(bitmap));
                     }
                 });
             return;
@@ -733,7 +734,7 @@ public partial class CinemaViewModel : ObservableObject
                 try
                 {
                     var bytes = await _http.GetByteArrayAsync(url);
-                    return bytes.Length == 0 ? null : new Bitmap(new MemoryStream(bytes));
+                    return bytes.Length == 0 ? null : ImageDecoder.Decode(bytes);
                 }
                 finally
                 {
@@ -750,7 +751,7 @@ public partial class CinemaViewModel : ObservableObject
             _imageCache[url] = bitmap;
             if (bitmap is not null)
             {
-                Dispatcher.UIThread.Post(() => done(bitmap));
+                AwUi.Post(() => done(bitmap));
             }
         });
     }

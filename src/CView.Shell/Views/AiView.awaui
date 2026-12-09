@@ -1,0 +1,411 @@
+@using AwAUI.Icons.Lucide
+@using Tr = CView.Shell.Localization.Tr
+@using Lang = CView.Shell.Localization.Language
+
+<div class="ai-root">
+    <!-- 顶栏:标题 + 审批提示 + 忙态 + 停止/重新生成 -->
+    <div class="ai-top">
+        <text class="ai-title">@Tr.R(Lang.AiDock.Title)</text>
+        <text class="ai-hint">@Tr.R(Lang.Ai.DefaultApprovalHint)</text>
+        @if (_vm is { IsBusy: true })
+        {
+            <Spinner Class="ai-spin" />
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.StopGenerationCommand.Execute(null)">
+                <text>@Tr.R(Lang.Ai.Stop)</text>
+            </Button>
+        }
+        <div class="ai-top-spacer"></div>
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.RegenerateCommand.Execute(null)">
+            <text>@Tr.R(Lang.Ai.Regenerate)</text>
+        </Button>
+    </div>
+
+    <!-- 对话流:欢迎案例卡 / 消息列表 -->
+    <div class="ai-stream">
+        @if (_vm is { ShowWelcome: true })
+        {
+            <div class="ai-welcome">
+                <text class="ai-trytitle">@Tr.R(Lang.Ai.TryTitle)</text>
+                <text class="ai-tryhint">@Tr.R(Lang.Ai.TryHint)</text>
+                <div class="ai-cases">
+                    @foreach (var caseItem in _vm.WelcomeCases)
+                    {
+                        <div @key="caseItem" class="ai-case" @onclick="() => UseCase(caseItem)">
+                            <text class="ai-case-title">@caseItem.Title</text>
+                            <text class="ai-case-detail">@caseItem.Detail</text>
+                            <text class="ai-case-prompt">@caseItem.Prompt</text>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            @foreach (var item in _vm.Messages)
+            {
+                if (item.IsUser)
+                {
+                    <div @key="item" class="ai-userrow">
+                        <div class="ai-usercol">
+                            <div class="ai-userbubble"><text class="ai-usertext">@item.Text</text></div>
+                            <div class="ai-useractions">
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.EditLastUserCommand.Execute(null)">
+                                    <text>@Tr.R(Lang.Ai.Edit)</text>
+                                </Button>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _ = CopyAsync(item)">
+                                    <text>@Tr.R(Lang.Ai.Copy)</text>
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div @key="item" class="ai-row">
+                        <div class="ai-avatar @(item.IsError ? "ai-avatar-err" : null)"><text>@AvatarGlyph(item)</text></div>
+                        <div class="ai-bubble">
+                            <div class="ai-bubblehead">
+                                <text class="ai-role">@RoleLabel(item)</text>
+                                @if (item.HasTrajectory)
+                                {
+                                    <text class="ai-meta">@item.MetaLine</text>
+                                }
+                                @if (item.IsLast)
+                                {
+                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.RegenerateCommand.Execute(null)">
+                                        <text>@Tr.R(Lang.Ai.RegeneratePlain)</text>
+                                    </Button>
+                                }
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _ = CopyAsync(item)">
+                                    <text>@Tr.R(Lang.Ai.Copy)</text>
+                                </Button>
+                            </div>
+                            @if (item.HasTrajectory)
+                            {
+                                <div class="ai-trace">
+                                    @foreach (var toolLine in item.ToolLines)
+                                    {
+                                        <text class="ai-toolline">@toolLine</text>
+                                    }
+                                </div>
+                            }
+                            <text class="@(item.IsAssistant ? "ai-text" : "ai-text ai-plain")">@item.Text</text>
+                            @if (item.ShowArgs)
+                            {
+                                <text class="ai-args">@item.ArgsPreview</text>
+                            }
+                            @if (item.IsAwaitingApproval)
+                            {
+                                <div class="ai-rowbtns">
+                                    <Button Size="ButtonSize.Xs" @onclick="() => _vm.ApproveCommand.Execute(null)">
+                                        <text>@Tr.R(Lang.Ai.Approve)</text>
+                                    </Button>
+                                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs" @onclick="() => _vm.RejectCommand.Execute(null)">
+                                        <text>@Tr.R(Lang.Ai.Reject)</text>
+                                    </Button>
+                                </div>
+                            }
+                            @if (item.HasOptions)
+                            {
+                                <div class="ai-opts">
+                                    @if (item.IsAwaitingAnswer)
+                                    {
+                                        @foreach (var option in item.Options)
+                                        {
+                                            <Button @key="option" Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs"
+                                                    @onclick="() => _vm.AnswerAskCommand.Execute(option)">
+                                                <text>@option</text>
+                                            </Button>
+                                        }
+                                        <text class="ai-askhint">@Tr.R(Lang.Ai.AskHint)</text>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        }
+    </div>
+
+    <!-- 行动选择 / 跟进建议 chips -->
+    @if (_vm is { HasActionChoices: true })
+    {
+        <div class="ai-chips">
+            @foreach (var choice in _vm.ActionChoices)
+            {
+                <Button @key="choice" Size="ButtonSize.Xs" @onclick="() => _vm.PickActionCommand.Execute(choice)">
+                    <text>@choice</text>
+                </Button>
+            }
+        </div>
+    }
+    else if (_vm is { HasSuggestions: true })
+    {
+        <div class="ai-chips">
+            @foreach (var suggestion in _vm.Suggestions)
+            {
+                <Button @key="suggestion" Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs"
+                        @onclick="() => _vm.SendSuggestionCommand.Execute(suggestion)">
+                    <text>@suggestion</text>
+                </Button>
+            }
+        </div>
+    }
+
+    <!-- 输入:回车发送,Shift+Enter 透传;空输入 ↑ 载入历史 -->
+    <div class="ai-inputrow">
+        <input class="ai-input" placeholder="@Tr.R(Lang.Ai.InputPlaceholder)" @bind="_draft"
+               @onkeydown="OnInputKey" />
+        <Button Size="ButtonSize.IconSm" @onclick="Send" aria-label="Send">
+            <Svg Document="@CView.Shell.Icons.CViewIcons.Send" Class="cview-icon" />
+        </Button>
+    </div>
+    <text class="ai-status">@(_vm?.StatusLine ?? string.Empty)</text>
+</div>
+
+<style>
+.ai-root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 12px;
+    gap: 8px;
+}
+
+.ai-top {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.ai-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.ai-hint {
+    font-size: 11px;
+    opacity: 0.6;
+    color: var(--muted-foreground);
+}
+
+.ai-spin { width: 16px; height: 16px; }
+
+.ai-top-spacer { flex: 1; }
+
+.ai-stream {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px 0;
+}
+
+.ai-welcome {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 640px;
+}
+
+.ai-trytitle { font-size: 15px; font-weight: 600; color: var(--foreground); }
+
+.ai-tryhint { font-size: 11px; opacity: 0.6; color: var(--muted-foreground); }
+
+.ai-cases {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ai-case {
+    width: 300px;
+    padding: 12px;
+    border-radius: 12px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ai-case-title { font-size: 13px; font-weight: 600; color: var(--foreground); }
+
+.ai-case-detail { font-size: 11px; opacity: 0.7; color: var(--muted-foreground); }
+
+.ai-case-prompt {
+    font-size: 10.5px;
+    opacity: 0.55;
+    color: var(--primary);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.ai-userrow {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+}
+
+.ai-usercol {
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-end;
+}
+
+.ai-userbubble {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+}
+
+.ai-usertext { font-size: 13px; color: var(--foreground); }
+
+.ai-useractions {
+    display: none;
+    flex-direction: row;
+    gap: 6px;
+}
+
+.ai-userrow:hover .ai-useractions { display: flex; }
+
+.ai-row {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.ai-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.ai-avatar-err { color: #ef4444; }
+
+.ai-bubble {
+    max-width: 760px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ai-bubblehead {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.ai-role {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.7;
+    color: var(--muted-foreground);
+}
+
+.ai-meta {
+    font-size: 11px;
+    opacity: 0.55;
+    color: var(--muted-foreground);
+}
+
+.ai-trace {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 2px 0 2px 14px;
+}
+
+.ai-toolline {
+    font-size: 11px;
+    opacity: 0.75;
+    color: var(--muted-foreground);
+}
+
+.ai-text {
+    font-size: 13px;
+    color: var(--foreground);
+    line-height: 1.5;
+}
+
+.ai-args {
+    font-size: 11px;
+    opacity: 0.65;
+    color: var(--muted-foreground);
+}
+
+.ai-rowbtns {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.ai-opts {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 2px;
+}
+
+.ai-askhint { font-size: 11px; opacity: 0.6; color: var(--muted-foreground); }
+
+.ai-chips {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ai-inputrow {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    align-items: center;
+}
+
+.ai-input {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background-color: var(--muted);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    font-size: 13px;
+    outline: none;
+}
+
+.ai-status {
+    font-size: 11px;
+    opacity: 0.6;
+    color: var(--muted-foreground);
+}
+</style>

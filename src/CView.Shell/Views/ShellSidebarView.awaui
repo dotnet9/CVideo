@@ -1,0 +1,192 @@
+@using AwAUI.Icons.Lucide
+@using Tr = CView.Shell.Localization.Tr
+@using Lang = CView.Shell.Localization.Language
+
+<div class="sb-root">
+    <div class="sb-scroll">
+        @if (Vm is { ShowLibraryCard: true })
+        {
+            <div class="sb-libcard">
+                <div class="sb-librow">
+                    <Svg Document="@CView.Shell.Icons.CViewIcons.Get(LibraryIconKey)" Class="cview-icon sb-libicon" />
+                    <text class="sb-libtitle">@(Vm.LibraryCardTitle)</text>
+                    <text class="sb-libbadge">@Tr.R(Lang.Sidebar.LibraryWritable)</text>
+                </div>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="sb-libswitch" @onclick="ChooseLibrary">
+                    <Svg Document="@CView.Shell.Icons.CViewIcons.FolderOpen" Class="sb-libicon-sm" />
+                    <text>@(Vm.ChooseLibraryLabel)</text>
+                </Button>
+            </div>
+        }
+
+        @foreach (var item in Vm?.NavItems ?? Array.Empty<CView.Shell.ViewModels.ShellNavItem>())
+        {
+            if (item.IsSection)
+            {
+                <div class="sb-section" @key="item.Module">
+                    <div class="sb-sectionbar"></div>
+                    <text class="sb-sectionlabel">@item.Label</text>
+                </div>
+            }
+            else
+            {
+                <Button @key="item.Module"
+                        Variant="@(item.IsSelected ? ButtonVariant.Secondary : ButtonVariant.Ghost)"
+                        Size="ButtonSize.Sm"
+                        Class="@(item.IsSub ? "sb-row sb-sub" : "sb-row")"
+                        @onclick="() => Activate(item.Module)">
+                    <Svg Document="@CView.Shell.Icons.CViewIcons.Get(IconKey(item.Icon))" Class="@(item.IsSub ? "sb-icon sb-icon-sm" : "sb-icon")" />
+                    <text class="sb-label">@item.Label</text>
+                </Button>
+            }
+        }
+    </div>
+
+    <div class="sb-foot">
+        <text class="sb-status">@(Vm?.StatusLine ?? string.Empty)</text>
+        <div class="sb-footrow">
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" @onclick="ToggleTheme" aria-label="Theme">
+                <Svg Document="@(IsDark ? CView.Shell.Icons.CViewIcons.Sun : CView.Shell.Icons.CViewIcons.Moon)" Class="cview-icon" />
+            </Button>
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" @onclick="OpenSettings" aria-label="Settings">
+                <Svg Document="@LucideIcons.Settings" Class="cview-icon" />
+            </Button>
+        </div>
+    </div>
+</div>
+
+<style>
+.sb-root {
+    display: flex;
+    flex-direction: column;
+    width: 248px;
+    height: 100%;
+    padding: 10px;
+    background-color: var(--sidebar, var(--card));
+    border-right: 1px solid var(--border);
+}
+
+.sb-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sb-libcard {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    margin-bottom: 4px;
+    border-radius: 10px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.sb-librow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.sb-libicon { color: var(--primary); flex-shrink: 0; }
+
+.sb-libtitle {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sb-libbadge {
+    flex-shrink: 0;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+}
+
+.sb-libswitch {
+    justify-content: flex-start;
+    color: var(--muted-foreground);
+}
+
+.sb-libicon-sm {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.sb-section {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 4px 6px;
+}
+
+.sb-sectionbar {
+    width: 2.5px;
+    height: 14px;
+    border-radius: 2px;
+    background-color: var(--primary);
+}
+
+.sb-sectionlabel {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+}
+
+.sb-row {
+    justify-content: flex-start;
+    gap: 8px;
+    color: var(--foreground);
+}
+
+.sb-sub {
+    padding-left: 24px;
+}
+
+.sb-sub .sb-label { font-size: 12px; color: var(--muted-foreground); }
+
+.sb-icon { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted-foreground); }
+
+.sb-icon-sm { width: 14px; height: 14px; }
+
+.sb-label {
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sb-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 8px;
+}
+
+.sb-status {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    opacity: 0.75;
+    max-height: 30px;
+    overflow: hidden;
+}
+
+.sb-footrow {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+}
+</style>

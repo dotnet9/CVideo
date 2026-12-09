@@ -1,4 +1,5 @@
-using Avalonia.Media;
+using AwAUI.Graphics;
+
 using CView.Infrastructure.TV;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -33,7 +34,7 @@ public partial class TVChannelItemViewModel : ObservableObject
     public bool Favorite => Channel.Favorite;
 
     [ObservableProperty]
-    public partial IImage? Logo { get; set; }
+    public partial Bitmap? Logo { get; set; }
 
     [ObservableProperty]
     public partial string NowText { get; set; }
@@ -45,7 +46,7 @@ public partial class TVChannelItemViewModel : ObservableObject
     /// <summary>角标文本:HLS/回看能力。</summary>
     public string BadgeText => HasCatchup ? Tr.R(Lang.Vm.TvCatchupBadge) : IsHls ? "HLS" : string.Empty;
 
-    public void SetLogo(IImage? logo)
+    public void SetLogo(Bitmap? logo)
     {
         Logo = logo;
         OnPropertyChanged(nameof(Logo));

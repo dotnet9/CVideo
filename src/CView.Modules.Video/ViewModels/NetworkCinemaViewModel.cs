@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.Text.Json;
-using Avalonia.Media.Imaging;
-using Avalonia.Threading;
+using AwAUI.Graphics;
+using AwAUI.Imaging;
 using CView.Content.Cinema;
 using CView.Content.Resources;
 using CView.Content.WebCatalog;
@@ -12,6 +12,7 @@ using CView.Infrastructure.Playback;
 using CView.Infrastructure.Platform;
 using CView.Infrastructure.Resources;
 using CView.Playback.Engine;
+using CView.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -772,10 +773,10 @@ public partial class NetworkCinemaViewModel : ObservableObject
             try
             {
                 using var response = await _http.GetAsync(card.Item.Poster);
-                await using var stream = await response.Content.ReadAsStreamAsync();
-                var bitmap = new Bitmap(stream);
+                var responseBytes = await response.Content.ReadAsByteArrayAsync();
+                var bitmap = ImageDecoder.Decode(responseBytes);
                 _posterCache[card.Slug] = bitmap;
-                await Dispatcher.UIThread.InvokeAsync(() => card.SetPoster(bitmap));
+                AwUi.Post(() => card.SetPoster(bitmap));
             }
             catch (Exception)
             {
@@ -803,14 +804,14 @@ public partial class NetworkCinemaViewModel : ObservableObject
             try
             {
                 using var response = await _http.GetAsync(url);
-                await using var stream = await response.Content.ReadAsStreamAsync();
-                var bitmap = new Bitmap(stream);
+                var responseBytes = await response.Content.ReadAsByteArrayAsync();
+                var bitmap = ImageDecoder.Decode(responseBytes);
                 _posterCache[$"detail:{url}"] = bitmap;
-                await Dispatcher.UIThread.InvokeAsync(() => done(bitmap));
+                AwUi.Post(() => done(bitmap));
             }
             catch (Exception)
             {
-                await Dispatcher.UIThread.InvokeAsync(() => done(null));
+                AwUi.Post(() => done(null));
             }
             finally
             {
@@ -1170,12 +1171,12 @@ public partial class NetworkCinemaViewModel : ObservableObject
         {
             var bytes = await _selectedWebProvider.CoverBytesAsync(_selectedWebSource!, card.Cover)
                 .ConfigureAwait(false);
-            var bitmap = Dispatcher.UIThread.Invoke(() =>
+            var bitmap = AwUi.Invoke(() =>
             {
                 try
                 {
-                    using var stream = new MemoryStream(bytes);
-                    return new Bitmap(stream);
+                    // 直接解字节
+                    return ImageDecoder.Decode(bytes);
                 }
                 catch (Exception)
                 {

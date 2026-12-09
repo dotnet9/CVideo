@@ -3,6 +3,12 @@
 包场(CVideo)单产品仓。本仓原为三产品同仓(相纸/包场/卡带共养一套平台),2026-12 按下文拆分手册独立成仓:共享五层随本仓分发,三仓互不引用。本文仍是工程边界的**契约**:
 哪些层允许依赖什么、产品接缝在哪里、什么行为算越界(Checks 自动断言,越界即红)。
 
+> **UI 框架迁移(2026-12)**:UI 层已从 Avalonia 12 + TKCode.Arc 整体迁移到 **AwAUI 0.1.5**
+> (纯 C# 自绘引擎:.awaui 声明式组件 + shadcn/ui 组件栈 + Tailwind 样式 + 内建 Media 子系统)。
+> 视图以 `.awaui`(+`.awaui.cs` code-behind)编写,VM 层不变;播放双内核保留
+> (AwAUI.Media 默认后端=Media Foundation 直读,`VlcMediaBackend` 兜底 libvlc)。
+> 移动端支持面(net11.0-android/-ios TFM 与 `CVIEW_MOBILE` 开关)随迁移移除,桌面(net11.0)为唯一目标。
+
 ## 分层与依赖矩阵
 
 ```
@@ -18,15 +24,15 @@
 
 依赖只准向下,**矩阵以 `tests/CView.Architecture.Tests/Dependencies/DependencyMatrixTests.cs` 为唯一事实源**(标准 xunit 用例,`dotnet test` 的一部分,越界即红):
 
-- Core:无项目引用;禁 Avalonia / TKCode.Arc / LibVLCSharp 任何包
-- Playback:→ Core;允许 LibVLCSharp(媒体内核边界)
+- Core:无项目引用;禁 UI 框架(AwAUI)与 LibVLCSharp 任何包
+- Playback:→ Core;允许 LibVLCSharp(媒体内核边界)与 AwAUI.Media(无头播放控制器,不引任何可视控件)
 - Content:→ Core, Playback;禁 UI 包
 - Infrastructure:→ Core, Playback, Content;禁 UI 包
 - Shell:→ 四个共享层;**永不**引用任何 Module
 - Modules.*:→ 共享五层;**模块互引零容忍**(横向协作只经 Shell)
 - 宿主:→ Shell + **仅自家** Module
 
-额外红线:`Core/Content/Infrastructure/Shell` 的 .cs/.axaml 源码(注释除外)不得出现
+额外红线:`Core/Content/Infrastructure/Shell` 的 .cs/.awaui 源码(注释除外)不得出现
 `CVideo` 字样——产品身份只经 `ShellProduct` 配置对象进入共享层。
 
 ## 模块内部分层
@@ -46,8 +52,8 @@ ViewModels(展示层:页面 VM + 行/卡片 + 事件 + 契约 + 组合根)。
 | 接缝 | 载体 |
 |---|---|
 | 产品身份 | `brand/<id>/product.json`(中文名/slogan/主题色/默认外观/模块集/MCP 端口/向导标签),`ShellProductFileLoader` 加载,用户数据目录可覆盖 |
-| 主题 | `ShellProgram.ConfigureApp(builder, accentHex, productId, preset, appearance)`:共享层缺省拾光预设与浅色,产品宿主传自家预设与默认外观(包场 accent = product.json 的绛紫 #6A48E8) |
-| 外观偏好 | `AppSettings.Appearance`(light / dark,空 = 产品默认外观);`AppearancePreference` 启动套到 Arc 主题、切换即落盘、主题在别处被改(设置页切换钮)也回写——下次启动还是用户选的那套 |
+| 主题 | AwAUI 0.1.5(shadcn/ui 组件栈 + Tailwind):`ShellProgram.ConfigureHost(host, accentHex, productId)` 注册 shadcn 级联层并注入品牌种子色(product.json 的紫荷 #6A48E8);亮暗切换走 `ShadcnTheme.SetDark` |
+| 外观偏好 | `AppSettings.Appearance`(light / dark,空 = 产品默认外观);`AppearancePreference` 启动经 `BindApply` 套到宿主主题、切换即落盘——下次启动还是用户选的那套 |
 | 设置文件 | `settings.<id>.json`(旧 settings.json 首启回落迁移) |
 | MCP 端口/审计 | 17910,审计文件随产品 |
 | AI 工具面 | `AiToolSpec.Module` 登记 + 宿主 `ProductToolModules()` 声明边界,助手候选与 MCP ListTools 按此过滤 |

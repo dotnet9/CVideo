@@ -1,0 +1,89 @@
+using AwAUI;
+using AwAUI.Desktop;
+using AwAUI.Platform;
+using AwAUI.UI;
+using CView.Shell;
+using CView.Shell.Product;
+using CView.Shell.ViewModels;
+using CView.Infrastructure.Library;
+using CView.Infrastructure.Platform;
+using CView.Playback.AwMedia;
+using CView.Playback.Engine;
+using CView.Modules.Video.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+namespace CVideo.App;
+
+/// <summary>
+/// CVideo 应用宿主:产品身份(product.json)→ DI 容器 → 主窗口(无边框自绘 chrome)。
+/// MCP 服务随应用启动恢复;退出时停本地模型/MCP/宿主。
+/// </summary>
+public sealed class App : Application
+{
+    /// <summary>产品身份:品牌文案/模块集/MCP 端口;三个产品各不相同。用户目录可覆盖。</summary>
+    public static readonly ShellProduct Product =
+        ShellProductFileLoader.Load(
+            Path.Combine(AppContext.BaseDirectory, "product.json"),
+            CView.Core.Data.AppData.EnsureProductRoot("cvideo"),
+            "cvideo");
+
+    /// <summary>应用级宿主:服务注册集中在 <see cref="BuildHost" />,界面只取用。</summary>
+    public IHost AppHost { get; private set; } = null!;
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        AppHost = BuildHost();
+        AppHost.Start();
+
+        if (Lifetime is DesktopApplicationLifetime desktop)
+        {
+            desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+            var mainVm = AppHost.Services.GetRequiredService<VideoAppViewModel>();
+            desktop.MainWindow = new Window(new WindowOptions
+            {
+                Title = Product.WindowTitle,
+                Size = new Size(1280, 820),
+                MinWidth = 960,
+                MinHeight = 600,
+                Decorations = WindowDecorations.None,
+            })
+            {
+                Content = new Views.ProductShellView
+                {
+                    Vm = mainVm,
+                },
+            };
+
+            // MCP 服务随应用启动恢复(开关开着就监听);本地模型开关开着也顺手把服务拉起来。
+            _ = mainVm.Mcp.InitializeAsync();
+            _ = mainVm.LocalLlm.RefreshAsync();
+            desktop.ShutdownRequested += e =>
+            {
+                mainVm.LocalLlm.Shutdown();
+                _ = mainVm.Mcp.ShutdownAsync();
+                _ = AppHost.StopAsync(TimeSpan.FromSeconds(3));
+            };
+        }
+    }
+
+    private static IHost BuildHost()
+    {
+        var builder = Microsoft.Extensions.Hosting.Host.CreateApplicationBuilder();
+
+        // 数据根目录:产品根(%LocalAppData%\CVideo),旁挂数据/设置都在这;旧 settings.json 回落。
+        var dataRoot = Product.DataRoot;
+        var settingsPath = Path.Combine(dataRoot, "settings.cvideo.json");
+        builder.Services.AddSingleton(new SettingsStore(settingsPath,
+            Path.Combine(dataRoot, "settings.json"), Product.DefaultMcpPort));
+        builder.Services.AddSingleton<ILibrarySessionFactory>(new LibrarySessionFactory(dataRoot,
+            CView.Core.Data.AppData.LegacyRoot()));
+        builder.Services.AddSingleton<Func<VideoPlayerSession>>(() => VideoPlayerSession.CreateShared());
+        builder.Services.AddSingleton<VideoAppViewModel>(sp => ActivatorUtilities.CreateInstance<VideoAppViewModel>(
+            sp, Product, sp.GetRequiredService<ILibrarySessionFactory>(),
+            sp.GetRequiredService<Func<VideoPlayerSession>>(),
+            sp.GetRequiredService<SettingsStore>()));
+
+        return builder.Build();
+    }
+}

@@ -1,0 +1,131 @@
+using CView.Shell.ViewModels.Ai;
+using Xunit;
+
+namespace CView.Awaui.Integration.Tests;
+
+/// <summary>无头宿主共享集合:全部集成测试用例共用一个开好库的夹具(xunit 顺序执行,状态安全)。</summary>
+[CollectionDefinition(nameof(HeadlessCollection))]
+public sealed class HeadlessCollection : ICollectionFixture<HeadlessHarness>
+{
+}
+
+/// <summary>
+/// 壳层集成:真实视图挂无头宿主,断言侧栏导航结构与模块切换联动。
+/// 迁移回归面——Avalonia 时代由 Snaps 截图保证的"导航行渲染",这里以元素树断言进 dotnet test 门禁。
+/// </summary>
+[Collection(nameof(HeadlessCollection))]
+public sealed class ShellIntegrationTests
+{
+    private readonly HeadlessHarness _harness;
+
+    public ShellIntegrationTests(HeadlessHarness harness) => _harness = harness;
+
+    [Fact]
+    public void Sidebar_RendersSectionAndNavRows()
+    {
+        var sections = _harness.ElementsByClass("sb-section");
+        var rows = _harness.ElementsByClass("sb-row");
+        var sectionCount = _harness.Vm.NavItems.Count(n => n.IsSection);
+        var rowCount = _harness.Vm.NavItems.Count(n => !n.IsSection);
+
+        Assert.Equal(sectionCount, sections.Count);
+        Assert.Equal(rowCount, rows.Count);
+        Assert.True(rowCount >= 4, $"导航行过少:{rowCount}");
+    }
+
+    [Fact]
+    public async Task Sidebar_Selection_FollowsModuleNavigation()
+    {
+        var vm = _harness.Vm;
+        await vm.NavigateToAsync("cinema"); // 集合夹具状态共享:先显式回影院再断言联动
+        _harness.Pump();
+        Assert.True(vm.ShowCinema);
+
+        await vm.NavigateToAsync("tv");
+        _harness.Pump();
+
+        var selected = vm.NavItems.Where(n => n.IsSelected).ToList();
+        var item = Assert.Single(selected);
+        Assert.Equal("tv", item.Module);
+        Assert.True(vm.ShowTV);
+        Assert.False(vm.ShowCinema);
+
+        _harness.Pump();
+        var rows = _harness.ElementsByClass("sb-row");
+        Assert.Equal(vm.NavItems.Count(n => !n.IsSection), rows.Count);
+    }
+
+    [Fact]
+    public async Task SettingsView_MountsWithAllSections()
+    {
+        await _harness.Vm.NavigateToAsync("settings");
+        _harness.Pump(60);
+
+        // 设置四分区(外观/AI/本地模型/MCP)挂在同一个 st-root 下。
+        Assert.True(_harness.ElementsByClass("st-root").Count >= 1, "设置页根未渲染");
+        Assert.False(_harness.Vm.ShowTV);
+        Assert.True(_harness.Vm.ShowSettings);
+    }
+}
+
+/// <summary>AI 面板集成:挂载 + 未配置模型时的发送链路(错误卡回执,不依赖网络)。</summary>
+[Collection(nameof(HeadlessCollection))]
+public sealed class AiIntegrationTests
+{
+    private readonly HeadlessHarness _harness;
+
+    public AiIntegrationTests(HeadlessHarness harness) => _harness = harness;
+
+    [Fact]
+    public async Task AiView_MountsAndSendWithErrorCard_WhenUnconfigured()
+    {
+        var ai = _harness.Vm.AiModule ?? throw new InvalidOperationException("AI 模块未构建");
+        await _harness.Vm.NavigateToAsync("ai");
+        _harness.Pump(60);
+
+        Assert.True(_harness.ElementsByClass("ai-root").Count >= 1, "AI 面板根未渲染");
+        var before = ai.Messages.Count;
+
+        ai.Input = "帮我找一部电影";
+        await ai.SendCommand.ExecuteAsync(null);
+        _harness.Pump(60);
+
+        Assert.True(ai.Messages.Count > before, "发送后未产生消息");
+        Assert.Contains(ai.Messages, m => m.IsUser);
+        // 未配置模型:短路的助手卡回执(NotConfigured),不走网络。
+        Assert.Contains(ai.Messages, m => m.IsAssistant);
+        Assert.False(ai.IsBusy);
+    }
+
+    [Fact]
+    public void AiView_WelcomeCases_RenderAsCards()
+    {
+        _harness.Pump(30);
+        var ai = _harness.Vm.AiModule!;
+        var cases = ai.WelcomeCases;
+
+        if (ai.ShowWelcome)
+        {
+            Assert.True(_harness.ElementsByClass("ai-case").Count >= cases.Count, "案例卡渲染不全");
+        }
+    }
+}
+
+/// <summary>无头渲染基本面:窗口出帧,宿主就绪。</summary>
+[Collection(nameof(HeadlessCollection))]
+public sealed class RenderIntegrationTests
+{
+    private readonly HeadlessHarness _harness;
+
+    public RenderIntegrationTests(HeadlessHarness harness) => _harness = harness;
+
+    [Fact]
+    public void Window_ProducesFramebuffer()
+    {
+        _harness.Pump(30);
+        Assert.True(_harness.Root.Host is not null);
+        var frame = _harness.Window.Framebuffer;
+        Assert.NotNull(frame);
+        Assert.True(frame.Width > 0 && frame.Height > 0);
+    }
+}

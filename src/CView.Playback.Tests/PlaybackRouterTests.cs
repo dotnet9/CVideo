@@ -1,5 +1,4 @@
 using CView.Playback;
-using TKCode.Arc;
 
 using Xunit;
 
@@ -8,7 +7,7 @@ namespace CView.Playback.Tests;
 /// <summary>
 /// 选路矩阵(纯逻辑,canPlay 注入):直播一律 Vlc;Arc 后端未就绪一律 Vlc;
 /// 本地直连(原生容器+常见编码+非隔行非 HDR)走 Arc;HLS 网络 URL 显式落 Vlc;
-/// 网络直链按扩展名探 MIME。simulated 后端被 backendIsReal 门控。
+/// 网络直链按扩展名探 MIME。后端不可用被 backendIsReal 门控。
 /// </summary>
 public sealed class PlaybackRouterTests
 {
@@ -23,21 +22,21 @@ public sealed class PlaybackRouterTests
     public void LiveSources_AlwaysGoToVlc()
     {
         Assert.Equal(PlaybackEngineKind.Vlc, PlaybackRouter.Select(
-            NetworkHls, isLive: true, H264AacMp4, backendIsReal: true, canPlay: _ => VideoSupport.Probably));
+            NetworkHls, isLive: true, H264AacMp4, backendIsReal: true, canPlay: _ => VideoSupport.Maybe));
     }
 
     [Fact]
     public void SimulatedBackend_FallsBackToVlc()
     {
         Assert.Equal(PlaybackEngineKind.Vlc, PlaybackRouter.Select(
-            LocalMp4, isLive: false, H264AacMp4, backendIsReal: false, canPlay: _ => VideoSupport.Probably));
+            LocalMp4, isLive: false, H264AacMp4, backendIsReal: false, canPlay: _ => VideoSupport.Maybe));
     }
 
     [Fact]
     public void LocalFileWithoutProbe_FallsBackToVlc()
     {
         Assert.Equal(PlaybackEngineKind.Vlc, PlaybackRouter.Select(
-            LocalMp4, isLive: false, probed: null, backendIsReal: true, canPlay: _ => VideoSupport.Probably));
+            LocalMp4, isLive: false, probed: null, backendIsReal: true, canPlay: _ => VideoSupport.Maybe));
     }
 
     [Fact]
@@ -45,15 +44,15 @@ public sealed class PlaybackRouterTests
     {
         Assert.False(DirectPlayResolver.CanPlayDirect(HdrHevc));
         Assert.Equal(PlaybackEngineKind.Vlc, PlaybackRouter.Select(
-            LocalMp4, isLive: false, HdrHevc, backendIsReal: true, canPlay: _ => VideoSupport.Probably));
+            LocalMp4, isLive: false, HdrHevc, backendIsReal: true, canPlay: _ => VideoSupport.Maybe));
     }
 
     [Fact]
     public void DirectPlayableLocal_GoesToArc()
     {
         Assert.True(DirectPlayResolver.CanPlayDirect(H264AacMp4));
-        Assert.Equal(PlaybackEngineKind.Arc, PlaybackRouter.Select(
-            LocalMp4, isLive: false, H264AacMp4, backendIsReal: true, canPlay: _ => VideoSupport.Probably));
+        Assert.Equal(PlaybackEngineKind.AwMedia, PlaybackRouter.Select(
+            LocalMp4, isLive: false, H264AacMp4, backendIsReal: true, canPlay: _ => VideoSupport.Maybe));
     }
 
     [Fact]
@@ -67,16 +66,16 @@ public sealed class PlaybackRouterTests
     public void NetworkHls_ExplicitlyGoesToVlc()
     {
         Assert.Equal(PlaybackEngineKind.Vlc, PlaybackRouter.Select(
-            NetworkHls, isLive: false, probed: null, backendIsReal: true, canPlay: _ => VideoSupport.Probably));
+            NetworkHls, isLive: false, probed: null, backendIsReal: true, canPlay: _ => VideoSupport.Maybe));
     }
 
     [Theory]
-    [InlineData("https://cdn.example.com/movie.mp4?token=abc", PlaybackEngineKind.Arc)]
+    [InlineData("https://cdn.example.com/movie.mp4?token=abc", PlaybackEngineKind.AwMedia)]
     [InlineData("https://cdn.example.com/movie.mkv", PlaybackEngineKind.Vlc)]
     public void NetworkDirectLinks_DecideByExtension(string url, PlaybackEngineKind expected)
     {
         var engine = PlaybackRouter.Select(
-            new Uri(url), isLive: false, probed: null, backendIsReal: true, canPlay: _ => VideoSupport.Probably);
+            new Uri(url), isLive: false, probed: null, backendIsReal: true, canPlay: _ => VideoSupport.Maybe);
         Assert.Equal(expected, engine);
     }
 }

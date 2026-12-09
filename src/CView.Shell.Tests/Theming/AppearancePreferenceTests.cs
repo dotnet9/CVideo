@@ -1,6 +1,5 @@
 using CView.Infrastructure.Platform;
 using CView.Shell.Theming;
-using TKCode.Arc;
 using Xunit;
 
 namespace CView.Shell.Tests.Theming;
@@ -10,7 +9,7 @@ public sealed class AppearancePreferenceTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), $"cview-appearance-{Guid.NewGuid():N}");
     private readonly SettingsStore _settings;
-    private readonly List<ArcAppearance> _applied = [];
+    private readonly List<bool> _applied = [];
 
     public AppearancePreferenceTests()
     {
@@ -38,7 +37,7 @@ public sealed class AppearancePreferenceTests : IDisposable
 
         Assert.Equal(ShellAppearance.Dark, preference.Value);
         Assert.True(preference.IsDark);
-        Assert.Equal(new[] { ArcAppearance.Dark }, _applied);
+        Assert.Equal(new[] { true }, _applied);
         Assert.Null(_settings.Load().Appearance); // 没选过就不落盘:产品默认以后改了跟着变
     }
 
@@ -51,7 +50,7 @@ public sealed class AppearancePreferenceTests : IDisposable
 
         Assert.Equal(ShellAppearance.Light, preference.Value);
         Assert.False(preference.IsDark);
-        Assert.Equal(new[] { ArcAppearance.Light }, _applied);
+        Assert.Equal(new[] { false }, _applied);
     }
 
     [Fact]
@@ -97,7 +96,7 @@ public sealed class AppearancePreferenceTests : IDisposable
         preference.Set("light");
 
         Assert.Equal(ShellAppearance.Light, preference.Value);
-        Assert.Equal(new[] { ArcAppearance.Light }, _applied);
+        Assert.Equal(new[] { false }, _applied);
         Assert.Equal("light", _settings.Load().Appearance);
         Assert.Equal(1, changes);
     }
@@ -184,7 +183,7 @@ public sealed class AppearancePreferenceTests : IDisposable
         preference.ToggleCommand.Execute(null);
 
         Assert.Equal(ShellAppearance.Light, preference.Value);
-        Assert.Equal(new[] { ArcAppearance.Light }, _applied);
+        Assert.Equal(new[] { false }, _applied);
         Assert.Equal("light", _settings.Load().Appearance);
         Assert.Equal(1, isDarkChanges); // 标题栏据此换月亮 / 太阳图标
     }
@@ -197,6 +196,8 @@ public sealed class AppearancePreferenceTests : IDisposable
             _settings.Save(new AppSettings(LastLibraryPath: null) with { Appearance = saved, Volume = 0.35 });
         }
 
-        return new AppearancePreference(_settings, defaultAppearance, _applied.Add);
+        var preference = new AppearancePreference(_settings, defaultAppearance);
+        preference.BindApply(_applied.Add);
+        return preference;
     }
 }

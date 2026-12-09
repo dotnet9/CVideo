@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-  <!-- 平台内置主题(不引 AndroidX):仅去 ActionBar。 -->
-  <style name="MyTheme.NoActionBar" parent="android:Theme.Material.Light.NoActionBar" />
-</resources>

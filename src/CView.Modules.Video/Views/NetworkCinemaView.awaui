@@ -1,0 +1,779 @@
+@using AwAUI.Shadcn
+@using AwAUI.Graphics
+@using AwAUI.Controls.Primitives
+@using CView.Modules.Video.ViewModels
+@using Tr = CView.Shell.Localization.Tr
+@using Lang = CView.Modules.Video.Localization.Language
+
+@* 网络影院面板:CMS 源聚合海报墙、选源播放、关注与更新日历;网页源模式(封面带防盗链头)。 *@
+<div class="nc-root">
+
+    @* 顶栏:刷新聚合 / 更新日历 / 网页源 / 搜索 *@
+    <div class="nc-toolbar">
+        <div class="nc-topleft">
+            @if (Vm is { IsWebMode: false } head)
+            {
+                <Button Size="ButtonSize.Sm" @onclick="() => head.RefreshAggregatesCommand.Execute(null)">
+                    <text>@Tr.R(Lang.NC.RefreshAggregates)</text>
+                </Button>
+                <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="() => head.OpenCalendarCommand.Execute(null)">
+                    <text>@Tr.R(Lang.NC.UpdateCalendar)</text>
+                </Button>
+            }
+            <Button Variant="@(Vm is { IsWebMode: true } ? ButtonVariant.Default : ButtonVariant.Ghost)"
+                    Size="ButtonSize.Sm"
+                    @onclick="() => Vm?.ToggleWebModeCommand.Execute(null)">
+                <text>@Tr.R(Lang.NC.WebSources)</text>
+            </Button>
+            @if (Vm is { IsWebMode: true })
+            {
+                <div class="nc-searchwrap">
+                    <Input Value="@Vm.WebSearchText"
+                           ValueChanged="SetWebSearch"
+                           Placeholder="@Tr.R(Lang.NC.WebSearchPlaceholder)"
+                           OnSubmit="e => SubmitWebSearch(e.Value)" />
+                </div>
+            }
+            else
+            {
+                <div class="nc-searchwrap">
+                    <Input Value="@(Vm?.SearchText ?? string.Empty)"
+                           ValueChanged="SetSearch"
+                           Placeholder="@Tr.R(Lang.NC.SearchPlaceholder)"
+                           OnSubmit="e => SubmitSearch(e.Value)" />
+                </div>
+            }
+            @if (Vm is { IsBusy: true })
+            {
+                <Spinner Class="nc-spin" />
+            }
+            @if (Vm is { IsWebBusy: true })
+            {
+                <Spinner Class="nc-spin" />
+            }
+        </div>
+        <text class="nc-status">@(Vm is { IsWebMode: true } webHead ? webHead.WebStatusLine : Vm?.StatusLine ?? string.Empty)</text>
+    </div>
+
+    @* 分类芯片:CMS 分类 / 网页源的源与分类 *@
+    <div class="nc-chips">
+        @if (Vm is { IsWebMode: false } cmsChips)
+        {
+            <div class="nc-chiprow">
+                @foreach (var chip in cmsChips.CategoryChips)
+                {
+                    <Button @key="chip"
+                            Variant="@(chip.IsSelected ? ButtonVariant.Default : ButtonVariant.Ghost)"
+                            Size="ButtonSize.Xs"
+                            @onclick="() => chip.SelectCommand.Execute(null)">
+                        <text>@chip.Name</text>
+                    </Button>
+                }
+            </div>
+        }
+        else if (Vm is { IsWebMode: true } webChips)
+        {
+            <div class="nc-chiprow">
+                @foreach (var chip in webChips.WebSourceChips)
+                {
+                    <Button @key="chip"
+                            Variant="@(chip.IsSelected ? ButtonVariant.Default : ButtonVariant.Ghost)"
+                            Size="ButtonSize.Xs"
+                            @onclick="() => chip.SelectCommand.Execute(null)">
+                        <text>@chip.Name</text>
+                    </Button>
+                }
+            </div>
+            <div class="nc-chiprow nc-chipwrap">
+                @foreach (var chip in webChips.WebCategoryChips)
+                {
+                    <Button @key="chip"
+                            Variant="@(chip.IsSelected ? ButtonVariant.Default : ButtonVariant.Ghost)"
+                            Size="ButtonSize.Xs"
+                            @onclick="() => chip.SelectCommand.Execute(null)">
+                        <text>@chip.Name</text>
+                    </Button>
+                }
+            </div>
+        }
+    </div>
+
+    @* 主体 *@
+    <div class="nc-main">
+
+        @if (Vm is { IsCalendarMode: true } cal)
+        {
+            @* 更新日历视图 *@
+            <div class="nc-body">
+                <div class="nc-scroll">
+                    @if (cal.HasCalendar)
+                    {
+                        <div class="nc-calendarhead">
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="nc-right"
+                                    @onclick="() => cal.CloseCalendarCommand.Execute(null)">
+                                <text>@Tr.R(Lang.NC.ExitCalendar)</text>
+                            </Button>
+                        </div>
+                        <div class="nc-days">
+                            @foreach (var day in cal.CalendarDays)
+                            {
+                                <div class="nc-day" @key="day">
+                                    <text class="nc-daytitle">@day.Day</text>
+                                    <div class="nc-daywall">
+                                        @foreach (var card in day.Items)
+                                        {
+                                            <div class="nc-dayitem" @key="card">
+                                                <NCCard Card="@card" />
+                                                <text class="nc-updated">@card.UpdatedLine</text>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <text class="nc-empty">@Tr.R(Lang.NC.CalendarEmpty)</text>
+                    }
+                </div>
+            </div>
+        }
+        else if (Vm is { IsWebMode: true } web)
+        {
+            @* 网页源模式:海报墙 + 详情侧栏(封面与播放带防盗链头) *@
+            <div class="nc-mainrow">
+                <div class="nc-body">
+                    <div class="nc-scroll">
+                        @if (web.HasWebCards)
+                        {
+                            <div class="nc-webwall">
+                                @foreach (var card in web.WebCards)
+                                {
+                                    <NCWebCard @key="card" Card="@card" OpenRequested="OpenWebCard" />
+                                }
+                            </div>
+                            <div class="nc-loadmore">
+                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                        @onclick="() => web.LoadMoreWebCommand.Execute(null)">
+                                    <text>@Tr.R(Lang.NC.LoadMore)</text>
+                                </Button>
+                            </div>
+                        }
+                        else
+                        {
+                            <text class="nc-empty">@web.WebStatusLine</text>
+                        }
+                    </div>
+                </div>
+
+                @if (web.HasWebDetail)
+                {
+                    <div class="nc-detail">
+                        <div class="nc-detailhead">
+                            <text class="nc-detailtitle">@web.WebDetailTitle</text>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="nc-right"
+                                    @onclick="() => web.CloseWebDetailCommand.Execute(null)">
+                                <text>@Tr.R(Lang.Cinema.Close)</text>
+                            </Button>
+                        </div>
+                        <div class="nc-detailscroll">
+                            <text class="nc-detailmeta">@web.WebDetailMeta</text>
+                            <text class="nc-overview">@web.WebDetailOverview</text>
+                            <text class="nc-blocktitle">@Tr.R(Lang.NC.EpisodesSection)</text>
+                            @if (web.IsLoadingWebDetail)
+                            {
+                                <text class="nc-loading">@Tr.R(Lang.NC.LoadingDetail)</text>
+                            }
+                            <div class="nc-epgrid">
+                                @foreach (var episode in web.WebEpisodes)
+                                {
+                                    <Button @key="episode" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                                            Class="nc-epbtn"
+                                            @onclick="() => web.PlayWebEpisodeCommand.ExecuteAsync(episode)">
+                                        <text>@episode.Label</text>
+                                    </Button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else if (Vm is { } cms)
+        {
+            @* 海报墙 + 详情侧栏(CMS 聚合) *@
+            <div class="nc-mainrow">
+                <div class="nc-body">
+                    <div class="nc-scroll">
+                        @if (cms.HasCards)
+                        {
+                            <div class="nc-wall">
+                                @foreach (var card in cms.VisibleCards)
+                                {
+                                    <NCCard @key="card" Card="@card" />
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <text class="nc-empty">@Tr.R(Lang.NC.EmptyHint)</text>
+                        }
+                    </div>
+                </div>
+
+                @if (cms.Selected is { } sel)
+                {
+                    @* 详情侧栏:选源 + 分集 + 关注 + TMDB 补全 *@
+                    <div class="nc-detail">
+                        <div class="nc-detailhead">
+                            <text class="nc-detailtitle">@sel.Title</text>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="nc-right"
+                                    @onclick="() => cms.Selected = null">
+                                <text>@Tr.R(Lang.Cinema.Close)</text>
+                            </Button>
+                        </div>
+                        <div class="nc-detailscroll">
+                            <div class="nc-coverbox">
+                                <text class="nc-covertext">@sel.Title</text>
+                                <CvImage Source="@DetailPosterSrc" Style="@CoverImgStyle" />
+                            </div>
+                            <text class="nc-detailmeta">@cms.DetailMeta</text>
+                            <div class="nc-btnrow">
+                                <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                                        @onclick="() => cms.ToggleFollowCommand.Execute(null)">
+                                    <text>@cms.FollowLabel</text>
+                                </Button>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                        @onclick="() => cms.TmdbFillCommand.Execute(null)">
+                                    <text>@Tr.R(Lang.NC.TmdbFill)</text>
+                                </Button>
+                            </div>
+                            <text class="nc-overview">@(sel.Overview ?? string.Empty)</text>
+
+                            @* 选源芯片 *@
+                            <div class="nc-block">
+                                <text class="nc-blocktitle">@Tr.R(Lang.NC.SourceLineTitle)</text>
+                                <div class="nc-chipwrap">
+                                    @foreach (var chip in cms.SourceChips)
+                                    {
+                                        <Button @key="chip"
+                                                Variant="@(chip.IsSelected ? ButtonVariant.Default : ButtonVariant.Ghost)"
+                                                Size="ButtonSize.Xs"
+                                                @onclick="() => chip.SelectCommand.Execute(null)">
+                                            <text>@chip.Name</text>
+                                        </Button>
+                                    }
+                                </div>
+                            </div>
+
+                            @* 分集 *@
+                            <div class="nc-block">
+                                <text class="nc-blocktitle">@Tr.R(Lang.NC.EpisodesSection)</text>
+                                @if (cms.IsLoadingDetail)
+                                {
+                                    <text class="nc-loading">@Tr.R(Lang.NC.LoadingDetail)</text>
+                                }
+                                <div class="nc-epgrid">
+                                    @foreach (var episode in cms.Episodes)
+                                    {
+                                        <Button @key="episode" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                                                Class="nc-epbtn"
+                                                @onclick="() => PlayEpisode(episode)">
+                                            <div class="nc-epinner">
+                                                <text class="nc-eplabel">@episode.Episode.Title</text>
+                                                @if (episode.HasProgress)
+                                                {
+                                                    <text class="nc-epprogress">@episode.ProgressText</text>
+                                                }
+                                            </div>
+                                        </Button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <text class="nc-footer">@Tr.R(Lang.NC.Footer)</text>
+</div>
+
+<style>
+.nc-root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 12px;
+    gap: 8px;
+}
+
+.nc-toolbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.nc-topleft {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.nc-searchwrap {
+    width: 220px;
+    flex-shrink: 0;
+}
+
+.nc-spin {
+    width: 18px;
+    height: 18px;
+}
+
+.nc-status {
+    margin-left: auto;
+    max-width: 360px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+    overflow: hidden;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.nc-chips {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.nc-chiprow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.nc-chipwrap {
+    flex-wrap: wrap;
+}
+
+.nc-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.nc-mainrow {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+}
+
+.nc-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.nc-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.nc-right { margin-left: auto; }
+
+.nc-calendarhead {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.nc-days {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nc-day {
+    display: flex;
+    flex-direction: column;
+    margin: 4px 0;
+}
+
+.nc-daytitle {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--foreground);
+    margin: 6px 0 4px 2px;
+}
+
+.nc-daywall {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.nc-dayitem {
+    display: flex;
+    flex-direction: column;
+}
+
+.nc-updated {
+    font-size: 10px;
+    opacity: 0.6;
+    margin: 2px 0 6px 14px;
+    color: var(--muted-foreground);
+}
+
+.nc-wall {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    flex-wrap: wrap;
+    padding: 2px 4px;
+}
+
+.nc-webwall {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 2px 4px;
+}
+
+.nc-loadmore {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    padding: 6px 0;
+}
+
+.nc-empty {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: center;
+    font-size: 17px;
+    color: var(--muted-foreground);
+    pointer-events: none;
+    padding: 0 40px;
+}
+
+.nc-detail {
+    display: flex;
+    flex-direction: column;
+    width: 400px;
+    flex-shrink: 0;
+    min-height: 0;
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+}
+
+.nc-detailhead {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-bottom: 10px;
+}
+
+.nc-detailtitle {
+    flex: 1;
+    min-width: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--foreground);
+    line-height: 1.3;
+}
+
+.nc-detailscroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nc-coverbox {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: var(--muted);
+    flex-shrink: 0;
+}
+
+.nc-covertext {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0 12px;
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.4;
+    color: var(--muted-foreground);
+    line-height: 1.4;
+}
+
+.nc-detailmeta {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    line-height: 1.4;
+}
+
+.nc-btnrow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.nc-overview {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--foreground);
+    opacity: 0.85;
+    max-height: 180px;
+    overflow: hidden;
+}
+
+.nc-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.nc-blocktitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.nc-loading {
+    font-size: 12px;
+    opacity: 0.6;
+    color: var(--muted-foreground);
+}
+
+.nc-epgrid {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.nc-epbtn {
+    width: 150px;
+    justify-content: flex-start;
+}
+
+.nc-epinner {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 4px 2px;
+    min-width: 0;
+}
+
+.nc-eplabel {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--foreground);
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.nc-epprogress {
+    font-size: 11px;
+    opacity: 0.75;
+    color: var(--accent-foreground);
+    background-color: var(--accent);
+    border-radius: 5px;
+    padding: 1px 6px;
+    flex-shrink: 0;
+}
+
+.nc-footer {
+    font-size: 11px;
+    opacity: 0.55;
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+}
+</style>
+
+<style global>
+/* 旧 NCCardView 内联迁移:子组件元素不参与本组件作用域样式,卡片样式走全局(前缀隔离)。 */
+.nc-card {
+    display: flex;
+    flex-direction: column;
+    width: 140px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    cursor: pointer;
+}
+
+.nc-cover {
+    position: relative;
+    height: 210px;
+    background-color: var(--muted);
+    flex-shrink: 0;
+}
+
+.nc-covertitle {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0 8px;
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.6;
+    color: var(--foreground);
+    line-height: 1.35;
+}
+
+.nc-badge {
+    position: absolute;
+    right: 7px;
+    border-radius: 5px;
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 1px 6px;
+}
+
+.nc-badge-top { top: 7px; }
+
+.nc-badge-bottom { bottom: 7px; }
+
+.nc-badgetext {
+    font-size: 9.5px;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.nc-cardbody {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 9px 8px 9px;
+}
+
+.nc-cardtitle {
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0.86;
+    color: var(--foreground);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.nc-cardsource {
+    font-size: 10.5px;
+    opacity: 0.65;
+    color: var(--muted-foreground);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.nc-cardmeta {
+    font-size: 10px;
+    opacity: 0.5;
+    color: var(--muted-foreground);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/* 网页源卡片(内联迁移)。 */
+.nc-webcard {
+    display: flex;
+    flex-direction: column;
+    width: 150px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    cursor: pointer;
+}
+
+.nc-webcover {
+    position: relative;
+    height: 200px;
+    background-color: var(--card);
+    flex-shrink: 0;
+}
+
+.nc-webcovertitle {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0 8px;
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.35;
+    color: var(--muted-foreground);
+    line-height: 1.35;
+}
+
+.nc-webtext {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 8px 8px 8px;
+}
+
+.nc-webtitle {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--foreground);
+    line-height: 1.3;
+    max-height: 32px;
+    overflow: hidden;
+}
+
+.nc-webremark {
+    font-size: 10px;
+    opacity: 0.6;
+    margin-top: 2px;
+    color: var(--muted-foreground);
+    overflow: hidden;
+    white-space: nowrap;
+}
+</style>

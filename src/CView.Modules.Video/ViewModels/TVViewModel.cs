@@ -1,14 +1,17 @@
-using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
-using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.Threading;
+using System.Collections.Concurrent;
+using AwAUI.Graphics;
+using AwAUI.Media;
+using AwAUI.Imaging;
 using CView.Content.Iptv;
 using CView.Infrastructure.Interop;
 using CView.Infrastructure.TV;
+using CView.Playback;
+using CView.Playback.AwMedia;
 using CView.Playback.Engine;
 using CView.Playback.Ffmpeg;
 using CView.Playback.TvClip;
+using CView.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -27,11 +30,11 @@ public partial class TVViewModel : ObservableObject
     private readonly Action<string, string> _playFile;
     private readonly Action<string, string, IReadOnlyList<string>?>? _playLive;
     private readonly Func<VideoPlayerSession>? _multiviewFactory;
-    private readonly ConcurrentDictionary<string, IImage?> _logoMemory = new();
+    private readonly ConcurrentDictionary<string, Bitmap?> _logoMemory = new();
     private readonly List<TVChannelItemViewModel> _allItems = [];
-    private DispatcherTimer? _digitTimer;
-    private DispatcherTimer? _reminderTimer;
-    private DispatcherTimer? _bannerTimer;
+    private IDisposable? _digitTimer;
+    private IDisposable? _reminderTimer;
+    private IDisposable? _bannerTimer;
     private CancellationTokenSource? _recordCts;
 
     public TVViewModel(TVDatabase database, Func<VideoPlayerSession> playerFactory,
@@ -72,7 +75,7 @@ public partial class TVViewModel : ObservableObject
     public partial TVChannelItemViewModel? SelectedItem { get; set; }
 
     [ObservableProperty]
-    public partial IImage? SelectedLogo { get; private set; }
+    public partial Bitmap? SelectedLogo { get; private set; }
 
     [ObservableProperty]
     public partial string StatusLine { get; set; } = Tr.R(Lang.Vm.TvInitStatus);
@@ -93,7 +96,7 @@ public partial class TVViewModel : ObservableObject
     [ObservableProperty]
     public partial string NoticeToast { get; set; } = string.Empty;
 
-    private Avalonia.Threading.DispatcherTimer? _toastTimer;
+    private IDisposable? _toastTimer;
 
     public bool HasNoticeToast => NoticeToast.Length > 0;
 
@@ -112,15 +115,13 @@ public partial class TVViewModel : ObservableObject
     public void ShowNotice(string message)
     {
         NoticeToast = message;
-        _toastTimer?.Stop();
-        _toastTimer = new Avalonia.Threading.DispatcherTimer(
-            TimeSpan.FromMilliseconds(2600), Avalonia.Threading.DispatcherPriority.Background,
-            (_, _) =>
-            {
-                NoticeToast = string.Empty;
-                _toastTimer?.Stop();
-            });
-        _toastTimer.Start();
+        _toastTimer?.Dispose();
+        _toastTimer = AwUi.Schedule(TimeSpan.FromMilliseconds(2600), () =>
+        {
+            NoticeToast = string.Empty;
+            _toastTimer?.Dispose();
+            _toastTimer = null;
+        });
     }
 
     /// <summary>内嵌播放的信号中断提示(空 = 正常);libvlc 报错时显示在画面上而非纯黑屏。</summary>
@@ -463,15 +464,14 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
             DigitBuffer = digit.ToString();
         }
 
-        _digitTimer?.Stop();
-        _digitTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(1200), DispatcherPriority.Background,
-            (_, _) =>
-            {
-                _digitTimer?.Stop();
-                JumpToNumber(DigitBuffer);
-                DigitBuffer = string.Empty;
-            });
-        _digitTimer.Start();
+        _digitTimer?.Dispose();
+        _digitTimer = AwUi.Schedule(TimeSpan.FromMilliseconds(1200), () =>
+        {
+            _digitTimer?.Dispose();
+            _digitTimer = null;
+            JumpToNumber(DigitBuffer);
+            DigitBuffer = string.Empty;
+        });
 
         // 已经有精确命中就直接切,不等超时。
         JumpToNumber(DigitBuffer, exactOnly: true);
@@ -568,7 +568,7 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
         {
             try
             {
-                IImage? bitmap = null;
+                Bitmap? bitmap = null;
                 await _logoGate.WaitAsync();
                 try
                 {
@@ -583,7 +583,7 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
                         _logoCache.Write(url, bytes);
                     }
 
-                    bitmap = new Bitmap(new MemoryStream(bytes));
+                    bitmap = ImageDecoder.Decode(bytes);
                 }
                 finally
                 {
@@ -591,7 +591,7 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
                 }
 
                 _logoMemory[url] = bitmap;
-                Dispatcher.UIThread.Post(() =>
+                AwUi.Post(() =>
                 {
                     item.SetLogo(bitmap);
                     if (item == SelectedItem)
@@ -1174,7 +1174,6 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
     {
         foreach (var cell in MultiviewCells)
         {
-            cell.Session.Stop();
             cell.Session.Dispose();
         }
 
@@ -1208,8 +1207,8 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
             return;
         }
 
-        var session = _multiviewFactory();
-        session.Play(new Uri(channel.Url));
+        var session = new MediaControllerSession(PlaybackRouter.VlcBackend, useAppSubtitles: false);
+        session.PlayWithHeaders(new Uri(channel.Url), channel.Headers);
         MultiviewCells.Add(new MultiviewCellViewModel(session, channel.Id, channel.Name, channel.Url, channel.Headers));
         OnPropertyChanged(nameof(Slots));
     }
@@ -1217,7 +1216,6 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
     /// <summary>关掉一路:停播并释放该路会话。</summary>
     public void CloseMultiviewCell(MultiviewCellViewModel cell)
     {
-        cell.Session.Stop();
         cell.Session.Dispose();
         MultiviewCells.Remove(cell);
         OnPropertyChanged(nameof(Slots));
@@ -1289,9 +1287,7 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
     /// <summary>每 30 秒查一次到点提醒(开播前 1 分钟内算到点);命中弹横幅 90 秒。</summary>
     private void StartReminderWatch()
     {
-        _reminderTimer = new DispatcherTimer(TimeSpan.FromSeconds(30), DispatcherPriority.Background,
-            (_, _) => CheckReminders());
-        _reminderTimer.Start();
+        _reminderTimer = AwUi.Schedule(TimeSpan.FromSeconds(30), CheckReminders);
     }
 
     private void CheckReminders()
@@ -1312,14 +1308,13 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
         ReminderDue = reminder;
         OnPropertyChanged(nameof(ReminderDue));
         ReminderBanner = Tr.F(Lang.Vm.TvReminderDueFormat, HHmm(reminder.StartMs), reminder.ChannelName, reminder.Title);
-        _bannerTimer?.Stop();
-        _bannerTimer = new DispatcherTimer(TimeSpan.FromSeconds(90), DispatcherPriority.Background,
-            (_, _) =>
-            {
-                _bannerTimer?.Stop();
-                ReminderBanner = string.Empty;
-            });
-        _bannerTimer.Start();
+        _bannerTimer?.Dispose();
+        _bannerTimer = AwUi.Schedule(TimeSpan.FromSeconds(90), () =>
+        {
+            _bannerTimer?.Dispose();
+            _bannerTimer = null;
+            ReminderBanner = string.Empty;
+        });
     }
 
     /// <summary>横幅「去播」:按频道 ID 全列表找频道起播(找不到提示已不在库里)。</summary>
@@ -1351,12 +1346,20 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
     private void DismissReminderBanner() => ReminderBanner = string.Empty;
 }
 
-/// <summary>多画面一路:独立播放会话 + 频道信息(格子关闭/回全屏用)。</summary>
+/// <summary>多画面一路:独立播放会话(libvlc 后端) + 频道信息(格子关闭/回全屏用)。</summary>
 public sealed class MultiviewCellViewModel(
-    VideoPlayerSession session, string channelId, string channelName, string url,
+    MediaControllerSession playback, string channelId, string channelName, string url,
     IReadOnlyDictionary<string, string>? headers = null)
 {
-    public VideoPlayerSession Session { get; } = session;
+    /// <summary>本路会话;视图的 &lt;Video&gt; 绑它的 Controller/Backend。</summary>
+    public MediaControllerSession Playback { get; } = playback;
+
+    public MediaController Controller => Playback.Controller;
+
+    public MediaBackend? Backend => Playback.ExplicitBackend;
+
+    /// <summary>旧字段名兼容:会话门面(Stop/Dispose 经它走)。</summary>
+    public IPlaybackSession Session => Playback;
 
     public string ChannelId { get; } = channelId;
 

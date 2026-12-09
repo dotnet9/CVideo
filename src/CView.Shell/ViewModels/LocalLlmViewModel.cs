@@ -1,4 +1,4 @@
-using Avalonia.Threading;
+
 using CView.Infrastructure.Intelligence;
 using CView.Infrastructure.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -25,7 +25,7 @@ public partial class LocalLlmViewModel : ObservableObject
         _runtime = runtime;
         _main = main;
         _hardware = LocalLlmHardwareProbe.Probe();
-        _runtime.Changed += () => Dispatcher.UIThread.Post(RefreshFromRuntime);
+        _runtime.Changed += () => AwUi.Post(RefreshFromRuntime);
     }
 
     /// <summary>底层运行时(退出时停服务、持久化开关记忆都要用它)。</summary>

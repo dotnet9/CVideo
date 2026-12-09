@@ -1,0 +1,826 @@
+@using AwAUI.Shadcn
+@using AwAUI.Graphics
+@using AwAUI.Controls.Primitives
+@using CView.Modules.Video.ViewModels
+@using Tr = CView.Shell.Localization.Tr
+@using Lang = CView.Modules.Video.Localization.Language
+
+@* 影院面板:顶栏(扫描/TMDB/视图/排序/筛选/搜索) + 分类与类型芯片 + 继续观看 + 海报墙(或列表) + 详情侧栏。 *@
+<div class="cv-root">
+
+    @* 顶栏:扫描 / TMDB Key 收进浮层 / 视图 / 排序 / 筛选 / 搜索 *@
+    <div class="cv-toolbar">
+        <div class="cv-topleft">
+            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="ScanFolder">
+                <text>@Tr.R(Lang.Cinema.ScanFolder)</text>
+            </Button>
+            <Popover>
+                <PopoverTrigger AsChild="true">
+                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm">
+                        <text>@Tr.R(Lang.Cinema.TmdbKeyButton)</text>
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent Side="Side.Bottom">
+                    <div class="cv-keypanel">
+                        <text class="cv-keytitle">@Tr.R(Lang.Cinema.TmdbKeyTitle)</text>
+                        <Input Value="@(Vm?.TmdbApiKey ?? string.Empty)" ValueChanged="SetTmdbKey" Placeholder="TMDB API Key" />
+                        <text class="cv-keyhint">@Tr.R(Lang.Cinema.TmdbKeyHint)</text>
+                    </div>
+                </PopoverContent>
+            </Popover>
+            <Button Size="ButtonSize.Sm" @onclick="() => Vm?.ScrapeCommand.Execute(null)">
+                <text>@Tr.R(Lang.Cinema.TmdbScrape)</text>
+            </Button>
+            <div class="cv-vsep"></div>
+            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="() => Vm?.CycleViewModeCommand.Execute(null)">
+                <text>@(Vm?.ViewModeLabel ?? string.Empty)</text>
+            </Button>
+            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="() => Vm?.CycleSortCommand.Execute(null)">
+                <text>@(Vm?.SortLabel ?? string.Empty)</text>
+            </Button>
+            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="() => Vm?.CycleFilterCommand.Execute(null)">
+                <text>@(Vm?.FilterLabel ?? string.Empty)</text>
+            </Button>
+            <div class="cv-searchwrap">
+                <Input Value="@(Vm?.SearchText ?? string.Empty)"
+                       ValueChanged="SetSearch"
+                       Placeholder="@Tr.R(Lang.Cinema.SearchPlaceholder)"
+                       OnSubmit="e => SubmitSearch(e.Value)" />
+            </div>
+        </div>
+        <text class="cv-status">@(Vm?.StatusLine ?? string.Empty)</text>
+    </div>
+
+    @* 分类导航 + 类型芯片:胶囊托盘(圆角 20 + 发丝描边) *@
+    <div class="cv-chipbar">
+        @foreach (var chip in Vm?.CategoryChips ?? Enumerable.Empty<CView.Modules.Video.ViewModels.CinemaChipViewModel>())
+        {
+            <Button @key="chip"
+                    Variant="@(chip.IsSelected ? ButtonVariant.Default : ButtonVariant.Ghost)"
+                    Size="ButtonSize.Xs"
+                    @onclick="() => chip.SelectCommand.Execute(null)">
+                <text>@chip.Name</text>
+            </Button>
+        }
+        <div class="cv-vsep"></div>
+        @foreach (var chip in Vm?.GenreChips ?? Enumerable.Empty<CView.Modules.Video.ViewModels.CinemaChipViewModel>())
+        {
+            <Button @key="chip"
+                    Variant="@(chip.IsSelected ? ButtonVariant.Default : ButtonVariant.Ghost)"
+                    Size="ButtonSize.Xs"
+                    @onclick="() => chip.SelectCommand.Execute(null)">
+                <text>@chip.Name</text>
+            </Button>
+        }
+    </div>
+
+    @* 继续观看 *@
+    @if (Vm is { HasContinue: true } cont)
+    {
+        <div class="cv-continue">
+            <text class="cv-sectiontitle">@Tr.R(Lang.Cinema.ContinueWatching)</text>
+            <div class="cv-hscroll">
+                @foreach (var card in cont.ContinueWatching)
+                {
+                    <CinemaCardView @key="card" Card="@card" Host="@cont" Mode="3" />
+                }
+            </div>
+        </div>
+    }
+
+    @* 主体:海报墙(书架/海报/卡片/列表)+ 详情侧栏 *@
+    <div class="cv-main">
+        <div class="cv-body">
+            @if (Vm is { } vm)
+            {
+                @if (vm.IsListView)
+                {
+                    @* 列表视图 *@
+                    <div class="cv-list">
+                        @foreach (var card in vm.VisibleCards)
+                        {
+                            <div class="cv-listrow" @key="card"
+                                 @onclick="() => vm.Selected = card"
+                                 @ondoubletap="() => PlayListRow(card)">
+                                <text class="cv-lyear">@card.YearText</text>
+                                <text class="cv-ltitle">@card.Title</text>
+                                <text class="cv-lgenres">@(card.GenresText ?? string.Empty)</text>
+                                <text class="cv-lrating">@card.RatingText</text>
+                                <text class="cv-lprogress">@card.ProgressText</text>
+                                <text class="cv-lstate">@card.StateText</text>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    @* 海报墙(书架/海报/卡片三态共用一套卡模板) *@
+                    <div class="cv-scroll">
+                        <div class="cv-grid">
+                            @foreach (var card in vm.VisibleCards)
+                            {
+                                <CinemaCardView @key="card" Card="@card" Host="@vm" Mode="@vm.ViewModeIndex" />
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (!vm.HasCards)
+                {
+                    <text class="cv-empty">@Tr.R(Lang.Cinema.EmptyHint)</text>
+                }
+
+                @* 演员作品覆盖层:点详情头像进入 *@
+                @if (vm.InActorMode)
+                {
+                    <div class="cv-actorlayer">
+                        <div class="cv-actortop">
+                            <text class="cv-actorname">@vm.ActorName</text>
+                            <text class="cv-actorcount">@(vm.ActorWorks.Count + " " + Tr.R(Lang.Vm.ActorWorksSuffix))</text>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="cv-actorexit" @onclick="() => vm.CloseActor()">
+                                <text>@Tr.R(Lang.Cinema.ExitActor)</text>
+                            </Button>
+                        </div>
+                        <div class="cv-actorscroll">
+                            <div class="cv-grid">
+                                @foreach (var card in vm.ActorWorks)
+                                {
+                                    <CinemaCardView @key="card" Card="@card" Host="@vm" Mode="1" />
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+        @* 详情侧栏:面板规格(圆角 18 + 面板填充) *@
+        @if (Vm?.Selected is { } sel)
+        {
+            <div class="cv-detail">
+                <div class="cv-detailhead">
+                    <Tooltip>
+                        <TooltipTrigger AsChild="true">
+                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs" @onclick="ChangePoster">
+                                <text>@Tr.R(Lang.Cinema.ChangePoster)</text>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent><text>@Tr.R(Lang.Cinema.ChangePosterHint)</text></TooltipContent>
+                    </Tooltip>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="ResetPoster">
+                        <text>@Tr.R(Lang.Cinema.ResetPoster)</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="cv-detailclose" @onclick="CloseDetail">
+                        <text>@Tr.R(Lang.Cinema.Close)</text>
+                    </Button>
+                </div>
+
+                <div class="cv-detailscroll">
+                    <CvImage Source="@DetailBackdropSrc" Style="@BackdropImgStyle" />
+                    <div class="cv-head">
+                        <CvImage Source="@DetailPosterSrc" Style="@DetailPosterImgStyle" />
+                        <div class="cv-headinfo">
+                            <text class="cv-dtitle">@DetailTitle(sel)</text>
+                            <text class="cv-dmeta">@DetailMeta(sel)</text>
+                            <text class="cv-dgenres">@(sel.GenresText ?? string.Empty)</text>
+                            <div class="cv-btnrow">
+                                <Button Size="ButtonSize.Sm" @onclick="PlaySelected">
+                                    <text>@sel.PlayButtonText</text>
+                                </Button>
+                                <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="ToggleFav">
+                                    <text>@sel.FavoriteText</text>
+                                </Button>
+                                <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="ToggleWant">
+                                    <text>@sel.WantText</text>
+                                </Button>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => Vm?.OpenRematchCommand.Execute(null)">
+                                    <text>@Tr.R(Lang.Cinema.Rematch)</text>
+                                </Button>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => Vm?.ExportNfoCommand.Execute(null)">
+                                    <text>@Tr.R(Lang.Cinema.ExportNfo)</text>
+                                </Button>
+                            </div>
+                            @* 个人星级:「我的 ★n」按钮 = 清除 *@
+                            <div class="cv-btnrow">
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="ClearRating">
+                                    <text>@sel.MyRatingText</text>
+                                </Button>
+                                @foreach (var rating in StarValues)
+                                {
+                                    <Button @key="rating" Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => Rate(sel, rating)">
+                                        <text>@("★" + rating)</text>
+                                    </Button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <text class="cv-overview">@DetailOverview(sel)</text>
+
+                    @* 演职人员 *@
+                    @if (sel.HasCast)
+                    {
+                        <div class="cv-block">
+                            <text class="cv-blocktitle">@Tr.R(Lang.Cinema.CastSection)</text>
+                            <div class="cv-castrow">
+                                @foreach (var member in sel.Cast)
+                                {
+                                    <div class="cv-cast" @key="member">
+                                        <div class="cv-avatar" @onclick="() => Vm?.OpenActor(member.Name)" aria-label="@Tr.R(Lang.Cinema.CastTip)">
+                                            <text class="cv-avatarinitial">@Initial(member.Name)</text>
+                                        </div>
+                                        <text class="cv-castname">@member.Name</text>
+                                        <text class="cv-castchar">@(member.Character ?? string.Empty)</text>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @* 剧集:季芯片 + 分集 *@
+                    @if (sel.IsSeries)
+                    {
+                        <div class="cv-block">
+                            <text class="cv-blocktitle">@Tr.R(Lang.Cinema.EpisodesSection)</text>
+                            <div class="cv-chipwrap">
+                                @foreach (var season in sel.Seasons)
+                                {
+                                    <Button @key="season" Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs"
+                                            @onclick="() => sel.SelectSeasonCommand.Execute(season)">
+                                        <text>@(Tr.R(Lang.Cinema.SeasonPrefix) + season + Tr.R(Lang.Cinema.SeasonSuffix))</text>
+                                    </Button>
+                                }
+                            </div>
+                            <div class="cv-epgrid">
+                                @foreach (var ep in sel.SeasonEpisodes)
+                                {
+                                    <Button @key="ep" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                                            Class="cv-epbtn" @onclick="() => sel.PlayCommand.Execute(ep.Source)">
+                                        <div class="cv-epinner">
+                                            <div class="cv-epline">
+                                                <text class="cv-eplabel">@ep.Label</text>
+                                                @if (ep.Badge.Length > 0)
+                                                {
+                                                    <text class="cv-epbadge">@ep.Badge</text>
+                                                }
+                                            </div>
+                                            @if (ep.HasFraction)
+                                            {
+                                                <Progress Value="@ep.Percent" Class="cv-epprogress" />
+                                            }
+                                        </div>
+                                    </Button>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @* 手动重配:搜索候选,点选写回 *@
+                    @if (Vm is { IsRematchOpen: true } match)
+                    {
+                        <div class="cv-block">
+                            <text class="cv-blocktitle">@Tr.R(Lang.Cinema.RematchTitle)</text>
+                            <div class="cv-btnrow">
+                                <div class="cv-rematchinput">
+                                    <Input Value="@match.RematchQuery"
+                                           ValueChanged="v => match.RematchQuery = v"
+                                           Placeholder="@Tr.R(Lang.Cinema.RematchQueryPlaceholder)" />
+                                </div>
+                                <Button Size="ButtonSize.Sm" @onclick="() => match.SearchRematchCommand.Execute(null)">
+                                    <text>@Tr.R(Lang.Cinema.Search)</text>
+                                </Button>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => match.CloseRematchCommand.Execute(null)">
+                                    <text>@Tr.R(Lang.Cinema.Collapse)</text>
+                                </Button>
+                            </div>
+                            <div class="cv-rematchlist">
+                                @foreach (var candidate in match.RematchCandidates)
+                                {
+                                    <Button @key="candidate" Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                            Class="cv-rematchbtn" @onclick="() => match.ApplyRematchCommand.Execute(candidate)">
+                                        <text class="cv-rematchtitle">@candidate.Title</text>
+                                        <text class="cv-rematchdate">@(candidate.ReleaseDate ?? string.Empty)</text>
+                                        <text class="cv-rematchrating">@(candidate.Rating > 0 ? string.Format(System.Globalization.CultureInfo.CurrentCulture, "★{0:0.0}", candidate.Rating) : string.Empty)</text>
+                                    </Button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <text class="cv-footer">@Tr.R(Lang.Cinema.Footer)</text>
+</div>
+
+<style>
+.cv-root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 12px;
+    gap: 8px;
+}
+
+.cv-toolbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.cv-topleft {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.cv-vsep {
+    width: 1px;
+    height: 18px;
+    background-color: var(--border);
+    margin: 0 4px;
+    flex-shrink: 0;
+}
+
+.cv-searchwrap {
+    width: 170px;
+    flex-shrink: 0;
+}
+
+.cv-status {
+    margin-left: auto;
+    max-width: 260px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+    overflow: hidden;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.cv-keypanel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cv-keytitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.cv-keyhint {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    line-height: 1.4;
+}
+
+.cv-chipbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.cv-continue {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.cv-sectiontitle {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.cv-hscroll {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.cv-main {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+}
+
+.cv-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.cv-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.cv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    padding: 2px 4px;
+}
+
+.cv-empty {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: center;
+    font-size: 17px;
+    color: var(--muted-foreground);
+    pointer-events: none;
+}
+
+.cv-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+}
+
+.cv-listrow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    margin: 1px 0;
+    border-radius: 8px;
+}
+
+.cv-lyear {
+    width: 70px;
+    flex-shrink: 0;
+    opacity: 0.6;
+    font-size: 13px;
+    color: var(--foreground);
+}
+
+.cv-ltitle {
+    flex: 4;
+    min-width: 0;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--foreground);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.cv-lgenres {
+    flex: 8;
+    min-width: 0;
+    margin: 0 8px;
+    font-size: 13px;
+    opacity: 0.65;
+    color: var(--muted-foreground);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.cv-lrating {
+    width: 80px;
+    text-align: right;
+    flex-shrink: 0;
+    color: #ffc46b;
+    font-size: 13px;
+}
+
+.cv-lprogress {
+    width: 90px;
+    margin: 0 8px;
+    text-align: right;
+    flex-shrink: 0;
+    font-size: 13px;
+    opacity: 0.65;
+    color: var(--muted-foreground);
+}
+
+.cv-lstate {
+    width: 70px;
+    text-align: right;
+    flex-shrink: 0;
+    font-size: 13px;
+    opacity: 0.8;
+    color: var(--foreground);
+}
+
+.cv-actorlayer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    background-color: var(--card);
+}
+
+.cv-actortop {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.cv-actorname {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.cv-actorcount {
+    font-size: 13px;
+    color: var(--muted-foreground);
+}
+
+.cv-actorexit { margin-left: auto; }
+
+.cv-actorscroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.cv-detail {
+    display: flex;
+    flex-direction: column;
+    width: 400px;
+    flex-shrink: 0;
+    min-height: 0;
+    border-radius: 18px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+}
+
+.cv-detailhead {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-bottom: 8px;
+}
+
+.cv-detailclose { margin-left: auto; }
+
+.cv-detailscroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cv-head {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+}
+
+.cv-headinfo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+}
+
+.cv-dtitle {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--foreground);
+    line-height: 1.3;
+}
+
+.cv-dmeta {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    line-height: 1.4;
+}
+
+.cv-dgenres {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    line-height: 1.4;
+}
+
+.cv-btnrow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.cv-overview {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--foreground);
+    opacity: 0.85;
+    max-height: 150px;
+    overflow: hidden;
+}
+
+.cv-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.cv-blocktitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.cv-chipwrap {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.cv-castrow {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.cv-cast {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: 64px;
+}
+
+.cv-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    background-color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.cv-avatarinitial {
+    font-size: 18px;
+    font-weight: 600;
+    opacity: 0.7;
+    color: var(--foreground);
+}
+
+.cv-castname {
+    font-size: 11px;
+    text-align: center;
+    color: var(--foreground);
+    max-width: 64px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.cv-castchar {
+    font-size: 10px;
+    opacity: 0.6;
+    text-align: center;
+    color: var(--muted-foreground);
+    max-width: 64px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.cv-epgrid {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.cv-epbtn {
+    width: 160px;
+    justify-content: flex-start;
+}
+
+.cv-epinner {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 4px 2px;
+    min-width: 0;
+}
+
+.cv-epline {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.cv-eplabel {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--foreground);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.cv-epbadge {
+    font-size: 11px;
+    opacity: 0.75;
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+.cv-epprogress {
+    height: 4px;
+    border-radius: 2px;
+}
+
+.cv-rematchinput {
+    width: 190px;
+    flex-shrink: 0;
+}
+
+.cv-rematchlist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.cv-rematchbtn {
+    justify-content: flex-start;
+    gap: 8px;
+    min-width: 0;
+}
+
+.cv-rematchtitle {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--foreground);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.cv-rematchdate {
+    font-size: 12px;
+    opacity: 0.7;
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+}
+
+.cv-rematchrating {
+    font-size: 12px;
+    opacity: 0.7;
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+.cv-footer {
+    font-size: 11px;
+    opacity: 0.5;
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+}
+</style>

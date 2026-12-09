@@ -1,0 +1,126 @@
+@using AwAUI.Icons.Lucide
+@using Tr = CView.Shell.Localization.Tr
+@using Lang = CView.Shell.Localization.Language
+
+<div class="tb-bar" @onpointerdown="OnDragStart">
+    <div class="tb-drag">
+        <div class="tb-brand">
+            <Svg Document="@CView.Shell.Icons.CViewIcons.Play" Class="tb-logo" />
+            <text class="tb-title">@Title</text>
+        </div>
+        <div class="tb-search">
+            <Svg Document="@LucideIcons.Search" Class="tb-search-icon" />
+            <input placeholder="@SearchPlaceholder" @bind="_draft"
+                   @onkeydown="OnSearchKey" class="tb-search-input" />
+        </div>
+        <div class="tb-spacer"></div>
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-action" @onclick="AskAi" aria-label="AI">
+            <Svg Document="@CView.Shell.Icons.CViewIcons.Sparkles" Class="cview-icon" />
+        </Button>
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-action" @onclick="ToggleTheme" aria-label="Theme">
+            <Svg Document="@(IsDark ? CView.Shell.Icons.CViewIcons.Sun : CView.Shell.Icons.CViewIcons.Moon)" Class="cview-icon" />
+        </Button>
+    </div>
+    <div class="tb-actions">
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-win" @onclick="Minimize" aria-label="Minimize">
+            <Svg Document="@LucideIcons.Minus" Class="cview-icon" />
+        </Button>
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-win" @onclick="ToggleMaximize" aria-label="Maximize">
+            <Svg Document="@(_isMaximized.Value ? LucideIcons.Copy : CView.Shell.Icons.CViewIcons.Square)" Class="tb-win-icon" />
+        </Button>
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-win tb-close" @onclick="Close" aria-label="Close">
+            <Svg Document="@LucideIcons.X" Class="cview-icon" />
+        </Button>
+    </div>
+</div>
+
+<style>
+.tb-bar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 40px;
+    padding-left: 12px;
+    background-color: var(--background);
+    border-bottom: 1px solid var(--border);
+}
+
+.tb-drag {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+}
+
+.tb-brand {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding-right: 12px;
+}
+
+.tb-logo {
+    width: 18px;
+    height: 18px;
+    color: var(--primary);
+}
+
+.tb-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.tb-search {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    width: 320px;
+    max-width: 40vw;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background-color: var(--muted);
+}
+
+.tb-search-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--muted-foreground);
+}
+
+.tb-search-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 12px;
+    color: var(--foreground);
+}
+
+.tb-spacer { flex: 1; }
+
+.tb-action {
+    color: var(--muted-foreground);
+}
+
+.tb-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding-right: 4px;
+}
+
+.tb-win { color: var(--muted-foreground); }
+
+.tb-win-icon {
+    width: 12px;
+    height: 12px;
+}
+</style>

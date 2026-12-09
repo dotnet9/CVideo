@@ -1,7 +1,8 @@
 using System.Net.Http;
 using System.Text;
-using Avalonia.Threading;
+
 using CView.Infrastructure.Mcp;
+using CView.Shell.Ui;
 using CView.Infrastructure.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -28,7 +29,7 @@ public partial class McpViewModel : ObservableObject
         _settings = settings;
         _host = host;
         _gate = gate;
-        _host.StatusChanged += (_, _) => Dispatcher.UIThread.Post(() =>
+        _host.StatusChanged += (_, _) => AwUi.Post(() =>
         {
             StatusText = _host.StatusText;
             OnPropertyChanged(nameof(IsRunning));
@@ -209,8 +210,8 @@ public sealed class UiMcpConfirmationGate : IMcpConfirmationGate
             return false;
         }
 
-        var (allowed, remember) = await Dispatcher.UIThread.InvokeAsync(() =>
-            Views.McpConfirmationWindow.ConfirmAsync(tool, target, ResolveOwner())).ConfigureAwait(true);
+        var (allowed, remember) = await AwUi.InvokeAsync(() =>
+            CViewDialogs.ConfirmMcpWriteAsync(tool, target)).ConfigureAwait(true);
         if (remember)
         {
             _ = (allowed ? _allowed : _denied).Add(tool);
@@ -219,7 +220,4 @@ public sealed class UiMcpConfirmationGate : IMcpConfirmationGate
         return allowed;
     }
 
-    private static Avalonia.Controls.Window? ResolveOwner() =>
-        (Avalonia.Application.Current?.ApplicationLifetime
-            as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow;
 }

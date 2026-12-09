@@ -785,7 +785,7 @@ public partial class ShellViewModel : ObservableObject
         Action<long, long>? persist, bool forceVlc = false)
     {
         var player = await PlayerViewModel.CreateAsync(
-            _playerFactory, title, source, resume, persist, forceVlc: forceVlc,
+            title, source, resume, persist, forceVlc: forceVlc,
             introAutoSkip: Settings.Load().IntroAutoSkip);
         PlayerReady?.Invoke(this, player);
     }
@@ -804,7 +804,7 @@ public partial class ShellViewModel : ObservableObject
 
     private async Task OpenLiveTvAsync(string title, string url, IReadOnlyList<string>? alternateUrls = null)
     {
-        var player = await PlayerViewModel.CreateAsync(_playerFactory, title, new Uri(url), isLive: true);
+        var player = await PlayerViewModel.CreateAsync(title, new Uri(url), isLive: true);
         if (alternateUrls is { Count: > 0 })
         {
             var rest = alternateUrls.Skip(1).ToList();

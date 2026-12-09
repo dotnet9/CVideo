@@ -1,0 +1,136 @@
+@*
+  一张频道卡:台标 + 频道号 + 能力角标 + 节目单提示。
+  CView TV 瓦片规格:圆角 14、选中 accent;单击即播(换台即点)。
+*@
+
+@if (Item is { } item)
+{
+    <div class="@(item.IsSelected ? "cc-root cc-selected" : "cc-root")" @onclick="OnTapped">
+        <div class="cc-logo">
+            @if (item.Logo is { } logo)
+            {
+                <img class="cc-logoimg" src="@AwAUI.UI.ImageSource.FromBitmap(logo)" alt="@item.Name" />
+            }
+            else
+            {
+                <text class="cc-placeholder">@item.Name</text>
+            }
+            <div class="cc-number"><text class="cc-numbertext">@item.Number</text></div>
+            @if (item.BadgeText.Length > 0)
+            {
+                <text class="cc-badge">@item.BadgeText</text>
+            }
+        </div>
+        <div class="cc-namerow">
+            <text class="cc-name">@item.Name</text>
+            @if (item.Favorite)
+            {
+                <text class="cc-fav">★</text>
+            }
+        </div>
+        <text class="cc-now">@item.NowText</text>
+    </div>
+}
+
+<style>
+.cc-root {
+    display: flex;
+    flex-direction: column;
+    width: 200px;
+    padding: 8px;
+    gap: 6px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.cc-selected {
+    background-color: var(--accent);
+    border-color: var(--primary);
+}
+
+.cc-logo {
+    position: relative;
+    height: 90px;
+    border-radius: 8px;
+    background-color: var(--muted);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cc-logoimg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.cc-placeholder {
+    max-width: 170px;
+    max-height: 74px;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    opacity: 0.55;
+    color: var(--foreground);
+}
+
+.cc-number {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background-color: var(--primary);
+}
+
+.cc-numbertext {
+    font-size: 10.5px;
+    color: var(--primary-foreground, #ffffff);
+}
+
+.cc-badge {
+    position: absolute;
+    right: 6px;
+    bottom: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+}
+
+.cc-namerow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.cc-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cc-fav {
+    font-size: 13px;
+    color: #ffc46b;
+}
+
+.cc-now {
+    font-size: 10.5px;
+    opacity: 0.65;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+</style>

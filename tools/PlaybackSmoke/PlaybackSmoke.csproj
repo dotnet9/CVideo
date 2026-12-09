@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 播放双内核实播冒烟:真窗口挂 Video 组件,同一路本地 mp4 分别走 MF 直读与 libvlc,
+       断言两路都进入 Playing 且进度推进。用法见 Program.cs 头注释。 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Description>播放内核实播冒烟(MF 直读 + libvlc 双路)。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AwAUI" />
+    <PackageReference Include="AwAUI.Desktop.Windows" />
+    <PackageReference Include="AwAUI.Media.Desktop" />
+    <PackageReference Include="AwAUI.Media.Win32" />
+    <PackageReference Include="LibVLCSharp" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CView.Playback\CView.Playback.csproj" />
+  </ItemGroup>
+</Project>

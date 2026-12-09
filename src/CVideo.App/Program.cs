@@ -1,18 +1,38 @@
-using Avalonia;
+using AwAUI.Desktop;
+using AwAUI.Media.Desktop;
 using CView.Shell;
+using CVideo.App;
 
 namespace CVideo.App;
 
 public static class Program
 {
-#if !ANDROID && !IOS
     [STAThread]
-    public static void Main(string[] args) =>
-        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    public static int Main(string[] args)
+    {
+        // 语言引导必须在任何 VM 构造之前(VM 缓存构造期文案)。
+        ShellProgram.InitializeLocalization();
+        var preferGpu = Array.IndexOf(args, "--software") < 0;
+        var withDevTools = Array.IndexOf(args, "--devtools") >= 0 || DebuggerIsAttached();
 
-    public static AppBuilder BuildAvaloniaApp() =>
-        ShellProgram.ConfigureApp(AppBuilder.Configure<App>(), App.Product.AccentHex, App.Product.Id)
+        var builder = AwAppBuilder.Create()
             .UsePlatformDetect()
-            .LogToTrace();
-#endif
+            .UseGpuRenderer(preferGpu)
+            .UseDefaultTextEngine()
+            // 桌面媒体组合根:显式注册 Windows MF 后端(Media.Desktop 元包的 lib 分支按 Linux 编译,
+    // 不得依赖其 RID 解析);VLC 由 CView.Playback 的 VlcMediaBackend 提供。
+            .UseMedia(o => o.CustomBackend = new AwAUI.Media.Win32.Win32MediaBackend());
+
+        if (withDevTools)
+        {
+            builder.UseDevTools();
+        }
+
+        return builder
+            .ConfigureHost(host => AwUi.SetDispatcher(host.Dispatcher))
+            .ConfigureHost(host => ShellProgram.ConfigureHost(host, App.Product.AccentHex, App.Product.Id))
+            .Run<App>(args);
+    }
+
+    private static bool DebuggerIsAttached() => System.Diagnostics.Debugger.IsAttached;
 }

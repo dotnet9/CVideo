@@ -29,20 +29,17 @@ public sealed class ProductContractTests
     }
 
     [Fact]
-    public void PlatformManifests_AgreeWithChineseName()
+    public void MobilePlatformSurface_IsRemovedWithAwauiMigration()
     {
+        // AwAUI 迁移移除了移动端支持面(net11.0-android/-ios TFM 与 Platforms 目录),桌面为唯一目标。
         var root = FindRepoRoot();
-        var chineseName = JsonDocument.Parse(
-            File.ReadAllText(Path.Combine(root, "brand", "cvideo", "product.json")))
-            .RootElement.GetProperty("chineseName").GetString();
+        var appDir = Path.Combine(root, "src", "CVideo.App");
+        var csproj = File.ReadAllText(Path.Combine(appDir, "CVideo.App.csproj"));
 
-        var activity = File.ReadAllText(Path.Combine(root, "src", "CVideo.App", "Platforms", "Android", "MainActivity.cs"));
-        var manifest = File.ReadAllText(Path.Combine(root, "src", "CVideo.App", "Platforms", "Android", "AndroidManifest.xml"));
-        var plist = File.ReadAllText(Path.Combine(root, "src", "CVideo.App", "Platforms", "iOS", "Info.plist"));
-
-        Assert.Contains($"Label = \"{chineseName}\"", activity);
-        Assert.Contains($"android:label=\"{chineseName}\"", manifest);
-        Assert.Contains($"<string>{chineseName}</string>", plist);
+        Assert.DoesNotContain("CVIEW_MOBILE", csproj);
+        Assert.DoesNotContain("net11.0-android", csproj);
+        Assert.DoesNotContain("net11.0-ios", csproj);
+        Assert.False(Directory.Exists(Path.Combine(appDir, "Platforms")), "Platforms 目录应已随迁移删除");
     }
 
     internal static string FindRepoRoot()

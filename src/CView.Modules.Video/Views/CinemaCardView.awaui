@@ -1,0 +1,175 @@
+@using AwAUI.Shadcn
+@using AwAUI.Graphics
+@using CView.Modules.Video.ViewModels
+
+@* 一张海报卡:0 书架 1 海报墙 2 卡片 3 迷你(继续观看);尺寸与文字层由代码按 Mode 调整。 *@
+<div class="cc-root" style="@RootStyle">
+    <div class="cc-frame" style="@FrameStyle" @onclick="OnTapped" @ondoubletap="OnDoubleTapped">
+        @if (Card is { } card)
+        {
+            @* 无海报时露出标题占位 *@
+            <text class="cc-placeholder">@card.Title</text>
+            <CvImage Source="@PosterSource" Style="@PosterImgStyle" />
+
+            @if (Mode != 3)
+            {
+                @* 状态角标(未看/在看/已看/待识别)与评分角标 *@
+                <div class="cc-badge cc-badge-left"><text class="cc-badgetext">@card.StateText</text></div>
+                @if (card.RatingText.Length > 0)
+                {
+                    <div class="cc-badge cc-badge-right"><text class="cc-badgetext cc-rating">@card.RatingText</text></div>
+                }
+            }
+
+            @if (card.Favorite)
+            {
+                <text class="cc-fav">★</text>
+            }
+
+            @if (Mode == 3)
+            {
+                @* 迷你模式标题浮层 *@
+                <div class="cc-scrim">
+                    <text class="cc-scrimtitle">@card.Title</text>
+                    <text class="cc-scrimprogress">@card.ProgressText</text>
+                </div>
+            }
+
+            @if (card.HasProgress)
+            {
+                <Progress Value="@card.ProgressPercent" Class="cc-progress" />
+            }
+        }
+    </div>
+
+    @if (Mode == 2 && Card is { } info)
+    {
+        @* 卡片模式的文字层 *@
+        <div class="cc-text">
+            <text class="cc-texttitle">@info.Title</text>
+            <text class="cc-textmeta">@info.MetaLine</text>
+        </div>
+    }
+
+    @if (Mode == 0)
+    {
+        @* 书架模式的书架横线 *@
+        <div class="cc-shelf"></div>
+    }
+</div>
+
+<style>
+.cc-root {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.cc-frame {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background-color: var(--muted);
+}
+
+.cc-placeholder {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0 8px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--foreground);
+    opacity: 0.65;
+}
+
+.cc-badge {
+    position: absolute;
+    top: 7px;
+    border-radius: 5px;
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 1px 6px;
+}
+
+.cc-badge-left { left: 7px; }
+
+.cc-badge-right { right: 7px; }
+
+.cc-badgetext {
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.cc-rating {
+    font-weight: 600;
+    color: #ffc46b;
+}
+
+.cc-fav {
+    position: absolute;
+    right: 6px;
+    bottom: 10px;
+    font-size: 14px;
+    color: #ffc46b;
+}
+
+.cc-scrim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 8px;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.cc-scrimtitle {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.cc-scrimprogress {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.cc-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    border-radius: 2px;
+}
+
+.cc-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cc-texttitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.cc-textmeta {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    opacity: 0.7;
+}
+
+.cc-shelf {
+    height: 5px;
+    border-radius: 2px;
+    background-color: rgba(128, 128, 128, 0.35);
+    margin: 0 6px;
+}
+</style>

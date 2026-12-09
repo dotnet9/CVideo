@@ -1,10 +1,12 @@
 using System.Collections.ObjectModel;
-using Avalonia.Media.Imaging;
-using Avalonia.Threading;
+using CView.Content.WebCatalog;
+using AwAUI.Graphics;
+using AwAUI.Imaging;
 using CView.Content.Resources;
 using CView.Infrastructure.Interop;
 using CView.Infrastructure.Resources;
 using CView.Playback.Engine;
+using CView.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -60,7 +62,7 @@ public partial class ResourceCardViewModel : ObservableObject
                 try
                 {
                     var bytes = await _http.GetByteArrayAsync(Summary.Pic);
-                    return bytes.Length == 0 ? null : new Bitmap(new MemoryStream(bytes));
+                    return bytes.Length == 0 ? null : ImageDecoder.Decode(bytes);
                 }
                 finally
                 {
@@ -75,7 +77,7 @@ public partial class ResourceCardViewModel : ObservableObject
         {
             if (t.Result is not null)
             {
-                Dispatcher.UIThread.Post(() => Poster = t.Result);
+                AwUi.Post(() => Poster = t.Result);
             }
         });
     }

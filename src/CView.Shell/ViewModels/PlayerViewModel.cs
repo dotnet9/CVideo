@@ -1,5 +1,5 @@
 using CView.Playback;
-using CView.Playback.Engine;
+using CView.Playback.AwMedia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.Input;
@@ -29,20 +29,17 @@ public partial class PlayerViewModel : ObservableObject
     }
 
     private IPlaybackSession _session;
-    private readonly Func<VideoPlayerSession>? _vlcFactory;
     private int _rateIndex;
     private int _aspectIndex;
     private int _audioTrackIndex = -1;
 
     public PlayerViewModel(IPlaybackSession session, string title, Uri source,
         long resumeMs = 0, Action<long, long>? persist = null, bool isLive = false,
-        Func<VideoPlayerSession>? vlcFactory = null,
         IReadOnlyDictionary<string, string>? headers = null,
         bool introAutoSkip = true,
         bool autoNext = true)
     {
         _session = session;
-        _vlcFactory = vlcFactory;
         Title = title;
         Source = source;
         ResumeMs = resumeMs;
@@ -51,7 +48,7 @@ public partial class PlayerViewModel : ObservableObject
         Headers = headers;
         IntroAutoSkip = introAutoSkip;
         AutoNext = autoNext;
-        ShowEq = _session is VideoPlayerSession && !IsLive;
+        ShowEq = _session is MediaControllerSession { SupportsEqualizer: true } && !IsLive;
         _resumePendingMs = resumeMs;
 
         // 直播线路失败换线(M45):转到 UI 线程,窗口自关后由 Shell 用剩余线路重开;只换一次。
@@ -63,7 +60,7 @@ public partial class PlayerViewModel : ObservableObject
             }
 
             _lineSwitched = true;
-            Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
+            AwUi.Post(async () =>
             {
                 LineFailed?.Invoke(this, EventArgs.Empty);
                 await Task.Delay(200);
@@ -73,41 +70,37 @@ public partial class PlayerViewModel : ObservableObject
     }
 
     /// <summary>静态工厂:按片源路由内核。直播/带请求头/forceVlc 固定 libvlc,其余走 PlaybackRouter。</summary>
-    public static async Task<PlayerViewModel> CreateAsync(Func<VideoPlayerSession> vlcFactory, string title,
+    public static async Task<PlayerViewModel> CreateAsync(string title,
         Uri source, long resumeMs = 0, Action<long, long>? persist = null, bool isLive = false,
         bool forceVlc = false, IReadOnlyDictionary<string, string>? headers = null,
         bool introAutoSkip = true, bool autoNext = true)
     {
         var needsVlc = forceVlc || isLive || headers is { Count: > 0 };
         var session = needsVlc
-            ? vlcFactory()
-            : await PlaybackRouter.OpenAsync(source, isLive, vlcFactory);
-        return new PlayerViewModel(session, title, source, resumeMs, persist, isLive, vlcFactory, headers,
+            ? new MediaControllerSession(PlaybackRouter.VlcBackend, useAppSubtitles: false)
+            : await PlaybackRouter.OpenAsync(source, isLive);
+        return new PlayerViewModel(session, title, source, resumeMs, persist, isLive, headers,
             introAutoSkip, autoNext);
     }
 
     public IPlaybackSession Session => _session;
 
-    /// <summary>Arc 会话起播早期失败(进度&lt;2 秒)时换 libvlc 重开;直播与无工厂路径不回退。</summary>
-    public bool CanFallbackToVlc => _vlcFactory is not null && !IsLive && Source.IsFile;
+    /// <summary>直读会话起播早期失败(进度&lt;2 秒)时换 libvlc 重开;直播不回退。</summary>
+    public bool CanFallbackToVlc => !IsLive && Source.IsFile;
 
-    /// <summary>换 libvlc 会话重开(Arc 早失败回退);窗口订阅 SessionReplaced 重绑宿主。</summary>
+    /// <summary>换 libvlc 会话重开(直读早失败回退);窗口订阅 SessionReplaced 重绑宿主。</summary>
     public void ReplaceSessionWithVlc()
     {
-        if (_vlcFactory is null)
-        {
-            return;
-        }
-
         var old = _session;
         // 保留已播进度:新会话起播后由 RefreshFromPlayer 的续播逻辑跳回。
         _resumePendingMs = Math.Max(_resumePendingMs, old.TimeMs);
         old.Stop();
         old.Dispose();
-        _session = _vlcFactory();
+        _session = new MediaControllerSession(PlaybackRouter.VlcBackend, useAppSubtitles: false);
         // 音量/静音状态跨会话保留。
         _session.Volume = Volume;
         _session.IsMuted = IsMuted;
+        _openWatch.Restart();
         SessionReplaced?.Invoke(this, EventArgs.Empty);
     }
 
@@ -247,9 +240,9 @@ public partial class PlayerViewModel : ObservableObject
 
     public void Open(Uri source)
     {
-        if (Headers is { Count: > 0 } && _session is VideoPlayerSession vlc)
+        if (Headers is { Count: > 0 } && _session is MediaControllerSession media)
         {
-            vlc.Play(source, Headers);
+            media.PlayWithHeaders(source, Headers);
             return;
         }
 
@@ -324,27 +317,27 @@ public partial class PlayerViewModel : ObservableObject
     }
 
     /// <summary>进度条聚焦时的键盘(原型 role=slider):←/→ ±5s、PageUp/Down ±15s、Home=0、End=总时长;
-    /// 处理了返回 true(调用方把事件标已处理,免得全局快捷键再跳一次)。</summary>
-    public bool HandleSeekKey(Avalonia.Input.Key key)
+    /// key 为 AwAUI KeyEvent.Key 的 W3C 键名;处理了返回 true(调用方把事件标已处理,免得全局快捷键再跳一次)。</summary>
+    public bool HandleSeekKey(string key)
     {
         switch (key)
         {
-            case Avalonia.Input.Key.Left:
+            case "ArrowLeft":
                 NudgeSeek(-5);
                 return true;
-            case Avalonia.Input.Key.Right:
+            case "ArrowRight":
                 NudgeSeek(+5);
                 return true;
-            case Avalonia.Input.Key.PageUp:
+            case "PageUp":
                 NudgeSeek(+15);
                 return true;
-            case Avalonia.Input.Key.PageDown:
+            case "PageDown":
                 NudgeSeek(-15);
                 return true;
-            case Avalonia.Input.Key.Home:
+            case "Home":
                 NudgeSeek(int.MinValue); // 大负数:钳到 0
                 return true;
-            case Avalonia.Input.Key.End:
+            case "End":
                 NudgeSeek(int.MaxValue); // 大正数:钳到总时长
                 return true;
             default:
@@ -430,10 +423,33 @@ public partial class PlayerViewModel : ObservableObject
                 : Tr.F(Lang.Player.TimeshiftFormat, Format(length - time));
         }
 
+        WatchdogOpeningStall();
         TickIntroSkip(time, length);
     }
 
     private long _resumePendingMs;
+
+    // —— 直读内核卡死看门狗:Opening 停留超 6 秒且零进度(MFPlay 异步事件送达失败这类内核侧
+    //    故障不会走 Failed 事件),本地文件自动换 libvlc 重开,不给用户留一个永远转圈的窗口。 ——
+
+    private readonly System.Diagnostics.Stopwatch _openWatch = System.Diagnostics.Stopwatch.StartNew();
+    private bool _openingStallHandled;
+
+    private void WatchdogOpeningStall()
+    {
+        if (_openingStallHandled
+            || _session is not MediaControllerSession { ExplicitBackend: null, IsOpening: true }
+            || _session.TimeMs != 0
+            || !CanFallbackToVlc
+            || _openWatch.ElapsedMilliseconds < 6_000)
+        {
+            return;
+        }
+
+        _openingStallHandled = true;
+        System.Diagnostics.Trace.WriteLine($"[CView] 直读内核 Opening 卡死({_session.EngineName}),自动换 libvlc 重开。");
+        ReplaceSessionWithVlc();
+    }
 
     // —— 片头跳过(M42):本地文件后台 ffmpeg silencedetect 探测,自动/手动跳到片头结束 ——
 
@@ -530,7 +546,7 @@ public partial class PlayerViewModel : ObservableObject
         }
     }
 
-    // —— 均衡器(M52):仅 libvlc 会话支持(Arc/MF 内核无 EQ);预置循环,关闭回环 ——
+    // —— 均衡器(M52):仅 libvlc 会话支持(MF 内核无 EQ);预置循环,关闭回环 ——
 
     /// <summary>均衡器按钮可见性:当前会话是 libvlc 才有 EQ 能力。</summary>
     [ObservableProperty]
@@ -547,33 +563,27 @@ public partial class PlayerViewModel : ObservableObject
 
     /// <summary>循环音效预置:关闭 → 预置 0..N-1 → 关闭。</summary>
     [RelayCommand]
-    private void CycleEq() => ApplyEqualizer(_eqPreset + 1 >= new LibVLCSharp.Shared.Equalizer().PresetCount
-        ? -1 : _eqPreset + 1);
+    private void CycleEq() => ApplyEqualizer(_eqPreset + 1 >= PresetCount() ? -1 : _eqPreset + 1);
 
     /// <summary>应用音效预置(M104 抽出):越界钳回关闭;供换歌恢复与循环切换共用。</summary>
     public void ApplyEqualizer(int preset)
     {
-        if (_session is not VideoPlayerSession vlc)
+        if (_session is not MediaControllerSession media)
         {
             return;
         }
 
-        var probe = new LibVLCSharp.Shared.Equalizer();
-        _eqPreset = preset >= probe.PresetCount ? -1 : preset;
-        if (_eqPreset < 0)
-        {
-            vlc.Player.UnsetEqualizer();
-            EqLabel = Tr.R(Lang.Player.EqOff);
-        }
-        else
-        {
-            var eq = new LibVLCSharp.Shared.Equalizer((uint)_eqPreset);
-            vlc.Player.SetEqualizer(eq);
-            EqLabel = Tr.F(Lang.Player.EqFormat, eq.PresetName((uint)_eqPreset));
-        }
+        _eqPreset = preset >= PresetCount() ? -1 : preset;
+        media.ApplyEqualizerPreset(_eqPreset);
+        EqLabel = _eqPreset < 0
+            ? Tr.R(Lang.Player.EqOff)
+            : Tr.F(Lang.Player.EqFormat, media.EqualizerPresetName(_eqPreset) ?? string.Empty);
 
         EqualizerChanged?.Invoke(this, _eqPreset);
     }
+
+    private int PresetCount() =>
+        _session is MediaControllerSession media ? media.EqualizerPresetCountSafe() : 0;
 
     // —— 下一集(M44):挂上后片尾出现「下一集」按钮,设置开着时播完自动连播 ——
 
@@ -716,7 +726,7 @@ public partial class PlayerViewModel : ObservableObject
         }
 
         _lyricTimes = lyrics.Lines.Select(l => l.TimeMs).ToList();
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        AwUi.Post(() =>
         {
             foreach (var line in lyrics.Lines)
             {

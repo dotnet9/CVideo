@@ -21,13 +21,12 @@ using CView.Infrastructure.Resources;
 using CView.Infrastructure.Scanning;
 using CView.Infrastructure.TV;
 using CView.Playback;
-using CView.Playback.Arc;
+using CView.Playback.AwMedia;
 using CView.Playback.Ffmpeg;
 using CView.Playback.Probe;
 using CView.Playback.TvClip;
 using CView.Playback.Subtitles;
 using System.IO.Compression;
-using TKCode.Arc;
 using LibVLCSharp.Shared;
 using Microsoft.Data.Sqlite;
 using SkiaSharp;
@@ -306,18 +305,18 @@ async Task RunPlaybackChecks()
 async Task RunPlaybackRouteChecks()
 {
     // MIME 映射:容器+编码 → canPlayType 口径的 MIME+codecs 串。
-    var mp4Mime = ArcMime.For(new MediaTrackInfo("mov,mp4,m4a,3gp", "h264", "aac", IsHdr: false, IsInterlaced: false));
+    var mp4Mime = PlaybackMime.For(new MediaTrackInfo("mov,mp4,m4a,3gp", "h264", "aac", IsHdr: false, IsInterlaced: false));
     Expect(mp4Mime == "video/mp4; codecs=\"avc1, mp4a.40.2\"", "mp4+h264+aac → MIME+codecs");
-    var hevcMime = ArcMime.For(new MediaTrackInfo("mp4", "hevc", "", IsHdr: false, IsInterlaced: false));
+    var hevcMime = PlaybackMime.For(new MediaTrackInfo("mp4", "hevc", "", IsHdr: false, IsInterlaced: false));
     Expect(hevcMime == "video/mp4; codecs=\"hvc1\"", "mp4+hevc 无音轨 → 仅视频 codecs");
-    var dtsMime = ArcMime.For(new MediaTrackInfo("matroska,mkv", "h264", "dts", IsHdr: false, IsInterlaced: false));
+    var dtsMime = PlaybackMime.For(new MediaTrackInfo("matroska,mkv", "h264", "dts", IsHdr: false, IsInterlaced: false));
     Expect(dtsMime == "video/x-matroska; codecs=\"avc1\"", "未知音轨编码跳过不整串放弃");
-    Expect(ArcMime.For(new MediaTrackInfo("rm", "cook", "", IsHdr: false, IsInterlaced: false)) is null,
-        "未知容器 → null(放弃 Arc 选路)");
-    Expect(ArcMime.ForPath(@"C:\a\movie.mp4") == "video/mp4", "本地路径扩展名 → MIME");
-    Expect(ArcMime.ForPath("http://x/y.mp4?token=1") == "video/mp4", "URL 查询串被剥掉");
-    Expect(ArcMime.ForPath("http://x/z.m3u8") == "application/vnd.apple.mpegurl", "m3u8 → HLS MIME");
-    Expect(ArcMime.ForPath("http://x/noext") is null, "无扩展名 → null");
+    Expect(PlaybackMime.For(new MediaTrackInfo("rm", "cook", "", IsHdr: false, IsInterlaced: false)) is null,
+        "未知容器 → null(放弃直读选路)");
+    Expect(PlaybackMime.ForPath(@"C:\a\movie.mp4") == "video/mp4", "本地路径扩展名 → MIME");
+    Expect(PlaybackMime.ForPath("http://x/y.mp4?token=1") == "video/mp4", "URL 查询串被剥掉");
+    Expect(PlaybackMime.ForPath("http://x/z.m3u8") == "application/vnd.apple.mpegurl", "m3u8 → HLS MIME");
+    Expect(PlaybackMime.ForPath("http://x/noext") is null, "无扩展名 → null");
 
     // 选路矩阵:isLive / simulated 门控 / 直连画像 / CanPlay 态度 / 扩展名。
     var direct = new MediaTrackInfo("mp4", "h264", "aac", IsHdr: false, IsInterlaced: false);
@@ -327,7 +326,7 @@ async Task RunPlaybackRouteChecks()
     var hls = new Uri("http://x/z.m3u8");
     var noExt = new Uri("http://x/play");
 
-    VideoSupport Probably(string _) => VideoSupport.Probably;
+    VideoSupport Probably(string _) => VideoSupport.Maybe;
     VideoSupport No(string _) => VideoSupport.No;
 
     Expect(PlaybackRouter.Select(url, isLive: true, direct, backendIsReal: true, Probably)
@@ -335,7 +334,7 @@ async Task RunPlaybackRouteChecks()
     Expect(PlaybackRouter.Select(url, isLive: false, direct, backendIsReal: false, Probably)
         == PlaybackEngineKind.Vlc, "simulated 内核门控 → Vlc");
     Expect(PlaybackRouter.Select(file, isLive: false, direct, backendIsReal: true, Probably)
-        == PlaybackEngineKind.Arc, "本地直连画像全绿 + CanPlay → Arc");
+        == PlaybackEngineKind.AwMedia, "本地直连画像全绿 + CanPlay → AwMedia");
     Expect(PlaybackRouter.Select(file, isLive: false, direct, backendIsReal: true, No)
         == PlaybackEngineKind.Vlc, "本机 CanPlay=No → Vlc");
     Expect(PlaybackRouter.Select(file, isLive: false, mkv, backendIsReal: true, Probably)
@@ -345,24 +344,26 @@ async Task RunPlaybackRouteChecks()
     Expect(PlaybackRouter.Select(hls, isLive: false, null, backendIsReal: true, Probably)
         == PlaybackEngineKind.Vlc, "网络 m3u8 → Vlc(MF 不接 HLS)");
     Expect(PlaybackRouter.Select(url, isLive: false, null, backendIsReal: true, Probably)
-        == PlaybackEngineKind.Arc, "网络 mp4 直链 → Arc");
+        == PlaybackEngineKind.AwMedia, "网络 mp4 直链 → AwMedia");
     Expect(PlaybackRouter.Select(noExt, isLive: false, null, backendIsReal: true, Probably)
         == PlaybackEngineKind.Vlc, "无扩展名直链 → Vlc");
 
-    // 真实环境门控:自检进程未初始化原生内核,SelectAsync 应全部落 Vlc。
-    Expect(!PlaybackRouter.ArcAvailable, "自检进程 Arc 内核未就绪(simulated)");
-    Expect(await PlaybackRouter.SelectAsync(url, isLive: false) == PlaybackEngineKind.Vlc,
-        "SelectAsync 真实环境(simulated)落 Vlc");
+    // 真实环境门控:MF 是系统组件(Windows 恒可用);网络 mp4 直链按扩展名落 AwMedia,HLS 落 Vlc。
+    Expect(PlaybackRouter.AwMediaAvailable == OperatingSystem.IsWindows(), "直读内核可用性与平台一致");
+    Expect(await PlaybackRouter.SelectAsync(url, isLive: false) == PlaybackEngineKind.AwMedia,
+        "SelectAsync 网络 mp4 直链 → AwMedia(Windows)");
+    Expect(await PlaybackRouter.SelectAsync(hls, isLive: false) == PlaybackEngineKind.Vlc,
+        "SelectAsync 网络直播流落 Vlc");
 
     // 字幕 cue 取词:位置落段内、段间空隙、段外、空轨。
     var track = new CView.Playback.Subtitles.SubtitleTrack(
         [new CView.Playback.Subtitles.SubtitleCue(0, 1000, "第一句"),
          new CView.Playback.Subtitles.SubtitleCue(2000, 3000, "第二句")], "srt");
-    Expect(ArcPlaybackSession.CueAt(track, 500) == "第一句", "cue 落段内");
-    Expect(ArcPlaybackSession.CueAt(track, 1500) is null, "cue 段间空隙为空");
-    Expect(ArcPlaybackSession.CueAt(track, 2500) == "第二句", "cue 落第二段");
-    Expect(ArcPlaybackSession.CueAt(track, 4000) is null, "cue 段外为空");
-    Expect(ArcPlaybackSession.CueAt(null, 500) is null, "空轨为空");
+    Expect(MediaControllerSession.CueAt(track, 500) == "第一句", "cue 落段内");
+    Expect(MediaControllerSession.CueAt(track, 1500) is null, "cue 段间空隙为空");
+    Expect(MediaControllerSession.CueAt(track, 2500) == "第二句", "cue 落第二段");
+    Expect(MediaControllerSession.CueAt(track, 4000) is null, "cue 段外为空");
+    Expect(MediaControllerSession.CueAt(null, 500) is null, "空轨为空");
 }
 
 async Task RunVlcChecks()

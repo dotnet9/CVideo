@@ -1,17 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- 界面快照:无头渲染各视图为 PNG + 裁切检测报告。dotnet run 跑 tests/CView.Snaps [输出目录] -->
+  <!-- 界面快照:AwAUI.Headless 无头渲染各模块视图为 PNG + AI 能力边界断言。
+       dotnet run 跑 tests/CView.Snaps [输出目录] -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <Description>界面快照与布局裁切自检。</Description>
+    <Description>界面快照与能力边界自检。</Description>
+    <AwAUIMarkupBuiltInNamespaces>AwAUI.Shadcn</AwAUIMarkupBuiltInNamespaces>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="AwAUI.Headless" />
+    <PackageReference Include="AwAUI.Markup" />
     <PackageReference Include="LibVLCSharp" />
     <PackageReference Include="VideoLAN.LibVLC.Windows" />
-    <PackageReference Include="Avalonia.Skia" />
-    <PackageReference Include="SkiaSharp" />
   </ItemGroup>
 
   <ItemGroup>

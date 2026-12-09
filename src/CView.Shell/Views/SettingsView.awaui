@@ -1,0 +1,313 @@
+@using AwAUI.Shadcn
+@using Lang = CView.Shell.Localization.Language
+@using Tr = CView.Shell.Localization.Tr
+
+@*
+  设置页共享核心 = 四个分区按序摆开:外观 / AI 助理 / 本地语言模型 / MCP 服务,末尾一颗保存键。
+  产品设置视图(影视等)在自己的卡片间嵌入本组件;保存统一接 SaveAppSettings。
+*@
+
+<div class="st-root">
+    @if (_vm is { } vm)
+    {
+        @* —— 外观:深浅主题(与标题栏月亮钮同一偏好)+ 界面语言 —— *@
+        <div class="st-section">
+            <text class="st-title">@Tr.R(Lang.Settings.Appearance)</text>
+            <div class="st-row">
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" @onclick="ToggleTheme" aria-label="Theme">
+                    <Svg Document="@(IsDark ? CView.Shell.Icons.CViewIcons.Moon : CView.Shell.Icons.CViewIcons.Sun)" Class="cview-icon" />
+                </Button>
+                <text class="st-hint">@Tr.R(Lang.Settings.AppearanceHint)</text>
+            </div>
+            <div class="st-row">
+                <text class="st-label">@Tr.R(Lang.Settings.LanguageLabel)</text>
+                <Button Variant="@(vm.IsChineseLanguage ? ButtonVariant.Ghost : ButtonVariant.Secondary)"
+                        Size="ButtonSize.Sm" @onclick="ApplyLangEn">
+                    <text>@Tr.R(Lang.Settings.LangEn)</text>
+                </Button>
+                <Button Variant="@(vm.IsChineseLanguage ? ButtonVariant.Secondary : ButtonVariant.Ghost)"
+                        Size="ButtonSize.Sm" @onclick="ApplyLangZh">
+                    <text>@Tr.R(Lang.Settings.LangZh)</text>
+                </Button>
+            </div>
+        </div>
+
+        @* —— AI 助理:预设 + 接口地址/Key/模型名 + 审批档 + 工具档 + 角色提示词 —— *@
+        <div class="st-section">
+            <text class="st-title">@Tr.R(Lang.Settings.AiSection)</text>
+            <div class="st-chips">
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="ApplyPresetDeepSeek">
+                    <text>DeepSeek</text>
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="ApplyPresetKimi">
+                    <text>Kimi</text>
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="ApplyPresetGlm">
+                    <text>GLM</text>
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="ApplyPresetOllama">
+                    <text>@Tr.R(Lang.Settings.PresetOllama)</text>
+                </Button>
+            </div>
+            <Input Class="st-input" Placeholder="@Tr.R(Lang.Settings.AiUrlPlaceholder)"
+                   Value="@vm.AiBaseUrl" ValueChanged="v => vm.AiBaseUrl = v" />
+            <Input Class="st-input" Placeholder="@Tr.R(Lang.Settings.AiKeyPlaceholder)"
+                   Value="@vm.AiApiKey" ValueChanged="v => vm.AiApiKey = v" />
+            <Input Class="st-input" Placeholder="@Tr.R(Lang.Settings.AiModelPlaceholder)"
+                   Value="@vm.AiModel" ValueChanged="v => vm.AiModel = v" />
+            <div class="st-row">
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="SetApprovalEach">
+                    <text>@ApprovalEachLabel</text>
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="SetApprovalHighRisk">
+                    <text>@ApprovalHighRiskLabel</text>
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="SetApprovalAuto">
+                    <text>@ApprovalAutoLabel</text>
+                </Button>
+                <text class="st-hint">@Tr.R(Lang.Settings.ApprovalHint)</text>
+            </div>
+            <div class="st-row">
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="SetToolFast">
+                    <text>@ToolFastLabel</text>
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="SetToolStandard">
+                    <text>@ToolStandardLabel</text>
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="SetToolDeep">
+                    <text>@ToolDeepLabel</text>
+                </Button>
+                <text class="st-hint">@Tr.R(Lang.Settings.ToolTierHint)</text>
+            </div>
+            <div class="st-stack">
+                <text class="st-label">@Tr.R(Lang.Settings.RolePromptLabel)</text>
+                <textarea class="st-role" placeholder="@Tr.R(Lang.Settings.RolePromptWatermark)"
+                          value="@vm.AiRolePrompt" @oninput="OnRolePromptInput"></textarea>
+            </div>
+            <text class="st-hint">@Tr.R(Lang.Settings.AiTransportHint)</text>
+        </div>
+
+        @* —— 本地语言模型:阶段 / 硬件 / 档位 / 启停 / 接入助手 / 删除 —— *@
+        @if (vm.LocalLlm is { } llm)
+        {
+            <div class="st-section">
+                <text class="st-title">@Tr.R(Lang.Settings.LocalLlmTitle)</text>
+                <text class="st-stage">@llm.StageText</text>
+                <text class="st-hardware">@llm.HardwareLine</text>
+                @if (llm.ShowProgress)
+                {
+                    <Progress Value="@llm.ProgressPercent" Class="st-progress" />
+                }
+                @if (llm.EnvironmentLine.Length > 0)
+                {
+                    <text class="st-hint">@llm.EnvironmentLine</text>
+                }
+                <div class="st-checkrow">
+                    <Checkbox Checked="@llm.Enabled" CheckedChanged="v => OnLocalLlmToggle(v)" />
+                    <text class="st-checklabel">@Tr.R(Lang.Settings.LocalLlmToggle)</text>
+                </div>
+                <div class="st-chips">
+                    @foreach (var option in llm.Options)
+                    {
+                        <Button @key="option.Id"
+                                Variant="@(option.Id == llm.SelectedTierId ? ButtonVariant.Default : ButtonVariant.Ghost)"
+                                Size="ButtonSize.Xs" @onclick="() => SelectTier(option)">
+                            <text>@option.Title</text>
+                        </Button>
+                    }
+                </div>
+                @if (llm.TierDetail.Length > 0)
+                {
+                    <text class="st-hint">@llm.TierDetail</text>
+                }
+                <div class="st-row">
+                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="StartLocalLlmServer">
+                        <text>@Tr.R(Lang.Settings.LocalLlmStart)</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="LinkLocalLlmAssistant">
+                        <text>@Tr.R(Lang.Settings.LocalLlmLink)</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="DeleteLocalLlm">
+                        <text>@llm.DeleteLabel</text>
+                    </Button>
+                </div>
+                @if (llm.Hint.Length > 0)
+                {
+                    <text class="st-hint">@llm.Hint</text>
+                }
+                <text class="st-hint">@Tr.R(Lang.Settings.LocalLlmHint)</text>
+            </div>
+        }
+
+        @* —— MCP 服务:开关 / 端口 / 令牌 / 确认策略 + 客户端配置复制 —— *@
+        @if (vm.Mcp is { } mcp)
+        {
+            <div class="st-section">
+                <text class="st-title">@Tr.R(Lang.Settings.McpTitle)</text>
+                <text class="st-stage">@mcp.StatusText</text>
+                <div class="st-checkrow">
+                    <Checkbox Checked="@mcp.Enabled" CheckedChanged="v => mcp.Enabled = v" />
+                    <text class="st-checklabel">@Tr.R(Lang.Settings.McpToggle)</text>
+                </div>
+                <div class="st-row">
+                    <Input Class="st-input-port" Placeholder="@Tr.R(Lang.Settings.McpPortPlaceholder)"
+                           Value="@mcp.PortText" ValueChanged="v => mcp.PortText = v" />
+                    <Input Class="st-input-token" Placeholder="@Tr.R(Lang.Settings.McpTokenPlaceholder)"
+                           Value="@mcp.Token" ValueChanged="v => mcp.Token = v" />
+                </div>
+                <div class="st-row">
+                    <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="ApplyMcp">
+                        <text>@Tr.R(Lang.Settings.McpApply)</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="RegenerateMcpToken">
+                        <text>@Tr.R(Lang.Settings.McpRegenToken)</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="TestMcp">
+                        <text>@Tr.R(Lang.Settings.McpTest)</text>
+                    </Button>
+                </div>
+                <div class="st-checkrow">
+                    <Checkbox Checked="@mcp.RequireConfirmation" CheckedChanged="v => mcp.RequireConfirmation = v" />
+                    <text class="st-checklabel">@Tr.R(Lang.Settings.McpConfirmToggle)</text>
+                </div>
+                @if (mcp.Hint.Length > 0)
+                {
+                    <text class="st-hint">@mcp.Hint</text>
+                }
+                <text class="st-hint">@Tr.R(Lang.Settings.McpConfigHint)</text>
+                <div class="st-row">
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="CopyMcpHttpConfig">
+                        <text>@Tr.R(Lang.Settings.McpCopyHttp)</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="CopyMcpStdioConfig">
+                        <text>@Tr.R(Lang.Settings.McpCopyStdio)</text>
+                    </Button>
+                </div>
+                <text class="st-hint">@Tr.R(Lang.Settings.McpPrivacyHint)</text>
+            </div>
+        }
+
+        @* 保存:模块开关/档位/密钥/语言落盘并即时生效 *@
+        <div class="st-row">
+            <Button Variant="ButtonVariant.Default" Size="ButtonSize.Default" @onclick="SaveSettings">
+                <text>@Tr.R(Lang.Settings.Save)</text>
+            </Button>
+        </div>
+    }
+</div>
+
+<style>
+.st-root {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+.st-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 18px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.st-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.st-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.st-chips {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.st-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+
+.st-label {
+    font-size: 12px;
+    color: var(--muted-foreground);
+}
+
+.st-hint {
+    font-size: 11px;
+    opacity: 0.7;
+    color: var(--muted-foreground);
+}
+
+.st-checkrow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.st-checklabel {
+    font-size: 13px;
+    color: var(--foreground);
+}
+
+.st-input {
+    width: 100%;
+}
+
+.st-input-port {
+    width: 120px;
+}
+
+.st-input-token {
+    width: 340px;
+    max-width: 100%;
+}
+
+.st-role {
+    width: 100%;
+    min-height: 60px;
+    max-height: 120px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background-color: var(--muted);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    font-size: 13px;
+    outline: none;
+    resize: none;
+}
+
+.st-stage {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.st-hardware {
+    font-size: 11px;
+    opacity: 0.75;
+    color: var(--primary);
+}
+
+.st-progress {
+    width: 100%;
+    height: 4px;
+}
+</style>

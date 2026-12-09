@@ -1,22 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- 播放内核:直连判定、双后端会话(Vlc/Arc)、字幕解析。
-       IPlaybackSession 纯 BCL;Arc 会话用 TKCode.Arc.Video 的非可视 API(IVideoPlayer),
-       该包传递依赖 Avalonia 但不引入任何可视控件。 -->
+  <!-- 播放内核:直连判定、双后端会话(AwMedia/Vlc)、字幕解析。
+       IPlaybackSession 纯 BCL;AwMedia 会话用 AwAUI.Media 的无头 API(MediaController/MediaSource),
+       该包不依赖任何可视控件;Vlc 会话用 LibVLCSharp 核心窗口句柄输出。 -->
   <PropertyGroup>
-    <TargetFrameworks Condition="'$(CVIEW_MOBILE)' == 'true'">net11.0;net11.0-android</TargetFrameworks>
-    <TargetFrameworks Condition="'$(CVIEW_MOBILE)' != 'true'">net11.0</TargetFrameworks>
+    <TargetFramework>net11.0</TargetFramework>
     <Description>播放内核:引擎抽象、ffmpeg 管道、字幕解析;不依赖 UI。</Description>
-    <!-- Arc 帧抓取器逐行拷贝 CPU 帧用固定指针 -->
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="LibVLCSharp" />
-    <!-- Android 原生 libvlc(移动端播放内核;桌面用 VideoLAN.LibVLC.Windows) -->
-    <PackageReference Include="VideoLAN.LibVLC.Android" Condition="'$(TargetFramework)' == 'net11.0-android'" />
-    <PackageReference Include="SkiaSharp" />
-    <PackageReference Include="TKCode.Arc.Video" />
+    <PackageReference Include="AwAUI.Media" />
+    <!-- VLC 后端的子 HWND 需要 Win32Window 句柄类型 -->
+    <PackageReference Include="AwAUI.Win32" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 单测:VLC 后端的直播识别等内部件直接测 -->
+    <InternalsVisibleTo Include="CView.Playback.Tests" />
   </ItemGroup>
 
   <ItemGroup>

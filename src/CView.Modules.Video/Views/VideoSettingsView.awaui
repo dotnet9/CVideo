@@ -1,0 +1,133 @@
+@using AwAUI.Shadcn
+@using CView.Shell.Views
+@using Lang = CView.Modules.Video.Localization.Language
+@using Tr = CView.Shell.Localization.Tr
+
+@*
+  CVideo 设置页:媒体库卡/模块开关/TMDB 刮削,底部嵌共享核心(外观/AI/本地模型/MCP + 保存)。
+*@
+
+<div class="vs-root">
+    <div class="vs-scroll">
+        @if (_vm is { } vm)
+        {
+            <div class="vs-stack">
+                <text class="vs-title">@Tr.R(Lang.Settings.Title)</text>
+
+                @* 媒体库 *@
+                <div class="vs-card">
+                    <text class="vs-section">@Tr.R(Lang.Settings.LibrarySection)</text>
+                    <text class="vs-hint">@vm.LibraryStatusLine</text>
+                    <div class="vs-row">
+                        <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="OpenWelcome">
+                            <text>@Tr.R(Lang.Settings.OpenWelcome)</text>
+                        </Button>
+                    </div>
+                </div>
+
+                @* 模块 *@
+                <div class="vs-card">
+                    <text class="vs-section">@Tr.R(Lang.Settings.ModulesSection)</text>
+                    <text class="vs-hint">@Tr.R(Lang.Settings.ModulesHint)</text>
+                    <div class="vs-checkrow">
+                        <Checkbox Checked="@vm.EnableTv" CheckedChanged="v => vm.EnableTv = v" />
+                        <text class="vs-checklabel">@Tr.R(Lang.Settings.EnableTv)</text>
+                    </div>
+                    <div class="vs-checkrow">
+                        <Checkbox Checked="@vm.EnableResource" CheckedChanged="v => vm.EnableResource = v" />
+                        <text class="vs-checklabel">@Tr.R(Lang.Settings.EnableResource)</text>
+                    </div>
+                    <div class="vs-checkrow">
+                        <Checkbox Checked="@vm.EnableAi" CheckedChanged="v => vm.EnableAi = v" />
+                        <text class="vs-checklabel">@Tr.R(Lang.Settings.EnableAi)</text>
+                    </div>
+                </div>
+
+                @* 刮削 *@
+                <div class="vs-card">
+                    <text class="vs-section">@Tr.R(Lang.Settings.ScrapeSection)</text>
+                    <Input Class="vs-input" Placeholder="TMDB API Key"
+                           Value="@TmdbKey" ValueChanged="SetTmdbKey" />
+                    <text class="vs-hint">@Tr.R(Lang.Settings.TmdbKeyHint)</text>
+                </div>
+
+                @* 共享核心:外观 / AI 助手 / 本地语言模型 / MCP + 保存 *@
+                <SettingsView Vm="vm" />
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+.vs-root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.vs-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px 24px;
+}
+
+.vs-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 640px;
+}
+
+.vs-title {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--foreground);
+}
+
+.vs-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 18px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.vs-section {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.vs-hint {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    white-space: pre-wrap;
+}
+
+.vs-row {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+}
+
+.vs-checkrow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.vs-checklabel {
+    font-size: 13px;
+    color: var(--foreground);
+}
+
+.vs-input {
+    width: 280px;
+}
+</style>

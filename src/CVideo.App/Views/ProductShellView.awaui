@@ -1,0 +1,94 @@
+@using CView.Shell.Views
+@using CView.Modules.Video.Views
+
+<div class="ps-root">
+    <TitleBarView Vm="Vm" />
+
+    <div class="ps-frame">
+    <ShellSidebarView Vm="Vm" />
+
+    <div class="ps-content">
+        @if (Vm is { ShowSettings: true })
+        {
+            <SettingsView Vm="Vm" />
+        }
+        else if (Vm is { ShowCinema: true })
+        {
+            <CinemaView Vm="Vm.CinemaModule" />
+        }
+        else if (Vm is { ShowNetworkCinema: true })
+        {
+            <NetworkCinemaView Vm="Vm.NetworkCinemaModule" />
+        }
+        else if (Vm is { ShowResource: true })
+        {
+            <ResourceView Vm="Vm.ResourceModule" />
+        }
+        else if (Vm is { ShowTV: true })
+        {
+            <TvView Vm="Vm.TvModule" />
+        }
+        else if (Vm is { ShowAi: true })
+        {
+            <AiView Vm="Vm.AiModule" />
+        }
+        else
+        {
+            <div class="ps-empty">
+                <text class="ps-empty-text">@(Vm?.StatusLine ?? string.Empty)</text>
+            </div>
+        }
+    </div>
+
+    @if (Vm is { IsAiDockOpen: true })
+    {
+        <div class="ps-aidock">
+            <AiView Vm="Vm.AiModule" IsDock="true" />
+        </div>
+    }
+</div>
+</div>
+
+<style>
+.ps-root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background-color: var(--background);
+}
+
+.ps-frame {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    min-height: 0;
+}
+
+.ps-content {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.ps-empty {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+
+.ps-empty-text {
+    font-size: 14px;
+    color: var(--muted-foreground);
+}
+
+.ps-aidock {
+    width: 420px;
+    height: 100%;
+    border-left: 1px solid var(--border);
+    background-color: var(--card);
+}
+</style>

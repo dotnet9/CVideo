@@ -54,6 +54,7 @@
 
   <!-- 测试:逻辑断言 / 界面快照 / 架构守门(标准 xunit,dotnet test 可筛可单跑) -->
   <Folder Name="/Tests/">
+    <Project Path="tests/CView.Awaui.Integration.Tests/CView.Awaui.Integration.Tests.csproj" />
     <Project Path="tests/CView.Checks/CView.Checks.csproj" />
     <Project Path="tests/CView.Snaps/CView.Snaps.csproj" />
     <Project Path="tests/CView.Architecture.Tests/CView.Architecture.Tests.csproj" />

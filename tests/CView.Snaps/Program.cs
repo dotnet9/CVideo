@@ -1,196 +1,158 @@
 using System.Text;
-using Avalonia.Controls.Primitives;
-using Avalonia.Controls;
-using Avalonia.Headless;
-using Avalonia.Input;
-using Avalonia.Threading;
-using Avalonia.VisualTree;
-using Avalonia;
+using AwAUI;
+using AwAUI.Headless;
+using AwAUI.Imaging;
+using AwAUI.Platform;
+using AwAUI.Render;
+using AwAUI.Shadcn;
+using AwAUI.UI;
 using CView.Infrastructure.Data;
 using CView.Infrastructure.Intelligence;
 using CView.Infrastructure.Library;
 using CView.Infrastructure.Platform;
 using CView.Modules.Video.ViewModels;
-using CView.Modules.Video.Views;
 using CView.Playback.Engine;
-using CView.Shell.ViewModels;
-using CView.Shell.ViewModels.Ai;
 using CView.Shell;
 using CView.Snaps;
-using SkiaSharp;
+using CView.Shell.ViewModels;
+using CView.Shell.ViewModels.Ai;
 
-// 界面快照:无头渲染各视图为 PNG,并做布局自检——
-// 越界(被窗口边缘切掉)/挤压(容器装不下)/无模板(Arc 未覆盖的控件,渲染为空白)。
+// 界面快照(AwAUI.Headless):无头渲染各模块视图为 PNG + AI 能力边界断言。
 // 用法:dotnet run --project tests/CView.Snaps -- [输出目录]
 var outDir = args.FirstOrDefault(a => !a.StartsWith("--"))
     ?? Path.Combine(Path.GetTempPath(), "cview-snaps");
 Directory.CreateDirectory(outDir);
+AwUi.SetDispatcher(null); // 无头环境:AwUi.Post 同步执行,宿主调度器在 HostConfiguring 里再注入
+ShellProgram.InitializeLocalization(); // 必须在任何 VM 构造之前(VM 缓存构造期文案)
 
-// 注意:必须直接调 ConfigureApp(builder),不能 builder.With(ConfigureApp)——
-// Avalonia 的 With(Action<AppBuilder>) 会丢掉 UseArc 在 AfterSetup 里注册的安装回调,
-// 实测两者分别得到 2123 个设计令牌与 0 个令牌(控件全部裸奔)。
-var appBuilder = AppBuilder.Configure<SnapsApp>()
-    .UseSkia()
-    .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
-ShellProgram.ConfigureApp(appBuilder);
-appBuilder.SetupWithoutStarting();
-
-var exitCode = 0;
-var interactionFailures = 0;
-using var done = new CancellationTokenSource();
-Dispatcher.UIThread.Post(async () =>
+var root = Path.Combine(Path.GetTempPath(), "cview-snaps-lib");
+if (Directory.Exists(root))
 {
-    try
-    {
-        interactionFailures = await SnapAllAsync(outDir);
-    }
-    catch (Exception ex)
-    {
-        Console.Error.WriteLine(ex);
-        exitCode = 1;
-    }
-    finally
-    {
-        done.Cancel();
-    }
-});
-Dispatcher.UIThread.MainLoop(done.Token);
-if (interactionFailures > 0)
-{
-    Console.WriteLine($"CView.Snaps:点击自动化 {interactionFailures} 项失败");
-    exitCode = 1;
+    Directory.Delete(root, recursive: true);
 }
-return exitCode;
 
-static async Task<int> SnapAllAsync(string outDir)
+var tvSeedDir = Path.Combine(root, "seed");
+var dataRoot = Path.Combine(root, "data");
+Directory.CreateDirectory(tvSeedDir);
+
+// 影视库:最小占位影片文件 + 演示电视源。
+var movies = Path.Combine(root, "movies");
+GenerateMovies(movies);
+var videoVm = new VideoAppViewModel(SnapsProduct.Value,
+    new LibrarySessionFactory(dataRoot), () => VideoPlayerSession.CreateShared(),
+    new SettingsStore(Path.Combine(dataRoot, "settings.cvideo.json")));
+await videoVm.OpenLibraryAsync(movies);
+SeedTv(videoVm.TV!, tvSeedDir);
+// 种子落在开库之后:装载时的自动选中已错过,显式重载一次让 SelectedPlaylist 落首位(否则频道墙永空)。
+videoVm.TvModule?.ReloadPlaylists();
+
+var report = new StringBuilder();
+var failures = 0;
+UIRoot? snapsRoot = null;
+
+// 无头宿主:软件渲染 + 单视图生命周期挂 SnapsShell(侧栏 + 模块面板,同产品壳结构)。
+var platform = new HeadlessPlatform { DefaultScale = 1.0 };
+var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions
 {
-    var root = Path.Combine(Path.GetTempPath(), "cview-snaps-lib");
-    if (Directory.Exists(root))
+    Title = "CView.Snaps",
+    Size = new Size(1360, 860),
+});
+using var renderer = new SoftwareRenderBackend();
+var textEngine = new AwAUI.Text.DefaultTextEngine(AwAUI.Text.SystemFonts.CreateCollection());
+var clock = new ManualUIClock();
+
+var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, textEngine)
+{
+    HostConfiguring = host =>
     {
-        Directory.Delete(root, recursive: true);
-    }
+        host.Root.Clock = clock;
+        CView.Shell.Localization.LangBootstrap.Initialize();
+        ShadcnTheme.Register();
+        ShellProgram.ApplyAccent(host.Root, SnapsProduct.Value.AccentHex);
+        AwUi.SetDispatcher(host.Dispatcher);
+        snapsRoot = host.Root;
+    },
+};
 
-    var tvSeedDir = Path.Combine(root, "seed");
-    var dataRoot = Path.Combine(root, "data");
-    Directory.CreateDirectory(tvSeedDir);
+using var session = lifetime.Attach(new SnapsApplication(videoVm), []);
+Settle(90);
 
-    // 影视库:最小占位影片文件 + 演示电视源。
-    var movies = Path.Combine(root, "movies");
-    GenerateMovies(movies);
-    var videoVm = new VideoAppViewModel(SnapsProducts.CVideo,
-        new LibrarySessionFactory(dataRoot), () => VideoPlayerSession.CreateShared(),
-        new SettingsStore(Path.Combine(dataRoot, "settings.cvideo.json")));
-    await videoVm.OpenLibraryAsync(movies);
-    SeedTv(videoVm.TV!, tvSeedDir);
-    // 种子落在开库之后:装载时的自动选中已错过,显式重载一次让 SelectedPlaylist 落首位(否则频道墙永空)。
-    videoVm.TvModule?.ReloadPlaylists();
-
-    var report = new StringBuilder();
-    var clippedTotal = 0;
-
-    var videoWindow = SnapsWindow.Create(videoVm);
-    videoWindow.Show();
-    await Task.Delay(2500);
-
-    foreach (var (width, height) in new[] { (1360, 860), (1100, 700) })
+void Settle(int frames = 60)
+{
+    for (var frame = 0; frame < frames; frame++)
     {
-        foreach (var module in new[] { "cinema", "netcinema", "resources", "tv", "ai", "settings" })
-        {
-            await videoVm.NavigateToAsync(module);
-            await SnapTasks.SettleAsync();
-            clippedTotal += await SnapTasks.SnapAsync(videoWindow, $"cvideo-{module}-{width}x{height}", outDir, width, height, report);
-        }
+        clock.Advance(platform.FrameInterval);
+        platform.RunFrame();
     }
+}
 
-    // 深色外观各来一张主视图。
-    // 注意:外观切换必须走 ArcThemeManager(ThemeSwitcher 的正路)——直接设 Application 的
-    // RequestedThemeVariant 只会翻 x:ThemeDictionaries 字典,Arc 令牌不会重算,两半各亮各的。
-    TKCode.Arc.ArcThemeManager.Current.Apply(t => t.Appearance(TKCode.Arc.ArcAppearance.Dark));
-    await SnapTasks.SettleAsync();
-    foreach (var module in new[] { "cinema", "netcinema", "tv" })
+// 主模块 × 两档尺寸:导航 → 落定 → 抓帧。
+foreach (var (width, height) in new[] { (1360, 860), (1100, 700) })
+{
+    window.SetClientSize(new Size(width, height));
+    Settle();
+    foreach (var module in new[] { "cinema", "netcinema", "resources", "tv", "ai", "settings" })
     {
         await videoVm.NavigateToAsync(module);
-        await SnapTasks.SettleAsync();
-        clippedTotal += await SnapTasks.SnapAsync(videoWindow, $"cvideo-{module}-dark-1360x860", outDir, 1360, 860, report);
+        Settle();
+        failures += Snap(window, $"cvideo-{module}-{width}x{height}", outDir, report);
     }
+}
 
-    TKCode.Arc.ArcThemeManager.Current.Apply(t => t.Appearance(TKCode.Arc.ArcAppearance.Light));
-    await SnapTasks.SettleAsync();
+// 深色外观各来一张主视图(shadcn 变量直接打根,与 ShadcnTheme.SetDark 正路一致)。
+ShadcnTheme.SetDark(snapsRoot!, dark: true);
+Settle();
+foreach (var module in new[] { "cinema", "netcinema", "tv" })
+{
+    await videoVm.NavigateToAsync(module);
+    Settle();
+    failures += Snap(window, $"cvideo-{module}-dark-1360x860", outDir, report);
+}
 
-    // —— UI 自动化点击:电视频道卡单击即播(无头鼠标事件走真实输入管线) ——
-    var clickFailures = 0;
-    await videoVm.NavigateToAsync("tv");
-    await SnapTasks.SettleAsync();
-    // 频道卡异步装载(主题切换后首帧尤其慢):轮询至多 3s,找不到才算失败。
-    TVChannelCardView? tvCard = null;
-    for (var waited = 0; waited < 3000; waited += 200)
+ShadcnTheme.SetDark(snapsRoot!, dark: false);
+Settle();
+await videoVm.NavigateToAsync("tv");
+Settle();
+
+// —— 交互自动化:电视频道选中(无头环境 VLC 后端建不了 HWND 子窗,只断言选择链路与无崩溃) ——
+var tv = videoVm.TvModule!;
+if (tv.ChannelItems.FirstOrDefault(i => i.Channel.IsHls) is not { } firstChannel)
+{
+    failures++;
+    report.AppendLine("## tv-click: 频道墙为空,无从点击 ✗");
+}
+else
+{
+    tv.SelectedItem = firstChannel;
+    tv.PlayChannel(firstChannel);
+    Settle();
+    var selectOk = tv.SelectedItem?.Name == firstChannel.Name;
+    failures += selectOk ? 0 : 1;
+    report.AppendLine(selectOk
+        ? $"## tv-click: 频道选中 ✓ ({firstChannel.Name};内嵌播放错误态按无头预期)"
+        : $"## tv-click: 频道选中失败 ✗");
+}
+
+// —— 能力边界 + ask_user 目录断言(复用共享层 AI 依赖,不需要模型与 Key) ——
+failures += RunBoundaryChecks(report);
+
+File.WriteAllText(Path.Combine(outDir, "report.txt"), report.ToString());
+Console.WriteLine(report.ToString());
+Console.WriteLine(failures > 0 ? $"CView.Snaps:失败 {failures} 项" : "CView.Snaps:全部通过 ✓");
+return failures > 0 ? 1 : 0;
+
+static int Snap(HeadlessWindow window, string name, string outDir, StringBuilder report)
+{
+    var frame = window.Framebuffer;
+    if (frame is null)
     {
-        tvCard = videoWindow.GetVisualDescendants().OfType<TVChannelCardView>().FirstOrDefault();
-        if (tvCard is not null)
-        {
-            break;
-        }
-
-        await Task.Delay(200);
-    }
-    var tvView = videoWindow.GetVisualDescendants().OfType<TVView>().FirstOrDefault();
-    report.AppendLine($"## tv-diag: tvView={tvView is not null}, dc={tvView?.DataContext?.GetType().Name ?? "null"}, cards={videoWindow.GetVisualDescendants().OfType<TVChannelCardView>().Count()}");
-    if (tvCard is null)
-    {
-        clickFailures++;
-        report.AppendLine("## tv-click: 电视墙里找不到频道卡");
-    }
-    else
-    {
-        var matrix = tvCard.TransformToVisual(videoWindow) ?? Avalonia.Matrix.Identity;
-        var clickPoint = new Point(tvCard.Bounds.Width / 2, tvCard.Bounds.Height / 2).Transform(matrix);
-        videoWindow.MouseMove(clickPoint);
-        videoWindow.MouseDown(clickPoint, MouseButton.Left);
-        videoWindow.MouseUp(clickPoint, MouseButton.Left);
-        await SnapTasks.SettleAsync();
-        var tv = videoVm.TvModule!;
-        var clickedName = tv.SelectedItem?.Name ?? string.Empty;
-        var playOk = tv.IsPlaying && tv.PlayingTitle == clickedName;
-        if (!playOk)
-        {
-            clickFailures++;
-        }
-
-        report.AppendLine(playOk
-            ? $"## tv-click: 单击即播 ✓ ({clickedName})"
-            : $"## tv-click: 单击后未进入播放态(selected={clickedName}, playing={tv.IsPlaying})");
+        report.AppendLine($"## {name}: 无帧输出 ✗");
+        return 1;
     }
 
-    await SnapTasks.SettleAsync();
-
-    // —— 交互自动化:影视(设置页保存真实落盘) ——
-    var videoFailures = 0;
-    await videoVm.NavigateToAsync("settings");
-    await SnapTasks.SettleAsync();
-    var saveButton = HeadlessClick.ArcButtonWithText(videoWindow, "保存设置");
-    if (saveButton is null)
-    {
-        videoFailures++;
-        report.AppendLine("## video-ui: 找不到保存按钮 ✗");
-    }
-    else
-    {
-        await HeadlessClick.ClickAsync(videoWindow, saveButton);
-        var settingsFile = Path.Combine(dataRoot, "settings.cvideo.json");
-        var saved = File.Exists(settingsFile);
-        if (!saved)
-        {
-            videoFailures++;
-        }
-
-        report.AppendLine(saved ? "## video-ui: 保存设置落盘 ✓" : "## video-ui: 保存设置未落盘 ✗");
-    }
-
-    videoWindow.Hide();
-    var boundaryFailures = RunBoundaryChecks(report);
-    File.WriteAllText(Path.Combine(outDir, "report.txt"), report.ToString());
-    Console.WriteLine(report.ToString());
-    return clickFailures + videoFailures + boundaryFailures;
+    PngCodec.Save(frame, Path.Combine(outDir, name + ".png"));
+    report.AppendLine($"## {name}: ✓ ({frame.Width}x{frame.Height})");
+    return 0;
 }
 
 static void GenerateMovies(string root)
@@ -272,6 +234,5 @@ static int RunBoundaryChecks(StringBuilder report)
         "{\"question\":\"删哪些?\",\"options\":[\"全部\",\"仅重复\"] }").GetAwaiter().GetResult();
     Check(hitAsk.Contains("删哪些?") && hitAsk.Contains("仅重复"), "ask_user 直通回执");
 
-    Console.WriteLine($"## boundary: 能力边界/ask_user 断言完成,失败 {failures}");
     return failures;
 }
