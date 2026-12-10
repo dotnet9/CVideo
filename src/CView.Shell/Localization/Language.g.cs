@@ -179,9 +179,11 @@ public static class Language
         public const string NetCinema = "Localization.CView_Shell.Nav.NetCinema";
         public const string Rescan = "Localization.CView_Shell.Nav.Rescan";
         public const string Resources = "Localization.CView_Shell.Nav.Resources";
+        public const string SectionManage = "Localization.CView_Shell.Nav.SectionManage";
         public const string SectionMedia = "Localization.CView_Shell.Nav.SectionMedia";
         public const string SectionMore = "Localization.CView_Shell.Nav.SectionMore";
         public const string Settings = "Localization.CView_Shell.Nav.Settings";
+        public const string Sources = "Localization.CView_Shell.Nav.Sources";
         public const string Tv = "Localization.CView_Shell.Nav.Tv";
         public const string Welcome = "Localization.CView_Shell.Nav.Welcome";
     }
@@ -284,6 +286,56 @@ public static class Language
         public const string Remove = "Localization.CView_Shell.Sidebar.Remove";
         public const string RemoveConfirmFormat = "Localization.CView_Shell.Sidebar.RemoveConfirmFormat";
         public const string RemoveSource = "Localization.CView_Shell.Sidebar.RemoveSource";
+    }
+    public static class Sources
+    {
+        public const string AddFailedFormat = "Localization.CView_Shell.Sources.AddFailedFormat";
+        public const string AddSource = "Localization.CView_Shell.Sources.AddSource";
+        public const string AddedFormat = "Localization.CView_Shell.Sources.AddedFormat";
+        public const string CancelNew = "Localization.CView_Shell.Sources.CancelNew";
+        public const string ColActions = "Localization.CView_Shell.Sources.ColActions";
+        public const string ColKind = "Localization.CView_Shell.Sources.ColKind";
+        public const string ColSource = "Localization.CView_Shell.Sources.ColSource";
+        public const string ColStatus = "Localization.CView_Shell.Sources.ColStatus";
+        public const string EmptyHint = "Localization.CView_Shell.Sources.EmptyHint";
+        public const string EmptyTitle = "Localization.CView_Shell.Sources.EmptyTitle";
+        public const string FailState = "Localization.CView_Shell.Sources.FailState";
+        public const string FormHint = "Localization.CView_Shell.Sources.FormHint";
+        public const string KindCms = "Localization.CView_Shell.Sources.KindCms";
+        public const string KindM3u = "Localization.CView_Shell.Sources.KindM3u";
+        public const string KindWebFofo = "Localization.CView_Shell.Sources.KindWebFofo";
+        public const string KindWebIkanpp = "Localization.CView_Shell.Sources.KindWebIkanpp";
+        public const string KindWebIyf = "Localization.CView_Shell.Sources.KindWebIyf";
+        public const string KindWebMaccms = "Localization.CView_Shell.Sources.KindWebMaccms";
+        public const string LastProbeAt = "Localization.CView_Shell.Sources.LastProbeAt";
+        public const string NamePlaceholder = "Localization.CView_Shell.Sources.NamePlaceholder";
+        public const string NeedNameAndUrl = "Localization.CView_Shell.Sources.NeedNameAndUrl";
+        public const string NewFormTitle = "Localization.CView_Shell.Sources.NewFormTitle";
+        public const string NotProbed = "Localization.CView_Shell.Sources.NotProbed";
+        public const string NotProbedYet = "Localization.CView_Shell.Sources.NotProbedYet";
+        public const string OkState = "Localization.CView_Shell.Sources.OkState";
+        public const string Probe = "Localization.CView_Shell.Sources.Probe";
+        public const string ProbeAll = "Localization.CView_Shell.Sources.ProbeAll";
+        public const string Probing = "Localization.CView_Shell.Sources.Probing";
+        public const string Remove = "Localization.CView_Shell.Sources.Remove";
+        public const string RemoveMessage = "Localization.CView_Shell.Sources.RemoveMessage";
+        public const string RemovePlaylistMessage = "Localization.CView_Shell.Sources.RemovePlaylistMessage";
+        public const string RemoveTitle = "Localization.CView_Shell.Sources.RemoveTitle";
+        public const string RemovedFormat = "Localization.CView_Shell.Sources.RemovedFormat";
+        public const string SaveNew = "Localization.CView_Shell.Sources.SaveNew";
+        public const string StatLastProbe = "Localization.CView_Shell.Sources.StatLastProbe";
+        public const string StatMediaSources = "Localization.CView_Shell.Sources.StatMediaSources";
+        public const string StatOk = "Localization.CView_Shell.Sources.StatOk";
+        public const string StatTvLists = "Localization.CView_Shell.Sources.StatTvLists";
+        public const string Subtitle = "Localization.CView_Shell.Sources.Subtitle";
+        public const string TipCmsBody = "Localization.CView_Shell.Sources.TipCmsBody";
+        public const string TipCmsTitle = "Localization.CView_Shell.Sources.TipCmsTitle";
+        public const string TipM3uBody = "Localization.CView_Shell.Sources.TipM3uBody";
+        public const string TipM3uTitle = "Localization.CView_Shell.Sources.TipM3uTitle";
+        public const string TipWebBody = "Localization.CView_Shell.Sources.TipWebBody";
+        public const string TipWebTitle = "Localization.CView_Shell.Sources.TipWebTitle";
+        public const string Title = "Localization.CView_Shell.Sources.Title";
+        public const string UrlPlaceholder = "Localization.CView_Shell.Sources.UrlPlaceholder";
     }
     public static class Welcome
     {

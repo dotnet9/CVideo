@@ -1,0 +1,417 @@
+@using AwAUI.Icons.Lucide
+@using CView.Shell.ViewModels
+@using Tr = CView.Shell.Localization.Tr
+@using Lang = CView.Shell.Localization.Language
+
+@*
+  内容源管理页(原型 sources):统计卡 + 源表格(类型/内容源/状态/操作)+ 新增源内联表单 + 源配置建议。
+  数据来自 CMS 接口/网页目录/M3U 电视列表三个真实库;检测走 SourceProbeService(DNS→HTTP→格式),
+  结论只标在行上 —— 未检测就如实显示「尚未检测」,不拿演示状态充当在线。
+*@
+
+<div class="sr-root">
+    <div class="sr-scroll">
+        <div class="sr-head">
+            <div class="sr-headcopy">
+                <text class="sr-title">@Tr.R(Lang.Sources.Title)</text>
+                <text class="sr-sub">@Tr.R(Lang.Sources.Subtitle)</text>
+            </div>
+            <div class="sr-headactions">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="() => Vm?.ProbeAllCommand.Execute(null)"
+                        Disabled="@(Vm is { IsProbingAll: true })">
+                    <text>@Tr.R(Lang.Sources.ProbeAll)</text>
+                </Button>
+                <Button Size="ButtonSize.Sm" @onclick="() => Vm?.ToggleNewFormCommand.Execute(null)">
+                    <text>@Tr.R(Lang.Sources.AddSource)</text>
+                </Button>
+            </div>
+        </div>
+
+        <div class="sr-stats">
+            <div class="sr-stat">
+                <text class="sr-statlabel">@Tr.R(Lang.Sources.StatMediaSources)</text>
+                <text class="sr-statvalue">@(Vm?.MediaSourceCount ?? 0)</text>
+            </div>
+            <div class="sr-stat">
+                <text class="sr-statlabel">@Tr.R(Lang.Sources.StatTvLists)</text>
+                <text class="sr-statvalue">@(Vm?.TvListCount ?? 0)</text>
+            </div>
+            <div class="sr-stat">
+                <text class="sr-statlabel">@Tr.R(Lang.Sources.StatOk)</text>
+                <text class="sr-statvalue">@(Vm?.OkCount ?? 0)</text>
+            </div>
+            <div class="sr-stat">
+                <text class="sr-statlabel">@Tr.R(Lang.Sources.StatLastProbe)</text>
+                <text class="sr-statvalue sr-stattime">@(Vm?.LastProbeText ?? string.Empty)</text>
+            </div>
+        </div>
+
+        @if (Vm is { ShowNewForm: true })
+        {
+            <div class="sr-form">
+                <text class="sr-formtitle">@Tr.R(Lang.Sources.NewFormTitle)</text>
+                <div class="sr-formkinds">
+                    @for (var i = 0; i < CView.Shell.ViewModels.SourcesViewModel.NewKindCodes.Length; i++)
+                    {
+                        var index = i;
+                        <Button @key="index"
+                                Variant="@(index == Vm?.NewKindIndex ? ButtonVariant.Secondary : ButtonVariant.Ghost)"
+                                Size="ButtonSize.Xs" Class="sr-formkind"
+                                @onclick="() => Vm.NewKindIndex = index">
+                            <text>@(Vm?.NewKindLabel(index))</text>
+                        </Button>
+                    }
+                </div>
+                <div class="sr-formrow">
+                    <Input Value="@(Vm?.NewName ?? string.Empty)" ValueChanged="v => SetNewName(v)"
+                           Placeholder="@Tr.R(Lang.Sources.NamePlaceholder)" />
+                    <Input Value="@(Vm?.NewUrl ?? string.Empty)" ValueChanged="v => SetNewUrl(v)"
+                           Placeholder="@Tr.R(Lang.Sources.UrlPlaceholder)" />
+                    <Button Size="ButtonSize.Sm" @onclick="() => Vm?.SaveNewCommand.ExecuteAsync(null)">
+                        <text>@Tr.R(Lang.Sources.SaveNew)</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => Vm?.CancelNewCommand.Execute(null)">
+                        <text>@Tr.R(Lang.Sources.CancelNew)</text>
+                    </Button>
+                </div>
+                <text class="sr-formhint">@Tr.R(Lang.Sources.FormHint)</text>
+            </div>
+        }
+
+        @if (Vm is { HasRows: true })
+        {
+            <div class="sr-table">
+                <div class="sr-tr sr-th">
+                    <text class="sr-td-kind">@Tr.R(Lang.Sources.ColKind)</text>
+                    <text class="sr-td-name">@Tr.R(Lang.Sources.ColSource)</text>
+                    <text class="sr-td-status">@Tr.R(Lang.Sources.ColStatus)</text>
+                    <text class="sr-td-actions">@Tr.R(Lang.Sources.ColActions)</text>
+                </div>
+                @foreach (var row in Vm.Rows)
+                {
+                    <div class="sr-tr" @key="row.Id">
+                        <div class="sr-td-kind">
+                            <text class="sr-badge">@row.KindLabel</text>
+                        </div>
+                        <div class="sr-td-name">
+                            <text class="sr-name">@row.Name</text>
+                            <text class="sr-url">@row.Detail</text>
+                        </div>
+                        <div class="sr-td-status">
+                            @if (row.IsProbing)
+                            {
+                                <Spinner Class="sr-spin" />
+                                <text class="sr-status">@Tr.R(Lang.Sources.Probing)</text>
+                            }
+                            else if (!row.IsProbed)
+                            {
+                                <text class="sr-status sr-muted">@Tr.R(Lang.Sources.NotProbed)</text>
+                            }
+                            else
+                            {
+                                <text class="sr-status @(row.IsOk ? "sr-ok" : "sr-bad")">@row.StatusText</text>
+                            }
+                        </div>
+                        <div class="sr-td-actions">
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Disabled="@row.IsProbing"
+                                    @onclick="() => Vm?.ProbeRowCommand.ExecuteAsync(row)">
+                                <text>@Tr.R(Lang.Sources.Probe)</text>
+                            </Button>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="sr-danger"
+                                    @onclick="() => Vm?.RemoveRowCommand.ExecuteAsync(row)">
+                                <text>@Tr.R(Lang.Sources.Remove)</text>
+                            </Button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="sr-empty">
+                <text class="sr-emptytitle">@Tr.R(Lang.Sources.EmptyTitle)</text>
+                <text class="sr-emptysub">@Tr.R(Lang.Sources.EmptyHint)</text>
+            </div>
+        }
+
+        <div class="sr-tips">
+            <div class="sr-tip">
+                <text class="sr-tiptitle">@Tr.R(Lang.Sources.TipCmsTitle)</text>
+                <text class="sr-tipbody">@Tr.R(Lang.Sources.TipCmsBody)</text>
+            </div>
+            <div class="sr-tip">
+                <text class="sr-tiptitle">@Tr.R(Lang.Sources.TipWebTitle)</text>
+                <text class="sr-tipbody">@Tr.R(Lang.Sources.TipWebBody)</text>
+            </div>
+            <div class="sr-tip">
+                <text class="sr-tiptitle">@Tr.R(Lang.Sources.TipM3uTitle)</text>
+                <text class="sr-tipbody">@Tr.R(Lang.Sources.TipM3uBody)</text>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.sr-root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background-color: var(--background);
+}
+
+.sr-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sr-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.sr-headcopy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.sr-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.sr-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+}
+
+.sr-headactions {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.sr-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.sr-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.sr-statlabel {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+}
+
+.sr-statvalue {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.sr-stattime {
+    font-size: 13px;
+}
+
+.sr-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.sr-formtitle {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.sr-formkinds {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sr-formkind { color: var(--muted-foreground); }
+
+.sr-formrow {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+}
+
+.sr-formrow Input { flex: 1; min-width: 0; }
+
+.sr-formhint {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+}
+
+.sr-table {
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.sr-tr {
+    display: grid;
+    grid-template-columns: 64px 1fr 240px 128px;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--card);
+}
+
+.sr-tr:last-child { border-bottom: none; }
+
+.sr-th {
+    background-color: var(--muted);
+}
+
+.sr-th text {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+}
+
+.sr-td-kind { display: flex; flex-direction: row; }
+
+.sr-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+}
+
+.sr-td-name {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.sr-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sr-url {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sr-td-status {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.sr-status {
+    font-size: 11px;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sr-ok { color: var(--primary); }
+
+.sr-bad { color: var(--destructive); }
+
+.sr-muted { color: var(--muted-foreground); }
+
+.sr-spin { width: 12px; height: 12px; flex-shrink: 0; }
+
+.sr-td-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+.sr-danger { color: var(--destructive); }
+
+.sr-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 32px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+}
+
+.sr-emptytitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.sr-emptysub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+}
+
+.sr-tips {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.sr-tip {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.sr-tiptitle {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.sr-tipbody {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+}
+</style>

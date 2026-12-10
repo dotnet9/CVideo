@@ -25,6 +25,10 @@
         {
             <HomeView Vm="homeVm" />
         }
+        else if (Vm is { ShowSources: true })
+        {
+            <SourcesView Vm="Vm.Sources" />
+        }
         else if (Vm is { ShowCinema: true })
         {
             <CinemaView Vm="Vm.CinemaModule" />

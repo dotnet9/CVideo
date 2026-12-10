@@ -60,7 +60,7 @@ public partial class VideoAppViewModel : ShellViewModel
             CView.Infrastructure.Intelligence.AiToolModule.NetCinema,
         };
 
-    /// <summary>CVideo 侧栏:媒体(影视)分区 + 更多。</summary>
+    /// <summary>CVideo 侧栏:媒体(影视)分区 + 管理(壳级工具页)分区。</summary>
     protected override List<ShellNavItem> BuildNavItems() =>
     [
         new("", ShellTr.R(ShellLang.Nav.SectionMedia), "", isSection: true, accent: "CViewModeCinema"),
@@ -69,6 +69,8 @@ public partial class VideoAppViewModel : ShellViewModel
         new("netcinema", ShellTr.R(ShellLang.Nav.NetCinema), "Film"),
         new("resources", ShellTr.R(ShellLang.Nav.Resources), "Globe"),
         new("tv", ShellTr.R(ShellLang.Nav.Tv), "Tv"),
+        new("", ShellTr.R(ShellLang.Nav.SectionManage), "", isSection: true, accent: "CViewModeGallery"),
+        new("sources", ShellTr.R(ShellLang.Nav.Sources), "Database"),
         ..base.BuildNavItems(),
     ];
 

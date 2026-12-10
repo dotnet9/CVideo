@@ -185,6 +185,7 @@ public partial class ShellViewModel : ObservableObject
         ActiveChannel = Channels.FirstOrDefault(c => ChannelModule(c.Key) == CurrentModule)?.Key ?? string.Empty;
         // 菜单「播放/暂停」要拿到最近一次就绪的播放器;这里顺手记引用,命令执行交给播放器 VM 自身容错。
         PlayerReady += (_, player) => CurrentPlayer = player;
+        Sources = new SourcesViewModel(this);
         RebuildNavItems();
     }
 
@@ -231,6 +232,9 @@ public partial class ShellViewModel : ObservableObject
 
     /// <summary>MCP 服务(把助手工具暴露给外部 AI 客户端,应用级)。</summary>
     public McpViewModel Mcp { get; }
+
+    /// <summary>内容源管理页 VM(壳级工具页;聚合 CMS/网页/M3U 三类源,进 sources 页自动 Refresh)。</summary>
+    public SourcesViewModel Sources { get; }
 
     [ObservableProperty]
     public partial string CurrentModule { get; set; }
@@ -705,20 +709,26 @@ public partial class ShellViewModel : ObservableObject
     /// <summary>打开图库完成后通知(欢迎窗关闭)。</summary>
     protected void NotifyLibraryOpened() => LibraryOpened?.Invoke(this, EventArgs.Empty);
 
-    /// <summary>切模块;没开库提示;模块开关在设置里控制;产品钩子先行。壳级工具页只需开库、不吃模块开关。</summary>
+    /// <summary>切模块;没开库提示;模块开关在设置里控制;产品钩子先行。壳级工具页要开库(数据随库),但不吃模块开关。</summary>
     public async Task NavigateToAsync(string module)
     {
-        var isShellPage = module is "gallery" or "settings" || IsUtilityPage(module);
-        if (!isShellPage && _session is null)
+        var isAlwaysOpen = module is "gallery" or "settings";
+        if (!isAlwaysOpen && _session is null)
         {
             StatusLine = Tr.R(Lang.Main.NeedLibrary);
             return;
         }
 
-        if (!isShellPage && !IsModuleEnabled(module))
+        if (!isAlwaysOpen && !IsUtilityPage(module) && !IsModuleEnabled(module))
         {
             StatusLine = Tr.R(Lang.Main.ModuleParked);
             return;
+        }
+
+        if (module == "sources")
+        {
+            // 进内容源管理页即重新聚合:库里刚增删的源立刻可见。
+            Sources.Refresh();
         }
 
         await OnNavigateModuleAsync(module);
