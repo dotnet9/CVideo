@@ -1,0 +1,127 @@
+@using AwAUI.Shadcn
+@using CView.Modules.Video.ViewModels
+
+<div class="hv-root">
+    @if (Vm is { } vm)
+    {
+        <div class="hv-welcome">
+            <div class="hv-copy">
+                <text class="hv-kicker">CVIDEO · YOUR PRIVATE CINEMA</text>
+                <text class="hv-title">好内容，值得认真收藏。</text>
+                <text class="hv-sub">本地影片、在线影视与直播频道，在一个桌面影院里继续观看。</text>
+                <div class="hv-actions">
+                    <Button Size="ButtonSize.Md" @onclick="() => vm.NavigateToAsync("cinema")">打开本地影院</Button>
+                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Md" @onclick="() => vm.NavigateToAsync("netcinema")">发现在线影视</Button>
+                </div>
+            </div>
+            <div class="hv-feature">
+                <text class="hv-feature-mark">▶</text>
+                <text class="hv-feature-label">YOUR NEXT MOVIE NIGHT</text>
+            </div>
+        </div>
+        <div class="hv-shortcuts">
+            <Button Variant="ButtonVariant.Secondary" @onclick="() => vm.NavigateToAsync("cinema")">电影与剧集</Button>
+            <Button Variant="ButtonVariant.Secondary" @onclick="() => vm.NavigateToAsync("netcinema")">网络影院</Button>
+            <Button Variant="ButtonVariant.Secondary" @onclick="() => vm.NavigateToAsync("resources")">网络资源</Button>
+            <Button Variant="ButtonVariant.Secondary" @onclick="() => vm.NavigateToAsync("tv")">网络电视</Button>
+        </div>
+        <div class="hv-stats">
+            <div class="hv-stat"><text>本地影片</text><strong>@(vm.CinemaModule?.Cards.Count ?? 0)</strong></div>
+            <div class="hv-stat"><text>在线影视</text><strong>@(vm.NetworkCinemaModule?.Cards.Count ?? 0)</strong></div>
+            <div class="hv-stat"><text>电视播放列表</text><strong>@(vm.TvModule?.Playlists.Count ?? 0)</strong></div>
+            <div class="hv-stat"><text>当前媒体库</text><strong class="hv-library">@(vm.HasLibrary ? "已连接" : "未连接")</strong></div>
+        </div>
+        @if (vm.CinemaModule is { HasContinue: true } cinema)
+        {
+            <div class="hv-section">
+                <div class="hv-section-head">
+                    <div><text class="hv-section-title">继续观看</text><text class="hv-section-sub">从上次停下的地方继续</text></div>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => vm.NavigateToAsync("cinema")">全部进度 →</Button>
+                </div>
+                <div class="hv-card-row">
+                    @foreach (var card in cinema.ContinueWatching.Take(5))
+                    {
+                        <CinemaCardView @key="card" Card="@card" Host="@cinema" Mode="3" />
+                    }
+                </div>
+            </div>
+        }
+        @if (vm.CinemaModule is { HasCards: true } local)
+        {
+            <div class="hv-section">
+                <div class="hv-section-head">
+                    <div><text class="hv-section-title">我的片库</text><text class="hv-section-sub">本地收藏，随时播放</text></div>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => vm.NavigateToAsync("cinema")">浏览全部 →</Button>
+                </div>
+                <div class="hv-card-row">
+                    @foreach (var card in local.VisibleCards.Take(6))
+                    {
+                        <CinemaCardView @key="card" Card="@card" Host="@local" Mode="1" />
+                    }
+                </div>
+            </div>
+        }
+        @if (vm.NetworkCinemaModule is { HasCards: true } online)
+        {
+            <div class="hv-section">
+                <div class="hv-section-head">
+                    <div><text class="hv-section-title">在线影视发现</text><text class="hv-section-sub">来自已配置内容源的聚合结果</text></div>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => vm.NavigateToAsync("netcinema")">进入网络影院 →</Button>
+                </div>
+                <div class="hv-online-grid">
+                    @foreach (var item in online.VisibleCards.Take(8))
+                    {
+                        <Button Variant="ButtonVariant.Ghost" Class="hv-online-item" @onclick="() => item.OpenDetail()">
+                            <text class="hv-online-title">@item.Title</text>
+                            <text class="hv-online-meta">@item.MetaLine</text>
+                        </Button>
+                    }
+                </div>
+            </div>
+        }
+        @if (vm.CinemaModule is { HasCards: false } && vm.NetworkCinemaModule is { HasCards: false })
+        {
+            <div class="hv-empty">
+                <text class="hv-empty-title">你的影院还在等待第一部影片</text>
+                <text class="hv-empty-sub">先扫描本地影片文件夹，或进入网络影院加载已配置的内容源。</text>
+                <div class="hv-actions">
+                    <Button @onclick="() => vm.NavigateToAsync("cinema")">扫描本地影片</Button>
+                    <Button Variant="ButtonVariant.Secondary" @onclick="() => vm.NavigateToAsync("netcinema")">加载在线内容</Button>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<style>
+.hv-root{height:100%;overflow:auto;padding:28px 34px 48px;background:var(--background);color:var(--foreground)}
+.hv-welcome{min-height:220px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:30px 34px;border:1px solid var(--border);border-radius:16px;background:radial-gradient(ellipse at 82% 30%,color-mix(in srgb,var(--primary) 24%,transparent),transparent 42%),linear-gradient(115deg,var(--card),var(--background))}
+.hv-copy{display:flex;flex-direction:column;gap:10px;max-width:640px}
+.hv-kicker{font-size:10px;letter-spacing:2px;color:var(--primary);font-weight:700}
+.hv-title{font-size:28px;font-weight:750;letter-spacing:-.6px}
+.hv-sub{font-size:13px;color:var(--muted-foreground)}
+.hv-actions{display:flex;gap:9px;margin-top:10px}
+.hv-feature{width:190px;height:150px;flex-shrink:0;border-radius:13px;background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 70%,#25203b),#17151f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:0 16px 40px #0003}
+.hv-feature-mark{font-size:44px;color:white}
+.hv-feature-label{font-size:9px;letter-spacing:1.4px;color:#e5dcff}
+.hv-shortcuts{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+.hv-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hv-stat{display:flex;flex-direction:column;gap:8px;padding:15px 17px;border:1px solid var(--border);border-radius:11px;background:var(--card)}
+.hv-stat text{font-size:11px;color:var(--muted-foreground)}
+.hv-stat strong{font-size:23px;font-weight:700}
+.hv-library{font-size:16px!important;color:var(--primary)}
+.hv-section{margin-top:28px}
+.hv-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.hv-section-head>div{display:flex;flex-direction:column;gap:5px}
+.hv-section-title{font-size:16px;font-weight:700}
+.hv-section-sub{font-size:11px;color:var(--muted-foreground)}
+.hv-card-row{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 12px}
+.hv-online-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.hv-online-item{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:13px;border:1px solid var(--border);border-radius:9px}
+.hv-online-title{font-size:12px;font-weight:650}
+.hv-online-meta{font-size:10px;color:var(--muted-foreground)}
+.hv-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:44px 20px;margin-top:24px;border:1px dashed var(--border);border-radius:13px;text-align:center}
+.hv-empty-title{font-size:16px;font-weight:700}
+.hv-empty-sub{font-size:12px;color:var(--muted-foreground)}
+@media(max-width:1050px){.hv-root{padding:20px}.hv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-online-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-feature{width:140px}}
+</style>
