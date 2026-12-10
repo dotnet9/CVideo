@@ -10,8 +10,8 @@
                 <text class="hv-title">好内容，值得认真收藏。</text>
                 <text class="hv-sub">本地影片、在线影视与直播频道，在一个桌面影院里继续观看。</text>
                 <div class="hv-actions">
-                    <Button Size="ButtonSize.Sm" @onclick="OpenCinema">打开本地影院</Button>
-                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="OpenNetworkCinema">发现在线影视</Button>
+                    <Button Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">打开本地影院</Button>
+                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenNetworkCinema()">发现在线影视</Button>
                 </div>
             </div>
             <div class="hv-feature">
@@ -20,23 +20,23 @@
             </div>
         </div>
         <div class="hv-shortcuts">
-            <Button Variant="ButtonVariant.Secondary" @onclick="OpenCinema">电影与剧集</Button>
-            <Button Variant="ButtonVariant.Secondary" @onclick="OpenNetworkCinema">网络影院</Button>
-            <Button Variant="ButtonVariant.Secondary" @onclick="OpenResources">网络资源</Button>
-            <Button Variant="ButtonVariant.Secondary" @onclick="OpenTv">网络电视</Button>
+            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenCinema()">电影与剧集</Button>
+            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenNetworkCinema()">网络影院</Button>
+            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenResources()">网络资源</Button>
+            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenTv()">网络电视</Button>
         </div>
         <div class="hv-stats">
             <div class="hv-stat"><text>本地影片</text><text class="hv-stat-value">@(vm.CinemaModule?.Cards.Count ?? 0)</text></div>
             <div class="hv-stat"><text>在线影视</text><text class="hv-stat-value">@(vm.NetworkCinemaModule?.Cards.Count ?? 0)</text></div>
             <div class="hv-stat"><text>电视播放列表</text><text class="hv-stat-value">@(vm.TvModule?.Playlists.Count ?? 0)</text></div>
-            <div class="hv-stat"><text>当前媒体库</text><strong class="hv-library">@(vm.HasLibrary ? "已连接" : "未连接")</text></div>
+            <div class="hv-stat"><text>当前媒体库</text><text class="hv-stat-value hv-library">@(vm.HasLibrary ? "已连接" : "未连接")</text></div>
         </div>
         @if (vm.CinemaModule is { HasContinue: true } cinema)
         {
             <div class="hv-section">
                 <div class="hv-section-head">
                     <div><text class="hv-section-title">继续观看</text><text class="hv-section-sub">从上次停下的地方继续</text></div>
-                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="OpenCinema">全部进度 →</Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">全部进度 →</Button>
                 </div>
                 <div class="hv-card-row">
                     @foreach (var card in cinema.ContinueWatching.Take(5))
@@ -51,7 +51,7 @@
             <div class="hv-section">
                 <div class="hv-section-head">
                     <div><text class="hv-section-title">我的片库</text><text class="hv-section-sub">本地收藏，随时播放</text></div>
-                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="OpenCinema">浏览全部 →</Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">浏览全部 →</Button>
                 </div>
                 <div class="hv-card-row">
                     @foreach (var card in local.VisibleCards.Take(6))
@@ -66,7 +66,7 @@
             <div class="hv-section">
                 <div class="hv-section-head">
                     <div><text class="hv-section-title">在线影视发现</text><text class="hv-section-sub">来自已配置内容源的聚合结果</text></div>
-                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="OpenNetworkCinema">进入网络影院 →</Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenNetworkCinema()">进入网络影院 →</Button>
                 </div>
                 <div class="hv-online-grid">
                     @foreach (var item in online.VisibleCards.Take(8))
@@ -85,8 +85,8 @@
                 <text class="hv-empty-title">你的影院还在等待第一部影片</text>
                 <text class="hv-empty-sub">先扫描本地影片文件夹，或进入网络影院加载已配置的内容源。</text>
                 <div class="hv-actions">
-                    <Button @onclick="OpenCinema">扫描本地影片</Button>
-                    <Button Variant="ButtonVariant.Secondary" @onclick="OpenNetworkCinema">加载在线内容</Button>
+                    <Button @onclick="e => _ = OpenCinema()">扫描本地影片</Button>
+                    <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenNetworkCinema()">加载在线内容</Button>
                 </div>
             </div>
         }
