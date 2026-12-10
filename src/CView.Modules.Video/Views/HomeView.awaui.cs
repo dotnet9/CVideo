@@ -3,6 +3,7 @@ using System.ComponentModel;
 using AwAUI.Platform;
 using AwAUI.UI;
 using CView.Modules.Video.ViewModels;
+using CView.Shell;
 using CView.Shell.Ui;
 
 namespace CView.Modules.Video.Views;
