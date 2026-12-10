@@ -390,6 +390,35 @@
         "TileSettings": "Preferences",
         "TileSettingsSub": "Appearance · AI · local model · MCP",
         "TileGo": "Enter ›"
+      },
+      "Downloads": {
+        "Title": "Downloads",
+        "Subtitle": "Real offline downloads · serial queue, pauses land on chunk boundaries",
+        "AddTask": "＋ Add task",
+        "StatActive": "Active",
+        "StatQueued": "Waiting",
+        "StatCompleted": "Completed",
+        "StatUsed": "Disk used",
+        "NewFormTitle": "New download task",
+        "TitlePlaceholder": "Title (optional, from file name)",
+        "UrlPlaceholder": "https://example.com/movie.mp4",
+        "SaveNew": "Download",
+        "CancelNew": "Cancel",
+        "FormHint": "Paste a direct video URL (http/https); episode download buttons enqueue with titles automatically.",
+        "NeedValidUrl": "Enter a full http/https direct URL.",
+        "AddedFormat": "Download started: {0}",
+        "StateQueued": "Waiting",
+        "StateRunning": "Downloading",
+        "StatePaused": "Paused",
+        "StateCompleted": "Completed",
+        "StateFailed": "Failed",
+        "Pause": "Pause",
+        "Resume": "Resume",
+        "Remove": "Remove",
+        "RemoveTitle": "Remove download",
+        "RemoveMessage": "Remove \"{0}\"? Partial files are deleted; completed files stay in the Downloads folder.",
+        "EmptyTitle": "No downloads right now",
+        "EmptyHint": "Use the download button next to episodes in online cinema / resources, or add a direct URL."
       }
     }
   }

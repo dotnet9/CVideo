@@ -111,6 +111,36 @@ public static class Language
         public const string Cancel = "Localization.CView_Shell.Confirm.Cancel";
         public const string Ok = "Localization.CView_Shell.Confirm.Ok";
     }
+    public static class Downloads
+    {
+        public const string AddTask = "Localization.CView_Shell.Downloads.AddTask";
+        public const string AddedFormat = "Localization.CView_Shell.Downloads.AddedFormat";
+        public const string CancelNew = "Localization.CView_Shell.Downloads.CancelNew";
+        public const string EmptyHint = "Localization.CView_Shell.Downloads.EmptyHint";
+        public const string EmptyTitle = "Localization.CView_Shell.Downloads.EmptyTitle";
+        public const string FormHint = "Localization.CView_Shell.Downloads.FormHint";
+        public const string NeedValidUrl = "Localization.CView_Shell.Downloads.NeedValidUrl";
+        public const string NewFormTitle = "Localization.CView_Shell.Downloads.NewFormTitle";
+        public const string Pause = "Localization.CView_Shell.Downloads.Pause";
+        public const string Remove = "Localization.CView_Shell.Downloads.Remove";
+        public const string RemoveMessage = "Localization.CView_Shell.Downloads.RemoveMessage";
+        public const string RemoveTitle = "Localization.CView_Shell.Downloads.RemoveTitle";
+        public const string Resume = "Localization.CView_Shell.Downloads.Resume";
+        public const string SaveNew = "Localization.CView_Shell.Downloads.SaveNew";
+        public const string StatActive = "Localization.CView_Shell.Downloads.StatActive";
+        public const string StatCompleted = "Localization.CView_Shell.Downloads.StatCompleted";
+        public const string StatQueued = "Localization.CView_Shell.Downloads.StatQueued";
+        public const string StatUsed = "Localization.CView_Shell.Downloads.StatUsed";
+        public const string StateCompleted = "Localization.CView_Shell.Downloads.StateCompleted";
+        public const string StateFailed = "Localization.CView_Shell.Downloads.StateFailed";
+        public const string StatePaused = "Localization.CView_Shell.Downloads.StatePaused";
+        public const string StateQueued = "Localization.CView_Shell.Downloads.StateQueued";
+        public const string StateRunning = "Localization.CView_Shell.Downloads.StateRunning";
+        public const string Subtitle = "Localization.CView_Shell.Downloads.Subtitle";
+        public const string Title = "Localization.CView_Shell.Downloads.Title";
+        public const string TitlePlaceholder = "Localization.CView_Shell.Downloads.TitlePlaceholder";
+        public const string UrlPlaceholder = "Localization.CView_Shell.Downloads.UrlPlaceholder";
+    }
     public static class Favorites
     {
         public const string EmptyHint = "Localization.CView_Shell.Favorites.EmptyHint";

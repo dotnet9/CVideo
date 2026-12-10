@@ -687,6 +687,29 @@ public partial class NetworkCinemaViewModel : ObservableObject
             item.Genres,
         }.Where(s => !string.IsNullOrEmpty(s)));
 
+    /// <summary>下载队列(壳层注入;CMS 分集是直链可离线,网页源分集是页面链不提供)。</summary>
+    public CView.Infrastructure.Downloads.DownloadService? Downloads { get; set; }
+
+    /// <summary>下载一集:入下载队列串行落盘;队列不在(没开库)时提示。</summary>
+    public void DownloadEpisode(NCEpisodeItem episode)
+    {
+        if (Downloads is not { } downloads)
+        {
+            StatusLine = Tr.R(Lang.Vm.NcDownloadUnavailable);
+            return;
+        }
+
+        if (string.IsNullOrEmpty(episode.Episode.Url))
+        {
+            StatusLine = Tr.R(Lang.Vm.NcEpisodeNoUrl);
+            return;
+        }
+
+        var title = Selected is { } selected ? $"{selected.Title} · {episode.Episode.Title}" : episode.Episode.Title;
+        downloads.Enqueue(title, episode.Episode.Url);
+        StatusLine = Tr.F(Lang.Vm.NcDownloadQueued, title);
+    }
+
     /// <summary>播放一集:直链 + 进度键发出;视图转播放会话。</summary>
     public void PlayEpisode(NCEpisodeItem episode)
     {

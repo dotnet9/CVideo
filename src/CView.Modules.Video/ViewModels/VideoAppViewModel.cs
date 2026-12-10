@@ -176,11 +176,15 @@ public partial class VideoAppViewModel : ShellViewModel
             () => CView.Playback.Engine.VideoPlayerSession.CreateOnSharedCore());
         CinemaModule = new CinemaViewModel(
             session.Cinema, _settings, _playerFactory, session.Playback, PlayFile, Product.DataRoot);
-        ResourceModule = new ResourceViewModel(session.Resources, _playerFactory, session.NetworkCinema);
+        ResourceModule = new ResourceViewModel(session.Resources, _playerFactory, session.NetworkCinema)
+        {
+            Downloads = session.Downloads,
+        };
         NetworkCinemaModule = new NetworkCinemaViewModel(
             session.NetworkCinema, session.Resources, _settings, session.Playback)
         {
             PlayerFactory = _playerFactory,
+            Downloads = session.Downloads,
         };
         NetworkCinemaModule.BuildCategories();
         NetworkCinemaModule.Reload();

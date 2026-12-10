@@ -401,6 +401,9 @@ public partial class NetworkCinemaView
         vm.PlayEpisode(episode);
     }
 
+    /// <summary>分集下载:CMS 直链进下载队列;队列不可用(没开库)由 VM 状态行提示。</summary>
+    void DownloadEpisode(NCEpisodeItem episode) => _vm?.DownloadEpisode(episode);
+
     /// <summary>网页源卡片单击进详情。</summary>
     void OpenWebCard(WebItemViewModel card) => _ = _vm?.OpenWebItemCommand.ExecuteAsync(card);
 

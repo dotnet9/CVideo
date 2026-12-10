@@ -45,6 +45,10 @@
         {
             <ProfileView Vm="Vm" />
         }
+        else if (Vm is { ShowDownloads: true })
+        {
+            <DownloadsView Vm="Vm.DownloadsPage" />
+        }
         else if (Vm is { ShowCinema: true })
         {
             <CinemaView Vm="Vm.CinemaModule" />

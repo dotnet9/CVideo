@@ -62,7 +62,8 @@
         "EpisodesSection": "分集",
         "LoadingDetail": "详情加载中…",
         "LoadMore": "加载更多",
-        "Footer": "聚合条目跨源归并,播放进度换源不丢;网页源浏览与播放全程带站点防盗链头。"
+        "Footer": "聚合条目跨源归并,播放进度换源不丢;网页源浏览与播放全程带站点防盗链头。",
+        "DownloadEpisode": "下载本集"
       },
       "Resource": {
         "SitesTitle": "资源站点",
@@ -85,7 +86,8 @@
         "Footer": "站点由你自己添加;海报与播放链接直连站点接口,不在本机落库。",
         "ImportPickerTitle": "选择资源清单 JSON",
         "CatalogFileType": "资源清单",
-        "ExportPickerTitle": "导出资源源清单 JSON"
+        "ExportPickerTitle": "导出资源源清单 JSON",
+        "DownloadEpisode": "下载本集"
       },
       "Tv": {
         "PlaylistTitle": "播放列表",
@@ -346,7 +348,11 @@
         "AppNewImportsFormat": "新入库 {0} 部",
         "AppBuiltinCmsSource": "内置CMS源",
         "AppBuiltinTvSource": "内置电视源",
-        "AppBuiltinLoaded": "已载入内置影视源(网页源/CMS/电视),可在网络影院与电视页直接使用。"
+        "AppBuiltinLoaded": "已载入内置影视源(网页源/CMS/电视),可在网络影院与电视页直接使用。",
+        "NcDownloadUnavailable": "下载队列不可用:先打开一个媒体库。",
+        "NcDownloadQueued": "已加入下载队列:{0}",
+        "ResDownloadUnavailable": "下载队列不可用:先打开一个媒体库。",
+        "ResDownloadQueued": "已加入下载队列:{0}"
       }
     }
   }

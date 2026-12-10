@@ -31,6 +31,9 @@ public interface ILibrarySession
     /// <summary>播放历史库(看过什么、最近什么时候看)。</summary>
     PlaybackHistoryStore History { get; }
 
+    /// <summary>下载队列(离线下载任务,串行真实下载)。</summary>
+    Downloads.DownloadService Downloads { get; }
+
     /// <summary>网络资源库(站点源与稍后看)。</summary>
     ResourceDatabase Resources { get; }
 
@@ -63,6 +66,7 @@ public sealed class LibrarySession : ILibrarySession
         Cinema = new CinemaDatabase(gallery.CinemaPath);
         Playback = new PlaybackProgressStore(gallery.PlaybackPath);
         History = new PlaybackHistoryStore(gallery.PlaybackHistoryPath);
+        Downloads = new Downloads.DownloadService(gallery.DownloadsPath, gallery.DownloadDir);
         Resources = new ResourceDatabase(gallery.ResourcesPath);
         NetworkCinema = new NetworkCinema.NetworkCinemaDatabase(gallery.NetworkCinemaPath);
         Music = new Music.MusicDatabase(gallery.MusicPath);
@@ -87,6 +91,8 @@ public sealed class LibrarySession : ILibrarySession
     public PlaybackProgressStore Playback { get; }
 
     public PlaybackHistoryStore History { get; }
+
+    public Downloads.DownloadService Downloads { get; }
 
     public ResourceDatabase Resources { get; }
 

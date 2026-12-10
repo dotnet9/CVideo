@@ -1,0 +1,326 @@
+@using CView.Shell.ViewModels
+@using Tr = CView.Shell.Localization.Tr
+@using Lang = CView.Shell.Localization.Language
+
+@*
+  下载任务页(原型 downloads):统计卡 + 任务列表(进度条/暂停/继续/移除)+ 加任务表单。
+  队列由 DownloadService 真实驱动(HTTP 流式落盘),行随服务事件自动刷新;加任务只收 http/https 直链。
+*@
+
+<div class="dl-root">
+    <div class="dl-scroll">
+        <div class="dl-head">
+            <div class="dl-headcopy">
+                <text class="dl-title">@Tr.R(Lang.Downloads.Title)</text>
+                <text class="dl-sub">@Tr.R(Lang.Downloads.Subtitle)</text>
+            </div>
+            <Button Size="ButtonSize.Sm" @onclick="() => Vm?.ToggleNewFormCommand.Execute(null)">
+                <text>@Tr.R(Lang.Downloads.AddTask)</text>
+            </Button>
+        </div>
+
+        <div class="dl-stats">
+            <div class="dl-stat">
+                <text class="dl-statlabel">@Tr.R(Lang.Downloads.StatActive)</text>
+                <text class="dl-statvalue">@(Vm?.ActiveCount ?? 0)</text>
+            </div>
+            <div class="dl-stat">
+                <text class="dl-statlabel">@Tr.R(Lang.Downloads.StatQueued)</text>
+                <text class="dl-statvalue">@(Vm?.QueuedCount ?? 0)</text>
+            </div>
+            <div class="dl-stat">
+                <text class="dl-statlabel">@Tr.R(Lang.Downloads.StatCompleted)</text>
+                <text class="dl-statvalue">@(Vm?.CompletedCount ?? 0)</text>
+            </div>
+            <div class="dl-stat">
+                <text class="dl-statlabel">@Tr.R(Lang.Downloads.StatUsed)</text>
+                <text class="dl-statvalue dl-stattime">@(Vm?.UsedText ?? string.Empty)</text>
+            </div>
+        </div>
+
+        @if (Vm is { ShowNewForm: true })
+        {
+            <div class="dl-form">
+                <text class="dl-formtitle">@Tr.R(Lang.Downloads.NewFormTitle)</text>
+                <div class="dl-formrow">
+                    <Input Value="@(Vm?.NewTitle ?? string.Empty)" ValueChanged="v => SetNewTitle(v)"
+                           Placeholder="@Tr.R(Lang.Downloads.TitlePlaceholder)" />
+                    <Input Value="@(Vm?.NewUrl ?? string.Empty)" ValueChanged="v => SetNewUrl(v)"
+                           Placeholder="https://example.com/movie.mp4" />
+                    <Button Size="ButtonSize.Sm" @onclick="() => Vm?.AddTaskCommand.Execute(null)">
+                        <text>@Tr.R(Lang.Downloads.SaveNew)</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => Vm?.CancelNewCommand.Execute(null)">
+                        <text>@Tr.R(Lang.Downloads.CancelNew)</text>
+                    </Button>
+                </div>
+                <text class="dl-formhint">@Tr.R(Lang.Downloads.FormHint)</text>
+            </div>
+        }
+
+        @if (Vm is { HasRows: true })
+        {
+            <div class="dl-table">
+                @foreach (var row in Vm.Rows)
+                {
+                    <div class="dl-row" @key="row.Id">
+                        <div class="dl-main">
+                            <text class="dl-name">@row.Title</text>
+                            <div class="dl-progressline">
+                                <div class="dl-progress">
+                                    <div class="dl-progressfill" style="@ProgressStyle(row)"></div>
+                                </div>
+                                <text class="dl-metab">@row.StateLabel</text>
+                                <text class="dl-meta">@row.SizeText</text>
+                            </div>
+                            @if (row.ErrorText.Length > 0)
+                            {
+                                <text class="dl-error">@row.ErrorText</text>
+                            }
+                        </div>
+                        <div class="dl-actions">
+                            @if (row.CanPause)
+                            {
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => Vm?.PauseCommand.Execute(row)">
+                                    <text>@Tr.R(Lang.Downloads.Pause)</text>
+                                </Button>
+                            }
+                            @if (row.CanResume)
+                            {
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => Vm?.ResumeCommand.Execute(row)">
+                                    <text>@Tr.R(Lang.Downloads.Resume)</text>
+                                </Button>
+                            }
+                            @if (row.CanRemove)
+                            {
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="dl-danger"
+                                        @onclick="() => Vm?.RemoveCommand.ExecuteAsync(row)">
+                                    <text>@Tr.R(Lang.Downloads.Remove)</text>
+                                </Button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="dl-empty">
+                <text class="dl-emptytitle">@Tr.R(Lang.Downloads.EmptyTitle)</text>
+                <text class="dl-emptysub">@Tr.R(Lang.Downloads.EmptyHint)</text>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+.dl-root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background-color: var(--background);
+}
+
+.dl-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.dl-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.dl-headcopy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.dl-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.dl-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+}
+
+.dl-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.dl-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.dl-statlabel {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+}
+
+.dl-statvalue {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.dl-stattime { font-size: 13px; }
+
+.dl-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.dl-formtitle {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.dl-formrow {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+}
+
+.dl-formrow Input { flex: 1; min-width: 0; }
+
+.dl-formhint {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+}
+
+.dl-table {
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.dl-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--card);
+}
+
+.dl-row:last-child { border-bottom: none; }
+
+.dl-main {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+}
+
+.dl-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.dl-progressline {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.dl-progress {
+    width: 180px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--muted);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.dl-progressfill {
+    height: 100%;
+    border-radius: 2px;
+    background-color: var(--primary);
+}
+
+.dl-metab {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--foreground);
+    flex-shrink: 0;
+}
+
+.dl-meta {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+}
+
+.dl-error {
+    font-size: 10.5px;
+    color: var(--destructive);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.dl-actions {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.dl-danger { color: var(--destructive); }
+
+.dl-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 40px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+}
+
+.dl-emptytitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.dl-emptysub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+}
+</style>

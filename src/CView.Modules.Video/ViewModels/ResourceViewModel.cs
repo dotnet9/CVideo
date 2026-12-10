@@ -549,6 +549,23 @@ public partial class ResourceViewModel : ObservableObject
         PlayRequested?.Invoke(this, (title, new Uri(episode.Url)));
     }
 
+    /// <summary>下载队列(壳层注入;CMS 站点分集是直链可离线)。</summary>
+    public CView.Infrastructure.Downloads.DownloadService? Downloads { get; set; }
+
+    /// <summary>下载一集:入下载队列串行落盘;队列不在(没开库)时提示。</summary>
+    public void DownloadEpisode(ResourceEpisode episode)
+    {
+        if (Downloads is not { } downloads)
+        {
+            StatusLine = Tr.R(Lang.Vm.ResDownloadUnavailable);
+            return;
+        }
+
+        var title = SelectedCard is { } card ? $"{card.Name} · {episode.Title}" : episode.Title;
+        downloads.Enqueue(title, episode.Url);
+        StatusLine = Tr.F(Lang.Vm.ResDownloadQueued, title);
+    }
+
     [RelayCommand]
     private void SaveSource()
     {

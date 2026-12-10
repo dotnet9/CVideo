@@ -277,17 +277,25 @@
                                 <div class="nc-epgrid">
                                     @foreach (var episode in cms.Episodes)
                                     {
-                                        <Button @key="episode" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
-                                                Class="nc-epbtn"
-                                                @onclick="() => PlayEpisode(episode)">
-                                            <div class="nc-epinner">
-                                                <text class="nc-eplabel">@episode.Episode.Title</text>
-                                                @if (episode.HasProgress)
-                                                {
-                                                    <text class="nc-epprogress">@episode.ProgressText</text>
-                                                }
-                                            </div>
-                                        </Button>
+                                        <div class="nc-eprow" @key="episode">
+                                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                                                    Class="nc-epbtn"
+                                                    @onclick="() => PlayEpisode(episode)">
+                                                <div class="nc-epinner">
+                                                    <text class="nc-eplabel">@episode.Episode.Title</text>
+                                                    @if (episode.HasProgress)
+                                                    {
+                                                        <text class="nc-epprogress">@episode.ProgressText</text>
+                                                    }
+                                                </div>
+                                            </Button>
+                                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                                                    Class="nc-epdl"
+                                                    @onclick="() => DownloadEpisode(episode)"
+                                                    aria-label="@Tr.R(Lang.NC.DownloadEpisode)">
+                                                <Svg Document="@CViewIcons.Download" Class="cview-icon" />
+                                            </Button>
+                                        </div>
                                     }
                                 </div>
                             </div>
@@ -590,6 +598,19 @@
     flex-direction: row;
     gap: 8px;
     flex-wrap: wrap;
+}
+
+.nc-eprow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+}
+
+.nc-epdl {
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+}
 }
 
 .nc-epbtn {

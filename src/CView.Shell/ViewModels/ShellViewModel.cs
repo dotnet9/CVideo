@@ -189,6 +189,7 @@ public partial class ShellViewModel : ObservableObject
         HistoryPage = new HistoryViewModel(this);
         Favorites = new CollectionsViewModel(this, following: false);
         Following = new CollectionsViewModel(this, following: true);
+        DownloadsPage = new DownloadsViewModel(this);
         RebuildNavItems();
     }
 
@@ -224,6 +225,9 @@ public partial class ShellViewModel : ObservableObject
     /// <summary>当前库的播放历史库(观看历史页数据源;没开库为 null)。</summary>
     public CView.Infrastructure.Playback.PlaybackHistoryStore? History => _session?.History;
 
+    /// <summary>当前库的下载队列(下载任务页数据源;没开库为 null)。</summary>
+    public CView.Infrastructure.Downloads.DownloadService? Downloads => _session?.Downloads;
+
     /// <summary>应用级设置存取(影院读 TMDB Key)。</summary>
     public SettingsStore Settings => _settings;
 
@@ -250,6 +254,9 @@ public partial class ShellViewModel : ObservableObject
 
     /// <summary>追剧聚合页(网络影院关注 + 影院想看剧集)。</summary>
     public CollectionsViewModel Following { get; }
+
+    /// <summary>下载任务页 VM(真实下载队列:暂停/继续/移除/加任务)。</summary>
+    public DownloadsViewModel DownloadsPage { get; }
 
     [ObservableProperty]
     public partial string CurrentModule { get; set; }
@@ -754,6 +761,9 @@ public partial class ShellViewModel : ObservableObject
                 break;
             case "following":
                 Following.Refresh();
+                break;
+            case "downloads":
+                DownloadsPage.Refresh();
                 break;
         }
 

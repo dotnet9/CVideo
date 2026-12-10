@@ -38,6 +38,12 @@ public sealed class GalleryDatabase
     /// <summary>播放历史库:看过什么、何时看的;换图库自动换库。</summary>
     public string PlaybackHistoryPath => Path.Combine(RootPath, "PlaybackHistory.db");
 
+    /// <summary>下载队列库:离线下载任务与进度;换图库自动换库。</summary>
+    public string DownloadsPath => Path.Combine(RootPath, "Downloads.db");
+
+    /// <summary>下载落盘目录(库根旁挂 Downloads/,可整目录删掉腾空间)。</summary>
+    public string DownloadDir => Path.Combine(RootPath, "Downloads");
+
     /// <summary>网络存储库:WebDAV 等网盘账号;换图库自动换库。</summary>
 
     /// <summary>网盘下载缓存目录(播放前落盘),可随时清空。</summary>

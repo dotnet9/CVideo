@@ -62,7 +62,8 @@
         "EpisodesSection": "Episodes",
         "LoadingDetail": "Loading details…",
         "LoadMore": "Load More",
-        "Footer": "Aggregated entries merge across sources so progress survives switching; web-source browsing and playback always carry the site's anti-leech headers."
+        "Footer": "Aggregated entries merge across sources so progress survives switching; web-source browsing and playback always carry the site's anti-leech headers.",
+        "DownloadEpisode": "Download episode"
       },
       "Resource": {
         "SitesTitle": "Resource Sites",
@@ -85,7 +86,8 @@
         "Footer": "You add the sites yourself; posters and play URLs hit the site APIs directly, nothing is stored locally.",
         "ImportPickerTitle": "Choose a resources catalog JSON",
         "CatalogFileType": "Resources catalog",
-        "ExportPickerTitle": "Export resources catalog JSON"
+        "ExportPickerTitle": "Export resources catalog JSON",
+        "DownloadEpisode": "Download episode"
       },
       "Tv": {
         "PlaylistTitle": "Playlists",
@@ -346,7 +348,11 @@
         "AppNewImportsFormat": "Imported {0}",
         "AppBuiltinCmsSource": "Built-in CMS source",
         "AppBuiltinTvSource": "Built-in TV source",
-        "AppBuiltinLoaded": "Built-in sources loaded (web/CMS/TV); use them directly in Web Cinema and on the TV page."
+        "AppBuiltinLoaded": "Built-in sources loaded (web/CMS/TV); use them directly in Web Cinema and on the TV page.",
+        "NcDownloadUnavailable": "Download queue unavailable: open a library first.",
+        "NcDownloadQueued": "Added to download queue: {0}",
+        "ResDownloadUnavailable": "Download queue unavailable: open a library first.",
+        "ResDownloadQueued": "Added to download queue: {0}"
       }
     }
   }

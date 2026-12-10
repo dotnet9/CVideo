@@ -37,6 +37,7 @@ public static class Language
     public static class NC
     {
         public const string CalendarEmpty = "Localization.CView_Video.NC.CalendarEmpty";
+        public const string DownloadEpisode = "Localization.CView_Video.NC.DownloadEpisode";
         public const string EmptyHint = "Localization.CView_Video.NC.EmptyHint";
         public const string EpisodesSection = "Localization.CView_Video.NC.EpisodesSection";
         public const string ExitCalendar = "Localization.CView_Video.NC.ExitCalendar";
@@ -58,6 +59,7 @@ public static class Language
         public const string Close = "Localization.CView_Video.Resource.Close";
         public const string Delete = "Localization.CView_Video.Resource.Delete";
         public const string DeleteSiteMenu = "Localization.CView_Video.Resource.DeleteSiteMenu";
+        public const string DownloadEpisode = "Localization.CView_Video.Resource.DownloadEpisode";
         public const string ExitActor = "Localization.CView_Video.Resource.ExitActor";
         public const string ExportPickerTitle = "Localization.CView_Video.Resource.ExportPickerTitle";
         public const string Follow = "Localization.CView_Video.Resource.Follow";
@@ -186,6 +188,8 @@ public static class Language
         public const string NcCategoryFollows = "Localization.CView_Video.Vm.NcCategoryFollows";
         public const string NcCategoryMovies = "Localization.CView_Video.Vm.NcCategoryMovies";
         public const string NcCategorySeries = "Localization.CView_Video.Vm.NcCategorySeries";
+        public const string NcDownloadQueued = "Localization.CView_Video.Vm.NcDownloadQueued";
+        public const string NcDownloadUnavailable = "Localization.CView_Video.Vm.NcDownloadUnavailable";
         public const string NcEpisodeNoUrl = "Localization.CView_Video.Vm.NcEpisodeNoUrl";
         public const string NcEpisodesBadgeFormat = "Localization.CView_Video.Vm.NcEpisodesBadgeFormat";
         public const string NcFollowOff = "Localization.CView_Video.Vm.NcFollowOff";
@@ -240,6 +244,8 @@ public static class Language
         public const string ResDefaultSourceName = "Localization.CView_Video.Vm.ResDefaultSourceName";
         public const string ResDetailEmpty = "Localization.CView_Video.Vm.ResDetailEmpty";
         public const string ResDetailFailedFormat = "Localization.CView_Video.Vm.ResDetailFailedFormat";
+        public const string ResDownloadQueued = "Localization.CView_Video.Vm.ResDownloadQueued";
+        public const string ResDownloadUnavailable = "Localization.CView_Video.Vm.ResDownloadUnavailable";
         public const string ResExportedFormat = "Localization.CView_Video.Vm.ResExportedFormat";
         public const string ResFailoverFormat = "Localization.CView_Video.Vm.ResFailoverFormat";
         public const string ResFetchFailedFormat = "Localization.CView_Video.Vm.ResFetchFailedFormat";
