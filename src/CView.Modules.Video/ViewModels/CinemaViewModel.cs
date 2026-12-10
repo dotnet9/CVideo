@@ -567,26 +567,69 @@ public partial class CinemaViewModel : ObservableObject
     {
         if (category is not null)
         {
-            Category = category;
-            foreach (var chip in CategoryChips)
-            {
-                chip.SetSelected(chip.Value == Category);
-            }
-
-            ApplyFilters();
+            SelectCategory(category);
         }
     }
 
-    [RelayCommand]
-    private void SetGenre(string? genre)
+    /// <summary>公开分类选择(顶部频道条预置用):更新芯片选中态并重算可见墙。</summary>
+    public void SelectCategory(string category)
     {
-        SelectedGenre = SelectedGenre == genre ? null : genre;
+        Category = category;
+        foreach (var chip in CategoryChips)
+        {
+            chip.SetSelected(chip.Value == Category);
+        }
+
+        ApplyFilters();
+    }
+
+    [RelayCommand]
+    private void SetGenre(string? genre) => SelectGenre(SelectedGenre == genre ? null : genre);
+
+    /// <summary>公开类型选择(null = 清类型;顶部菜单/频道条用);芯片选中态同步。</summary>
+    public void SelectGenre(string? genre)
+    {
+        SelectedGenre = genre;
         foreach (var chip in GenreChips)
         {
             chip.SetSelected(chip.Name == SelectedGenre);
         }
 
         ApplyFilters();
+    }
+
+    /// <summary>直接设视图模式(菜单「海报墙/列表视图」用):0 书架 / 1 海报 / 2 卡片 / 3 列表。</summary>
+    public void SetViewModeIndex(int index) => ViewModeIndex = Math.Clamp(index, 0, ViewModeLabels.Count - 1);
+
+    /// <summary>
+    /// 顶部频道预置(原型 8 频道由影院承接):电影/电视剧按分类,动漫/综艺按类型名关键词;
+    /// 库里没有对应类型时回全部分类 —— 频道永远是真实数据,不造演示墙。
+    /// </summary>
+    public void ApplyChannelPreset(string channel)
+    {
+        switch (channel)
+        {
+            case "movie":
+                SelectCategory(CategoryMovies);
+                SelectGenre(null);
+                break;
+            case "series":
+                SelectCategory(CategorySeries);
+                SelectGenre(null);
+                break;
+            case "anime":
+            case "variety":
+            {
+                SelectCategory(CategoryAll);
+                string[] keywords = channel == "anime"
+                    ? ["动画", "动漫", "anime", "animation"]
+                    : ["综艺", "真人秀", "variety", "reality", "talk"];
+                var hit = GenreChips.FirstOrDefault(chip =>
+                    keywords.Any(k => chip.Name.Contains(k, StringComparison.OrdinalIgnoreCase)));
+                SelectGenre(hit?.Name);
+                break;
+            }
+        }
     }
 
     [RelayCommand]

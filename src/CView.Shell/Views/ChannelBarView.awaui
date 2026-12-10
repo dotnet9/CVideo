@@ -1,0 +1,43 @@
+@using CView.Shell.ViewModels
+
+@*
+  顶部频道条(原型 8 频道):精选/电影/剧集/动漫/综艺/本地影院/网络影院/电视。
+  纯数据驱动(ShellViewModel.Channels),点击走 NavigateToChannelAsync 接缝 ——
+  电影/剧集等频道的预置筛选由产品外壳承接,壳层不知道模块细节。
+*@
+
+<div class="cb-bar">
+    @foreach (var channel in Vm?.Channels ?? Array.Empty<CView.Shell.ViewModels.ShellChannel>())
+    {
+        <Button @key="channel.Key"
+                Variant="@(channel.Key == Vm?.ActiveChannel ? ButtonVariant.Secondary : ButtonVariant.Ghost)"
+                Size="ButtonSize.Sm"
+                Class="cb-channel"
+                @onclick="() => Activate(channel.Key)">
+            <text class="cb-label">@channel.Label</text>
+        </Button>
+    }
+</div>
+
+<style>
+.cb-bar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    height: 36px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--background);
+}
+
+.cb-channel {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+}
+
+.cb-label {
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+</style>

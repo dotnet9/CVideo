@@ -3,6 +3,10 @@ namespace CView.Shell.Localization;
 
 public static class Language
 {
+    public static class About
+    {
+        public const string WindowTitle = "Localization.CView_Shell.About.WindowTitle";
+    }
     public static class Ai
     {
         public const string AnsweredState = "Localization.CView_Shell.Ai.AnsweredState";
@@ -81,6 +85,17 @@ public static class Language
         public const string FabTip = "Localization.CView_Shell.AiDock.FabTip";
         public const string Title = "Localization.CView_Shell.AiDock.Title";
     }
+    public static class Channel
+    {
+        public const string Anime = "Localization.CView_Shell.Channel.Anime";
+        public const string Featured = "Localization.CView_Shell.Channel.Featured";
+        public const string Local = "Localization.CView_Shell.Channel.Local";
+        public const string Movies = "Localization.CView_Shell.Channel.Movies";
+        public const string Network = "Localization.CView_Shell.Channel.Network";
+        public const string Series = "Localization.CView_Shell.Channel.Series";
+        public const string Tv = "Localization.CView_Shell.Channel.Tv";
+        public const string Variety = "Localization.CView_Shell.Channel.Variety";
+    }
     public static class Confirm
     {
         public const string Cancel = "Localization.CView_Shell.Confirm.Cancel";
@@ -136,6 +151,25 @@ public static class Language
         public const string ToolLine = "Localization.CView_Shell.Mcp.ToolLine";
         public const string WindowTitle = "Localization.CView_Shell.Mcp.WindowTitle";
     }
+    public static class Menu
+    {
+        public const string About = "Localization.CView_Shell.Menu.About";
+        public const string Ai = "Localization.CView_Shell.Menu.Ai";
+        public const string BackHome = "Localization.CView_Shell.Menu.BackHome";
+        public const string Exit = "Localization.CView_Shell.Menu.Exit";
+        public const string File = "Localization.CView_Shell.Menu.File";
+        public const string Help = "Localization.CView_Shell.Menu.Help";
+        public const string LibraryManage = "Localization.CView_Shell.Menu.LibraryManage";
+        public const string List = "Localization.CView_Shell.Menu.List";
+        public const string OpenMedia = "Localization.CView_Shell.Menu.OpenMedia";
+        public const string Play = "Localization.CView_Shell.Menu.Play";
+        public const string Posters = "Localization.CView_Shell.Menu.Posters";
+        public const string Preferences = "Localization.CView_Shell.Menu.Preferences";
+        public const string Sources = "Localization.CView_Shell.Menu.Sources";
+        public const string TogglePlay = "Localization.CView_Shell.Menu.TogglePlay";
+        public const string Tools = "Localization.CView_Shell.Menu.Tools";
+        public const string View = "Localization.CView_Shell.Menu.View";
+    }
     public static class Nav
     {
         public const string Ai = "Localization.CView_Shell.Nav.Ai";
@@ -154,8 +188,10 @@ public static class Language
     public static class Picker
     {
         public const string CreateLocation = "Localization.CView_Shell.Picker.CreateLocation";
+        public const string MediaFile = "Localization.CView_Shell.Picker.MediaFile";
         public const string PhotoFolder = "Localization.CView_Shell.Picker.PhotoFolder";
         public const string PhotoFolderOpen = "Localization.CView_Shell.Picker.PhotoFolderOpen";
+        public const string VideoFileType = "Localization.CView_Shell.Picker.VideoFileType";
     }
     public static class Player
     {

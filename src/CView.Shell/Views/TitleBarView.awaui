@@ -8,6 +8,44 @@
             <Svg Document="@CView.Shell.Icons.CViewIcons.Play" Class="tb-logo" />
             <text class="tb-title">@Title</text>
         </div>
+        <Menubar Class="tb-menu">
+            <MenubarMenu>
+                <MenubarTrigger>@Tr.R(Lang.Menu.File)</MenubarTrigger>
+                <MenubarContent>
+                    <MenubarItem OnSelect="_ => OpenMedia()">@Tr.R(Lang.Menu.OpenMedia)</MenubarItem>
+                    <MenubarItem OnSelect='_ => NavigateTo("cinema")'>@Tr.R(Lang.Menu.LibraryManage)</MenubarItem>
+                    <MenubarItem OnSelect="_ => ExitApp()">@Tr.R(Lang.Menu.Exit)</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu>
+                <MenubarTrigger>@Tr.R(Lang.Menu.View)</MenubarTrigger>
+                <MenubarContent>
+                    <MenubarItem OnSelect='_ => RunAction("viewmode:posters")'>@Tr.R(Lang.Menu.Posters)</MenubarItem>
+                    <MenubarItem OnSelect='_ => RunAction("viewmode:list")'>@Tr.R(Lang.Menu.List)</MenubarItem>
+                    <MenubarItem OnSelect='_ => NavigateTo("home")'>@Tr.R(Lang.Menu.BackHome)</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu>
+                <MenubarTrigger>@Tr.R(Lang.Menu.Play)</MenubarTrigger>
+                <MenubarContent>
+                    <MenubarItem OnSelect="_ => Vm?.TogglePlayCurrent()">@Tr.R(Lang.Menu.TogglePlay)</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu>
+                <MenubarTrigger>@Tr.R(Lang.Menu.Tools)</MenubarTrigger>
+                <MenubarContent>
+                    <MenubarItem OnSelect='_ => NavigateTo("sources")'>@Tr.R(Lang.Menu.Sources)</MenubarItem>
+                    <MenubarItem OnSelect='_ => NavigateTo("ai")'>@Tr.R(Lang.Menu.Ai)</MenubarItem>
+                    <MenubarItem OnSelect='_ => NavigateTo("settings")'>@Tr.R(Lang.Menu.Preferences)</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu>
+                <MenubarTrigger>@Tr.R(Lang.Menu.Help)</MenubarTrigger>
+                <MenubarContent>
+                    <MenubarItem OnSelect="_ => OpenAbout()">@Tr.R(Lang.Menu.About)</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+        </Menubar>
         <div class="tb-search">
             <Svg Document="@LucideIcons.Search" Class="tb-search-icon" />
             <input placeholder="@SearchPlaceholder" @bind="_draft"
@@ -59,6 +97,17 @@
     align-items: center;
     gap: 8px;
     padding-right: 12px;
+}
+
+/* 标题栏内嵌菜单栏:去掉 Menubar 默认的边框/底色/阴影,只留触发钮。 */
+.tb-menu {
+    height: 28px;
+    padding: 0;
+    gap: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 .tb-logo {

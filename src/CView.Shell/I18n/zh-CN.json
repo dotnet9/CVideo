@@ -187,7 +187,9 @@
       "Picker": {
         "PhotoFolder": "选择照片文件夹",
         "PhotoFolderOpen": "选择照片文件夹(打开图库)",
-        "CreateLocation": "选择位置并创建(新图库放这里)"
+        "CreateLocation": "选择位置并创建(新图库放这里)",
+        "MediaFile": "选择媒体文件",
+        "VideoFileType": "视频文件"
       },
       "Main": {
         "InitialStatus": "选择一个文件夹开始;元数据旁挂保存,不改你的文件。",
@@ -248,6 +250,37 @@
       "Confirm": {
         "Cancel": "取消",
         "Ok": "确定"
+      },
+      "Channel": {
+        "Featured": "精选",
+        "Movies": "电影",
+        "Series": "电视剧",
+        "Anime": "动漫",
+        "Variety": "综艺",
+        "Local": "本地影院",
+        "Network": "网络影院",
+        "Tv": "电视"
+      },
+      "Menu": {
+        "File": "文件",
+        "View": "视图",
+        "Play": "播放",
+        "Tools": "工具",
+        "Help": "帮助",
+        "OpenMedia": "打开媒体文件…",
+        "LibraryManage": "媒体库管理",
+        "Exit": "退出",
+        "Posters": "海报墙",
+        "List": "列表视图",
+        "BackHome": "返回首页",
+        "TogglePlay": "播放 / 暂停",
+        "Sources": "内容源管理",
+        "Ai": "AI 助手",
+        "Preferences": "偏好设置",
+        "About": "关于"
+      },
+      "About": {
+        "WindowTitle": "关于 {0}"
       }
     }
   }

@@ -94,4 +94,41 @@ public partial class TitleBarView
     }
 
     private void ToggleTheme() => Vm?.Appearance.ToggleCommand.Execute(null);
+
+    // —— 菜单栏(文件/视图/播放/工具/帮助):只放有真实承接的项 ——
+
+    private void OpenMedia()
+    {
+        if (Vm is not null)
+        {
+            _ = Vm.OpenMediaFileAsync(CurrentWindow);
+        }
+    }
+
+    private void NavigateTo(string module)
+    {
+        if (Vm is not null)
+        {
+            _ = Vm.NavigateToAsync(module);
+        }
+    }
+
+    private void RunAction(string action) => Vm?.RunSidebarAction(action);
+
+    private void ExitApp() => CurrentWindow?.Close();
+
+    /// <summary>「关于」:产品名/定位/版本,数据取 ShellProduct 与入口程序集,不写死产品文案。</summary>
+    private void OpenAbout()
+    {
+        if (Vm is null)
+        {
+            return;
+        }
+
+        var version = $"v{System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3)}";
+        _ = CViewDialogs.InfoAsync(
+            Tr.F(Lang.About.WindowTitle, Vm.Title),
+            $"{Vm.Product.Brand} {Vm.Product.ChineseName} · {Vm.Product.WindowTitle}\n{Vm.Product.WelcomeTagline}\n{version}",
+            Tr.R(Lang.Confirm.Ok));
+    }
 }

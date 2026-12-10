@@ -187,7 +187,9 @@
       "Picker": {
         "PhotoFolder": "Choose a photo folder",
         "PhotoFolderOpen": "Choose a photo folder (open library)",
-        "CreateLocation": "Choose a location and create (new library goes here)"
+        "CreateLocation": "Choose a location and create (new library goes here)",
+        "MediaFile": "Choose a media file",
+        "VideoFileType": "Video files"
       },
       "Main": {
         "InitialStatus": "Pick a folder to start; metadata is saved to sidecars and your files are untouched.",
@@ -248,6 +250,37 @@
       "Confirm": {
         "Cancel": "Cancel",
         "Ok": "OK"
+      },
+      "Channel": {
+        "Featured": "Featured",
+        "Movies": "Movies",
+        "Series": "Series",
+        "Anime": "Anime",
+        "Variety": "Variety",
+        "Local": "Local Library",
+        "Network": "Online Cinema",
+        "Tv": "Live TV"
+      },
+      "Menu": {
+        "File": "File",
+        "View": "View",
+        "Play": "Play",
+        "Tools": "Tools",
+        "Help": "Help",
+        "OpenMedia": "Open media file…",
+        "LibraryManage": "Media library",
+        "Exit": "Exit",
+        "Posters": "Poster wall",
+        "List": "List view",
+        "BackHome": "Back home",
+        "TogglePlay": "Play / Pause",
+        "Sources": "Content sources",
+        "Ai": "AI assistant",
+        "Preferences": "Preferences",
+        "About": "About"
+      },
+      "About": {
+        "WindowTitle": "About {0}"
       }
     }
   }

@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using AwAUI.Platform;
+using AwAUI.UI;
 using CView.Infrastructure.Library;
 using CView.Infrastructure.Platform;
 using CView.Playback.Engine;
@@ -126,6 +128,9 @@ public sealed partial class ShellNavItem : ObservableObject
     public partial bool IsSelected { get; set; }
 }
 
+/// <summary>顶部频道条目(原型 8 频道):键是频道数据,落哪个模块见 <see cref="ShellViewModel.ChannelModule" />。</summary>
+public sealed record ShellChannel(string Key, string Label);
+
 /// <summary>
 /// 壳层状态:模块导航与开关、播放管线(图库视频/影院/电视/网盘汇入)、
 /// 设置持久化、AI/MCP/本地模型装配。产品外壳(图库/影视/音乐)继承后
@@ -176,8 +181,18 @@ public partial class ShellViewModel : ObservableObject
         AiApprovalMode = CView.Infrastructure.Intelligence.AiPolicy.NormalizeApprovalMode(product.DefaultAiApproval);
         CurrentModule = product.DefaultModule;
         Title = string.IsNullOrWhiteSpace(product.ChineseName) ? product.Brand : product.ChineseName;
+        RebuildChannels();
+        ActiveChannel = Channels.FirstOrDefault(c => ChannelModule(c.Key) == CurrentModule)?.Key ?? string.Empty;
+        // 菜单「播放/暂停」要拿到最近一次就绪的播放器;这里顺手记引用,命令执行交给播放器 VM 自身容错。
+        PlayerReady += (_, player) => CurrentPlayer = player;
         RebuildNavItems();
     }
+
+    /// <summary>最近一次就绪的播放器会话(菜单「播放/暂停」用;新会话就绪即覆盖)。</summary>
+    public PlayerViewModel? CurrentPlayer { get; private set; }
+
+    /// <summary>菜单/快捷键「播放/暂停」:作用于当前播放器;没有播放器时静默。</summary>
+    public void TogglePlayCurrent() => CurrentPlayer?.ToggleCommand.Execute(null);
 
     /// <summary>播放会话就绪;视频资产走这里(图库视频/影院/电视/网盘)。</summary>
     public event EventHandler<PlayerViewModel>? PlayerReady;
@@ -291,6 +306,20 @@ public partial class ShellViewModel : ObservableObject
     public partial int ThumbProfileIndex { get; set; } = 1;
 
     public bool ShowSettings => CurrentModule == "settings";
+
+    // —— 壳级工具页(原型 sources/profile/history/favorites/following/downloads):不参与模块开关,数据随库 ——
+    // 视图按阶段接入(内容源管理/个人中心/聚合页);先放导航门控,避免后续一PR塞满。
+
+    /// <summary>壳级工具页键:要开库(数据都在库旁挂数据库),但不吃模块开关。</summary>
+    public static bool IsUtilityPage(string module) =>
+        module is "sources" or "profile" or "history" or "favorites" or "following" or "downloads";
+
+    public bool ShowSources => CurrentModule == "sources";
+    public bool ShowProfile => CurrentModule == "profile";
+    public bool ShowHistory => CurrentModule == "history";
+    public bool ShowFavorites => CurrentModule == "favorites";
+    public bool ShowFollowing => CurrentModule == "following";
+    public bool ShowDownloads => CurrentModule == "downloads";
 
     // —— 欢迎窗/建库向导文案(产品注入) ——
 
@@ -416,9 +445,21 @@ public partial class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowAi));
         OnPropertyChanged(nameof(ShowMusic));
         OnPropertyChanged(nameof(ShowSettings));
+        OnPropertyChanged(nameof(ShowSources));
+        OnPropertyChanged(nameof(ShowProfile));
+        OnPropertyChanged(nameof(ShowHistory));
+        OnPropertyChanged(nameof(ShowFavorites));
+        OnPropertyChanged(nameof(ShowFollowing));
+        OnPropertyChanged(nameof(ShowDownloads));
         foreach (var item in NavItems)
         {
             item.IsSelected = item.Module == value;
+        }
+
+        // 频道条高亮跟随:当前频道仍指向新模块就保持,否则回落到映射该模块的第一个频道(无则清空)。
+        if (Channels.Count == 0 || ChannelModule(ActiveChannel) != value)
+        {
+            ActiveChannel = Channels.FirstOrDefault(c => ChannelModule(c.Key) == value)?.Key ?? string.Empty;
         }
     }
 
@@ -466,6 +507,47 @@ public partial class ShellViewModel : ObservableObject
     /// <summary>侧栏动作键(以 action: 前缀的子级行)由产品 VM 解释;壳层默认无动作。</summary>
     public virtual void RunSidebarAction(string action)
     {
+    }
+
+    // —— 顶部频道条(原型 8 频道;条 UI 见 ChannelBarView,预置筛选由产品外壳接) ——
+
+    /// <summary>频道键→模块键映射:电影/剧集/动漫/综艺/本地影院都落影院模块(分类/类型预置由产品外壳覆写承接)。</summary>
+    public static string ChannelModule(string channel) => channel switch
+    {
+        "movie" or "series" or "anime" or "variety" or "local" => "cinema",
+        "network" => "netcinema",
+        "tv" => "tv",
+        _ => "home",
+    };
+
+    /// <summary>顶部频道清单(语言切换重建)。</summary>
+    public IReadOnlyList<ShellChannel> Channels { get; private set; } = [];
+
+    /// <summary>当前高亮频道键(切模块时自动跟随;经侧栏导航会回落到映射该模块的第一个频道)。</summary>
+    [ObservableProperty]
+    public partial string ActiveChannel { get; set; } = string.Empty;
+
+    private void RebuildChannels()
+    {
+        Channels =
+        [
+            new("home", Tr.R(Lang.Channel.Featured)),
+            new("movie", Tr.R(Lang.Channel.Movies)),
+            new("series", Tr.R(Lang.Channel.Series)),
+            new("anime", Tr.R(Lang.Channel.Anime)),
+            new("variety", Tr.R(Lang.Channel.Variety)),
+            new("local", Tr.R(Lang.Channel.Local)),
+            new("network", Tr.R(Lang.Channel.Network)),
+            new("tv", Tr.R(Lang.Channel.Tv)),
+        ];
+        OnPropertyChanged(nameof(Channels));
+    }
+
+    /// <summary>顶部频道导航:先点名高亮再走模块导航(当前模块变化的高亮回落逻辑不会盖掉同映射频道)。</summary>
+    public virtual Task NavigateToChannelAsync(string channel)
+    {
+        ActiveChannel = channel;
+        return NavigateToAsync(ChannelModule(channel));
     }
 
     /// <summary>把界面上的模块勾选/档位/密钥落盘并即时生效。</summary>
@@ -608,6 +690,7 @@ public partial class ShellViewModel : ObservableObject
     private async Task RaiseLanguageChanged()
     {
         RebuildNavItems();
+        RebuildChannels();
         OnPropertyChanged(nameof(LibraryStatusLine));
         await OnLanguageChanged();
         LanguageChanged?.Invoke(this, EventArgs.Empty);
@@ -622,16 +705,17 @@ public partial class ShellViewModel : ObservableObject
     /// <summary>打开图库完成后通知(欢迎窗关闭)。</summary>
     protected void NotifyLibraryOpened() => LibraryOpened?.Invoke(this, EventArgs.Empty);
 
-    /// <summary>切模块;没开库提示;模块开关在设置里控制;产品钩子先行。</summary>
+    /// <summary>切模块;没开库提示;模块开关在设置里控制;产品钩子先行。壳级工具页只需开库、不吃模块开关。</summary>
     public async Task NavigateToAsync(string module)
     {
-        if (module is not ("gallery" or "settings") && _session is null)
+        var isShellPage = module is "gallery" or "settings" || IsUtilityPage(module);
+        if (!isShellPage && _session is null)
         {
             StatusLine = Tr.R(Lang.Main.NeedLibrary);
             return;
         }
 
-        if (module is not ("gallery" or "settings") && !IsModuleEnabled(module))
+        if (!isShellPage && !IsModuleEnabled(module))
         {
             StatusLine = Tr.R(Lang.Main.ModuleParked);
             return;
@@ -812,6 +896,30 @@ public partial class ShellViewModel : ObservableObject
         }
 
         PlayerReady?.Invoke(this, player);
+    }
+
+    /// <summary>菜单「打开媒体文件」:选一个视频文件直接起播(不落库,进度照常续记)。</summary>
+    public async Task OpenMediaFileAsync(Window? window)
+    {
+        var storage = window?.StorageProvider;
+        if (storage is null)
+        {
+            return;
+        }
+
+        var videoType = new FilePickerFileType(Tr.R(Lang.Picker.VideoFileType));
+        foreach (var pattern in new[] { "*.mkv", "*.mp4", "*.avi", "*.mov", "*.wmv", "*.flv", "*.ts", "*.webm", "*.m2ts" })
+        {
+            videoType.Patterns.Add(pattern);
+        }
+
+        var options = new FilePickerOptions { Title = Tr.R(Lang.Picker.MediaFile) };
+        options.FileTypes.Add(videoType);
+        var file = await storage.OpenFileAsync(options);
+        if (file is { } picked && !string.IsNullOrWhiteSpace(picked.Path) && File.Exists(picked.Path))
+        {
+            PlayFile(Path.GetFileNameWithoutExtension(picked.Path), picked.Path);
+        }
     }
 
 }

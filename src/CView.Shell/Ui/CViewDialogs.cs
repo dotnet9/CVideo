@@ -58,6 +58,21 @@ public static class CViewDialogs
         return await completion.Task;
     }
 
+    /// <summary>信息弹窗(关于等单按钮提示);关窗即收尾。</summary>
+    public static async Task InfoAsync(string title, string message, string? okText = null)
+    {
+        var owner = MainWindow;
+        if (owner is null) return;
+
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var window = CreateModal(owner, title, new Size(420, 220));
+        window.Content = new InfoDialog(message, okText ?? Tr.R(Lang.Confirm.Ok),
+            () => { completion.TrySetResult(true); window.Close(); });
+        window.Closed += _ => completion.TrySetResult(true);
+        window.Show();
+        await completion.Task;
+    }
+
     /// <summary>MCP 写操作确认;remember=「本次运行不再询问」。</summary>
     public static async Task<(bool Allowed, bool Remember)> ConfirmMcpWriteAsync(string tool, string target)
     {
@@ -128,6 +143,42 @@ public sealed partial class ConfirmDialog : Component
                     new Button
                     {
                         OnClick = _ => OnResult(true),
+                        Children = [new AwAUI.UI.Text(OkText)],
+                    },
+                ],
+            },
+        ],
+    };
+}
+
+/// <summary>信息对话体:多行说明 + 单个关闭按钮(关于等)。</summary>
+public sealed partial class InfoDialog : Component
+{
+    public InfoDialog(string message, string okText, Action onOk)
+    {
+        Message = message;
+        OkText = okText;
+        OnOk = onOk;
+    }
+
+    public string Message { get; set; }
+    public string OkText { get; set; }
+    public Action OnOk { get; set; }
+
+    protected override Node Build() => new Div
+    {
+        Class = "dlg-root",
+        Children =
+        [
+            new Div { Class = "dlg-message", Children = [new AwAUI.UI.Text(Message)] },
+            new Div
+            {
+                Class = "dlg-actions",
+                Children =
+                [
+                    new Button
+                    {
+                        OnClick = _ => OnOk(),
                         Children = [new AwAUI.UI.Text(OkText)],
                     },
                 ],

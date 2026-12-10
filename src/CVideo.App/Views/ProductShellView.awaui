@@ -2,8 +2,9 @@
 @using CView.Modules.Video.Views
 @using CView.Modules.Video.ViewModels
 
-<div class="ps-root">
+<div class="ps-root" @onkeydown="OnShellKey">
     <TitleBarView Vm="Vm" />
+    <ChannelBarView Vm="Vm" />
 
     <div class="ps-frame">
     <ShellSidebarView Vm="Vm" />
@@ -11,7 +12,14 @@
     <div class="ps-content">
         @if (Vm is { ShowSettings: true })
         {
-            <SettingsView Vm="Vm" />
+            if (Vm is VideoAppViewModel videoVm)
+            {
+                <VideoSettingsView Vm="videoVm" />
+            }
+            else
+            {
+                <SettingsView Vm="Vm" />
+            }
         }
         else if (Vm is VideoAppViewModel { CurrentModule: "home" } homeVm)
         {

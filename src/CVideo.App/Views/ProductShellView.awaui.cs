@@ -143,4 +143,46 @@ public partial class ProductShellView
         Vm!.LibraryOpened += ReadyHandler;
         welcome.ShowCentered(owner);
     }
+
+    /// <summary>Ctrl+K 聚焦标题栏搜索框(原型约定;焦点在内容区任意处都生效)。</summary>
+    private void OnShellKey(KeyEvent e)
+    {
+        if (e.Key is "k" or "K" && (e.Modifiers & KeyModifiers.Control) != 0)
+        {
+            e.PreventDefault();
+            FocusSearch();
+        }
+    }
+
+    private void FocusSearch()
+    {
+        if (Root is not { } root)
+        {
+            return;
+        }
+
+        if (FindByClass(root.RootElement, "tb-search-input") is { } input)
+        {
+            root.FocusManager.Focus(input);
+        }
+    }
+
+    private static AwAUI.UI.Element? FindByClass(AwAUI.UI.Element element, string className)
+    {
+        if (element.ClassName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Contains(className, StringComparer.Ordinal))
+        {
+            return element;
+        }
+
+        foreach (var child in element.Children)
+        {
+            if (FindByClass(child, className) is { } hit)
+            {
+                return hit;
+            }
+        }
+
+        return null;
+    }
 }

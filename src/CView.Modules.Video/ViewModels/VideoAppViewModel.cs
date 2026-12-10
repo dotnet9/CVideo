@@ -97,6 +97,42 @@ public partial class VideoAppViewModel : ShellViewModel
         }
     }
 
+    /// <summary>
+    /// 顶部频道承接:电影/剧集/动漫/综艺落影院模块并应用预置筛选(真实分类/类型,库里没有的类型回全部);
+    /// 精选/本地影院/网络影院/电视走壳层默认映射。
+    /// </summary>
+    public override async Task NavigateToChannelAsync(string channel)
+    {
+        if (channel is "movie" or "series" or "anime" or "variety")
+        {
+            await NavigateToAsync("cinema");
+            CinemaModule?.ApplyChannelPreset(channel);
+            ActiveChannel = channel;
+            return;
+        }
+
+        await base.NavigateToChannelAsync(channel);
+    }
+
+    /// <summary>侧栏/菜单动作:影院视图模式直达(海报墙/列表;影院未就绪时忽略)。</summary>
+    public override void RunSidebarAction(string action)
+    {
+        if (CinemaModule is { } cinema)
+        {
+            switch (action)
+            {
+                case "viewmode:posters":
+                    cinema.SetViewModeIndex(1);
+                    return;
+                case "viewmode:list":
+                    cinema.SetViewModeIndex(3);
+                    return;
+            }
+        }
+
+        base.RunSidebarAction(action);
+    }
+
     /// <summary>导航前置钩子:进影院页时把影片目录增量导入一次。</summary>
     protected override async Task OnNavigateModuleAsync(string module)
     {
