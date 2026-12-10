@@ -26,10 +26,10 @@
             <Button Variant="ButtonVariant.Secondary" @onclick="OpenTv">网络电视</Button>
         </div>
         <div class="hv-stats">
-            <div class="hv-stat"><text>本地影片</text><strong>@(vm.CinemaModule?.Cards.Count ?? 0)</strong></div>
-            <div class="hv-stat"><text>在线影视</text><strong>@(vm.NetworkCinemaModule?.Cards.Count ?? 0)</strong></div>
-            <div class="hv-stat"><text>电视播放列表</text><strong>@(vm.TvModule?.Playlists.Count ?? 0)</strong></div>
-            <div class="hv-stat"><text>当前媒体库</text><strong class="hv-library">@(vm.HasLibrary ? "已连接" : "未连接")</strong></div>
+            <div class="hv-stat"><text>本地影片</text><text class="hv-stat-value">@(vm.CinemaModule?.Cards.Count ?? 0)</text></div>
+            <div class="hv-stat"><text>在线影视</text><text class="hv-stat-value">@(vm.NetworkCinemaModule?.Cards.Count ?? 0)</text></div>
+            <div class="hv-stat"><text>电视播放列表</text><text class="hv-stat-value">@(vm.TvModule?.Playlists.Count ?? 0)</text></div>
+            <div class="hv-stat"><text>当前媒体库</text><strong class="hv-library">@(vm.HasLibrary ? "已连接" : "未连接")</text></div>
         </div>
         @if (vm.CinemaModule is { HasContinue: true } cinema)
         {
@@ -71,7 +71,7 @@
                 <div class="hv-online-grid">
                     @foreach (var item in online.VisibleCards.Take(8))
                     {
-                        <Button Variant="ButtonVariant.Ghost" Class="hv-online-item" @onclick="() => item.OpenDetail()">
+                        <Button @key="item" Variant="ButtonVariant.Ghost" Class="hv-online-item" @onclick="() => item.OpenDetail()">
                             <text class="hv-online-title">@item.Title</text>
                             <text class="hv-online-meta">@item.MetaLine</text>
                         </Button>
@@ -108,7 +108,7 @@
 .hv-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .hv-stat{display:flex;flex-direction:column;gap:8px;padding:15px 17px;border:1px solid var(--border);border-radius:11px;background:var(--card)}
 .hv-stat text{font-size:11px;color:var(--muted-foreground)}
-.hv-stat strong{font-size:23px;font-weight:700}
+.hv-stat-value{font-size:23px;font-weight:700}
 .hv-library{font-size:16px!important;color:var(--primary)}
 .hv-section{margin-top:28px}
 .hv-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
