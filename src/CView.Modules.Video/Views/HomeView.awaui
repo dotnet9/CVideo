@@ -10,8 +10,8 @@
                 <text class="hv-title">好内容，值得认真收藏。</text>
                 <text class="hv-sub">本地影片、在线影视与直播频道，在一个桌面影院里继续观看。</text>
                 <div class="hv-actions">
-                    <Button Size="ButtonSize.Md" @onclick="OpenCinema">打开本地影院</Button>
-                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Md" @onclick="OpenNetworkCinema">发现在线影视</Button>
+                    <Button Size="ButtonSize.Sm" @onclick="OpenCinema">打开本地影院</Button>
+                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="OpenNetworkCinema">发现在线影视</Button>
                 </div>
             </div>
             <div class="hv-feature">
