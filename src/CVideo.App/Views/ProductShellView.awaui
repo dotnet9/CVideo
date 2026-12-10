@@ -12,6 +12,10 @@
         {
             <SettingsView Vm="Vm" />
         }
+        else if (Vm is VideoAppViewModel { CurrentModule: "home" } homeVm)
+        {
+            <HomeView Vm="homeVm" />
+        }
         else if (Vm is { ShowCinema: true })
         {
             <CinemaView Vm="Vm.CinemaModule" />
