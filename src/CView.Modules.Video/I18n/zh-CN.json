@@ -46,7 +46,8 @@
         "NoOverview": "尚无简介:刮削后自动补全。",
         "ChangePoster": "🖼 换海报",
         "ResetPoster": "↩ 恢复默认海报",
-        "ChangePosterHint": "锁定后 TMDB 刮削不再覆写海报"
+        "ChangePosterHint": "锁定后 TMDB 刮削不再覆写海报",
+        "BackToList": "← 返回列表"
       },
       "NC": {
         "RefreshAggregates": "⟳ 刷新聚合",
@@ -63,7 +64,8 @@
         "LoadingDetail": "详情加载中…",
         "LoadMore": "加载更多",
         "Footer": "聚合条目跨源归并,播放进度换源不丢;网页源浏览与播放全程带站点防盗链头。",
-        "DownloadEpisode": "下载本集"
+        "DownloadEpisode": "下载本集",
+        "BackToList": "← 返回列表"
       },
       "Resource": {
         "SitesTitle": "资源站点",
@@ -87,7 +89,8 @@
         "ImportPickerTitle": "选择资源清单 JSON",
         "CatalogFileType": "资源清单",
         "ExportPickerTitle": "导出资源源清单 JSON",
-        "DownloadEpisode": "下载本集"
+        "DownloadEpisode": "下载本集",
+        "BackToList": "← 返回列表"
       },
       "Tv": {
         "PlaylistTitle": "播放列表",

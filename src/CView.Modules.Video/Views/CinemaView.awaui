@@ -90,7 +90,9 @@
 
     @* 主体:海报墙(书架/海报/卡片/列表)+ 详情侧栏 *@
     <div class="cv-main">
-        <div class="cv-body">
+        @if (Vm?.Selected is null)
+            {
+            <div class="cv-body">
             @if (Vm is { } vm)
             {
                 @if (vm.IsListView)
@@ -153,12 +155,16 @@
                 }
             }
         </div>
+            }
 
         @* 详情侧栏:面板规格(圆角 18 + 面板填充) *@
         @if (Vm?.Selected is { } sel)
         {
-            <div class="cv-detail">
+            <div class="cv-detail cv-detailpage">
                 <div class="cv-detailhead">
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="CloseDetail">
+                        <text>@Tr.R(Lang.Cinema.BackToList)</text>
+                    </Button>
                     <Tooltip>
                         <TooltipTrigger AsChild="true">
                             <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs" @onclick="ChangePoster">
@@ -596,6 +602,13 @@
 }
 
 .cv-detailclose { margin-left: auto; }
+
+/* 详情页化(腾讯视频节奏):选中条目时网格隐藏,详情占满工作区 */
+.cv-detailpage {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+}
 
 .cv-detailscroll {
     flex: 1;

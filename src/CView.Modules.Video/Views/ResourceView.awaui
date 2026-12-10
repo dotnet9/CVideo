@@ -123,7 +123,9 @@
         }
 
         <div class="rv-main">
-            <div class="rv-body">
+            @if (Vm?.SelectedCard is null)
+        {
+        <div class="rv-body">
                 <div class="rv-scroll">
                     <div class="rv-wall">
                         @foreach (var card in Vm?.Cards ?? Enumerable.Empty<CView.Modules.Video.ViewModels.ResourceCardViewModel>())
@@ -155,15 +157,16 @@
                     </div>
                 }
             </div>
+        }
 
             @* 详情侧栏:面板规格(圆角 18 + 面板填充) *@
             @if (Vm is { SelectedCard: not null } detail)
             {
-                <div class="rv-detail">
+                <div class="rv-detail rv-detailpage">
                     <div class="rv-detailhead">
-                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="rv-right"
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs"
                                 @onclick="() => detail.CloseDetailCommand.Execute(null)">
-                            <text>@Tr.R(Lang.Resource.Close)</text>
+                            <text>@Tr.R(Lang.Resource.BackToList)</text>
                         </Button>
                     </div>
                     <div class="rv-detailscroll">
@@ -444,6 +447,12 @@
     padding: 14px;
     border: 1px solid var(--border);
     background-color: var(--card);
+}
+
+.rv-detailpage {
+    width: auto;
+    flex: 1;
+    min-width: 0;
 }
 
 .rv-detailhead {

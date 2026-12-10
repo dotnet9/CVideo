@@ -5,6 +5,7 @@ public static class Language
 {
     public static class Cinema
     {
+        public const string BackToList = "Localization.CView_Video.Cinema.BackToList";
         public const string CastSection = "Localization.CView_Video.Cinema.CastSection";
         public const string CastTip = "Localization.CView_Video.Cinema.CastTip";
         public const string ChangePoster = "Localization.CView_Video.Cinema.ChangePoster";
@@ -79,6 +80,7 @@ public static class Language
     }
     public static class NC
     {
+        public const string BackToList = "Localization.CView_Video.NC.BackToList";
         public const string CalendarEmpty = "Localization.CView_Video.NC.CalendarEmpty";
         public const string DownloadEpisode = "Localization.CView_Video.NC.DownloadEpisode";
         public const string EmptyHint = "Localization.CView_Video.NC.EmptyHint";
@@ -97,6 +99,7 @@ public static class Language
     }
     public static class Resource
     {
+        public const string BackToList = "Localization.CView_Video.Resource.BackToList";
         public const string CastSection = "Localization.CView_Video.Resource.CastSection";
         public const string CatalogFileType = "Localization.CView_Video.Resource.CatalogFileType";
         public const string Close = "Localization.CView_Video.Resource.Close";

@@ -143,6 +143,8 @@
         {
             @* 网页源模式:海报墙 + 详情侧栏(封面与播放带防盗链头) *@
             <div class="nc-mainrow">
+                @if (!web.HasWebDetail)
+            {
                 <div class="nc-body">
                     <div class="nc-scroll">
                         @if (web.HasWebCards)
@@ -166,16 +168,17 @@
                         }
                     </div>
                 </div>
+            }
 
                 @if (web.HasWebDetail)
                 {
-                    <div class="nc-detail">
+                    <div class="nc-detail nc-detailpage">
                         <div class="nc-detailhead">
-                            <text class="nc-detailtitle">@web.WebDetailTitle</text>
-                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="nc-right"
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs"
                                     @onclick="() => web.CloseWebDetailCommand.Execute(null)">
-                                <text>@Tr.R(Lang.Cinema.Close)</text>
+                                <text>@Tr.R(Lang.NC.BackToList)</text>
                             </Button>
+                            <text class="nc-detailtitle">@web.WebDetailTitle</text>
                         </div>
                         <div class="nc-detailscroll">
                             <text class="nc-detailmeta">@web.WebDetailMeta</text>
@@ -204,6 +207,8 @@
         {
             @* 海报墙 + 详情侧栏(CMS 聚合) *@
             <div class="nc-mainrow">
+                @if (cms.Selected is null)
+            {
                 <div class="nc-body">
                     <div class="nc-scroll">
                         @if (cms.HasCards)
@@ -221,17 +226,18 @@
                         }
                     </div>
                 </div>
+            }
 
                 @if (cms.Selected is { } sel)
                 {
                     @* 详情侧栏:选源 + 分集 + 关注 + TMDB 补全 *@
-                    <div class="nc-detail">
+                    <div class="nc-detail nc-detailpage">
                         <div class="nc-detailhead">
-                            <text class="nc-detailtitle">@sel.Title</text>
-                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="nc-right"
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs"
                                     @onclick="() => cms.Selected = null">
-                                <text>@Tr.R(Lang.Cinema.Close)</text>
+                                <text>@Tr.R(Lang.NC.BackToList)</text>
                             </Button>
+                            <text class="nc-detailtitle">@sel.Title</text>
                         </div>
                         <div class="nc-detailscroll">
                             <div class="nc-coverbox">
@@ -499,6 +505,12 @@
     padding: 14px;
     border: 1px solid var(--border);
     background-color: var(--card);
+}
+
+.nc-detailpage {
+    width: auto;
+    flex: 1;
+    min-width: 0;
 }
 
 .nc-detailhead {

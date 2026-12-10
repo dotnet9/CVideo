@@ -46,7 +46,8 @@
         "NoOverview": "No synopsis yet: scrape to fill it in automatically.",
         "ChangePoster": "🖼 Change Poster",
         "ResetPoster": "↩ Reset Poster",
-        "ChangePosterHint": "Locked; TMDB scraping won't overwrite"
+        "ChangePosterHint": "Locked; TMDB scraping won't overwrite",
+        "BackToList": "← Back to list"
       },
       "NC": {
         "RefreshAggregates": "⟳ Refresh Aggregates",
@@ -63,7 +64,8 @@
         "LoadingDetail": "Loading details…",
         "LoadMore": "Load More",
         "Footer": "Aggregated entries merge across sources so progress survives switching; web-source browsing and playback always carry the site's anti-leech headers.",
-        "DownloadEpisode": "Download episode"
+        "DownloadEpisode": "Download episode",
+        "BackToList": "← Back to list"
       },
       "Resource": {
         "SitesTitle": "Resource Sites",
@@ -87,7 +89,8 @@
         "ImportPickerTitle": "Choose a resources catalog JSON",
         "CatalogFileType": "Resources catalog",
         "ExportPickerTitle": "Export resources catalog JSON",
-        "DownloadEpisode": "Download episode"
+        "DownloadEpisode": "Download episode",
+        "BackToList": "← Back to list"
       },
       "Tv": {
         "PlaylistTitle": "Playlists",
