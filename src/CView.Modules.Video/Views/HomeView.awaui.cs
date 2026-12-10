@@ -6,9 +6,12 @@ using CView.Modules.Video.ViewModels;
 using CView.Shell;
 using CView.Shell.Ui;
 
+using HomeLang = CView.Modules.Video.Localization.Language;
+using Tr = CView.Shell.Localization.Tr;
+
 namespace CView.Modules.Video.Views;
 
-/// <summary>CVideo 首页:使用本地媒体库与网络影院真实数据,快捷入口直达现有模块。</summary>
+/// <summary>CVideo 首页:hero 轮播(真实库条目,定时轮换)+ 快速入口 + 四类型分区行,数据全部来自已开媒体库。</summary>
 public partial class HomeView
 {
     private VideoAppViewModel? _vm;
@@ -16,6 +19,13 @@ public partial class HomeView
     private IDisposable? _cinemaBind;
     private IDisposable? _networkBind;
     private IDisposable? _tvBind;
+    private System.Threading.Timer? _heroTimer;
+    private int _heroIndex;
+
+    private const int HeroSize = 4;
+    private static readonly TimeSpan HeroInterval = TimeSpan.FromSeconds(6);
+    private static readonly string[] AnimeKeywords = ["动画", "动漫", "anime", "animation"];
+    private static readonly string[] VarietyKeywords = ["综艺", "真人秀", "variety", "reality", "talk"];
 
     public VideoAppViewModel? Vm
     {
@@ -25,24 +35,137 @@ public partial class HomeView
             if (ReferenceEquals(_vm, value)) return;
             DetachVm();
             _vm = value;
+            _heroIndex = 0;
             if (IsMounted) BindVm();
             Invalidate();
         }
     }
 
+    /// <summary>hero 轮播候选:库内刮削过的条目优先,最多 4 张;空库为空走欢迎卡。</summary>
+    public IReadOnlyList<CinemaCardViewModel> HeroCards
+    {
+        get
+        {
+            var cards = _vm?.CinemaModule?.Cards;
+            if (cards is null || cards.Count == 0)
+            {
+                return [];
+            }
+
+            var matched = cards.Where(c => c.Matched).ToList();
+            var pool = matched.Count > 0 ? matched : cards.ToList();
+            return pool.OrderByDescending(c => c.Rating ?? 0).Take(HeroSize).ToList();
+        }
+    }
+
+    /// <summary>hero 元信息行:年份 · ★评分 · 类型(电影/剧集)。</summary>
+    public string HeroMeta(CinemaCardViewModel card) =>
+        string.Join(" · ", new[]
+            {
+                card.Year?.ToString(),
+                card.Rating is > 0 ? $"★{card.Rating:0.0}" : null,
+                Tr.R(card.IsSeries ? HomeLang.Home.KindSeries : HomeLang.Home.KindMovie),
+            }.Where(part => !string.IsNullOrEmpty(part)));
+
+    /// <summary>四类型分区行:电影/剧集按片长类型,动漫/综艺按类型标签关键词;空行不进列表。</summary>
+    public IEnumerable<(string Title, string Sub, IReadOnlyList<CinemaCardViewModel> Cards)> SectionRows(
+        CinemaViewModel cinema)
+    {
+        var movies = cinema.Cards.Where(c => !c.IsSeries).ToList();
+        if (movies.Count > 0)
+        {
+            yield return (Tr.R(HomeLang.Home.RowMovies), Tr.R(HomeLang.Home.RowMoviesSub), movies);
+        }
+
+        var series = cinema.Cards.Where(c => c.IsSeries).ToList();
+        if (series.Count > 0)
+        {
+            yield return (Tr.R(HomeLang.Home.RowSeries), Tr.R(HomeLang.Home.RowSeriesSub), series);
+        }
+
+        var anime = cinema.Cards.Where(c => MatchesGenre(c, AnimeKeywords)).ToList();
+        if (anime.Count > 0)
+        {
+            yield return (Tr.R(HomeLang.Home.RowAnime), Tr.R(HomeLang.Home.RowAnimeSub), anime);
+        }
+
+        var variety = cinema.Cards.Where(c => MatchesGenre(c, VarietyKeywords)).ToList();
+        if (variety.Count > 0)
+        {
+            yield return (Tr.R(HomeLang.Home.RowVariety), Tr.R(HomeLang.Home.RowVarietySub), variety);
+        }
+    }
+
+    private static bool MatchesGenre(CinemaCardViewModel card, string[] keywords) =>
+        card.GenresText is { } genres &&
+        keywords.Any(k => genres.Contains(k, StringComparison.OrdinalIgnoreCase));
+
     private Task OpenCinema() => _vm?.NavigateToAsync("cinema") ?? Task.CompletedTask;
     private Task OpenNetworkCinema() => _vm?.NavigateToAsync("netcinema") ?? Task.CompletedTask;
-    private Task OpenResources() => _vm?.NavigateToAsync("resources") ?? Task.CompletedTask;
     private Task OpenTv() => _vm?.NavigateToAsync("tv") ?? Task.CompletedTask;
+    private Task OpenSources() => _vm?.NavigateToAsync("sources") ?? Task.CompletedTask;
+    private Task OpenHistory() => _vm?.NavigateToAsync("history") ?? Task.CompletedTask;
+
+    /// <summary>hero 立即播放:选中条目后走影院模块的播放命令(带续看,详情页同款)。</summary>
+    private void PlayHero(CinemaCardViewModel card)
+    {
+        if (_vm?.CinemaModule is { } cinema)
+        {
+            cinema.Selected = card;
+            cinema.PlayCommand.Execute(null);
+        }
+    }
+
+    /// <summary>hero 查看详情:选中条目进影院详情侧栏。</summary>
+    private void OpenHeroDetail(CinemaCardViewModel card)
+    {
+        if (_vm?.CinemaModule is { } cinema)
+        {
+            cinema.Selected = card;
+            _ = _vm.NavigateToAsync("cinema");
+        }
+    }
+
+    /// <summary>分区行「浏览全部」:电影/剧集 → 影院预置筛选(顶部频道同一承接),动漫/综艺按类型关键词。</summary>
+    private Task OpenChannelRow(string title) => _vm?.NavigateToChannelAsync(
+        title == Tr.R(HomeLang.Home.RowMovies) ? "movie"
+        : title == Tr.R(HomeLang.Home.RowSeries) ? "series"
+        : title == Tr.R(HomeLang.Home.RowAnime) ? "anime"
+        : title == Tr.R(HomeLang.Home.RowVariety) ? "variety"
+        : "cinema") ?? Task.CompletedTask;
+
+    private void JumpHero(int index)
+    {
+        _heroIndex = index;
+        Invalidate();
+    }
 
     protected override void OnMount()
     {
         BindVm();
+        // hero 轮换:定时器只发信号,重绘经 AwUi.Post 回 UI 线程;空库时轮播无意义,停着即可。
+        _heroTimer?.Dispose();
+        _heroTimer = new System.Threading.Timer(
+            _ => AwUi.Post(AdvanceHero), null, HeroInterval, HeroInterval);
         base.OnMount();
+    }
+
+    private void AdvanceHero()
+    {
+        var count = HeroCards.Count;
+        if (count == 0)
+        {
+            return;
+        }
+
+        _heroIndex = (_heroIndex + 1) % count;
+        Invalidate();
     }
 
     protected override void OnUnmount()
     {
+        _heroTimer?.Dispose();
+        _heroTimer = null;
         DetachVm();
         base.OnUnmount();
     }

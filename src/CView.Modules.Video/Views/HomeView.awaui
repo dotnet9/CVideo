@@ -1,42 +1,87 @@
 @using AwAUI.Shadcn
 @using CView.Modules.Video.ViewModels
+@using Tr = CView.Shell.Localization.Tr
+@using Lang = CView.Modules.Video.Localization.Language
+
+@*
+  首页(原型 home):hero 轮播(真实库条目,6 秒轮换,可点指示点)+ 快速进入条 + 四格统计 +
+  继续观看/我的片库/四类型分区行(电影/剧集/动漫/综艺,空行自动隐藏)/在线影视发现/空态引导。
+  数据全部来自已开媒体库;库还没内容时 hero 回落产品欢迎卡。
+*@
 
 <div class="hv-root">
     @if (Vm is { } vm)
     {
-        <div class="hv-welcome">
-            <div class="hv-copy">
-                <text class="hv-kicker">CVIDEO · YOUR PRIVATE CINEMA</text>
-                <text class="hv-title">好内容，值得认真收藏。</text>
-                <text class="hv-sub">本地影片、在线影视与直播频道，在一个桌面影院里继续观看。</text>
-                <div class="hv-actions">
-                    <Button Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">打开本地影院</Button>
-                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenNetworkCinema()">发现在线影视</Button>
+        var hero = HeroCards;
+        if (hero.Count > 0)
+        {
+            var active = hero[Math.Clamp(_heroIndex, 0, hero.Count - 1)];
+            <div class="hv-hero">
+                <div class="hv-copy">
+                    <text class="hv-kicker">@(active.GenresText ?? Tr.R(Lang.Home.Kicker))</text>
+                    <text class="hv-title">@active.Title</text>
+                    <text class="hv-sub">@HeroMeta(active)</text>
+                    @if (!string.IsNullOrWhiteSpace(active.Overview))
+                    {
+                        <text class="hv-overview">@active.Overview</text>
+                    }
+                    <div class="hv-actions">
+                        <Button Size="ButtonSize.Sm" @onclick="e => PlayHero(active)">@Tr.R(Lang.Home.PlayNow)</Button>
+                        <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                                @onclick="e => OpenHeroDetail(active)">@Tr.R(Lang.Home.ViewDetail)</Button>
+                    </div>
+                </div>
+                <div class="hv-dots">
+                    @for (var i = 0; i < hero.Count; i++)
+                    {
+                        var index = i;
+                        <Button @key="index" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                                Class="@(index == _heroIndex ? "hv-dot active" : "hv-dot")"
+                                @onclick="() => JumpHero(index)" aria-label="@($"hero-{index}")" />
+                    }
                 </div>
             </div>
-            <div class="hv-feature">
-                <text class="hv-feature-mark">▶</text>
-                <text class="hv-feature-label">YOUR NEXT MOVIE NIGHT</text>
+        }
+        else
+        {
+            <div class="hv-welcome">
+                <div class="hv-copy">
+                    <text class="hv-kicker">@Tr.R(Lang.Home.Kicker)</text>
+                    <text class="hv-title">@Tr.R(Lang.Home.WelcomeTitle)</text>
+                    <text class="hv-sub">@Tr.R(Lang.Home.WelcomeSub)</text>
+                    <div class="hv-actions">
+                        <Button Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">@Tr.R(Lang.Home.OpenCinema)</Button>
+                        <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenNetworkCinema()">@Tr.R(Lang.Home.DiscoverOnline)</Button>
+                    </div>
+                </div>
+                <div class="hv-feature">
+                    <text class="hv-feature-mark">▶</text>
+                    <text class="hv-feature-label">@Tr.R(Lang.Home.FeatureLabel)</text>
+                </div>
             </div>
-        </div>
+        }
+
         <div class="hv-shortcuts">
-            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenCinema()">电影与剧集</Button>
-            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenNetworkCinema()">网络影院</Button>
-            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenResources()">网络资源</Button>
-            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenTv()">网络电视</Button>
+            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenCinema()">@Tr.R(Lang.Home.QuickLibrary)</Button>
+            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenNetworkCinema()">@Tr.R(Lang.Home.QuickOnline)</Button>
+            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenTv()">@Tr.R(Lang.Home.QuickTv)</Button>
+            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenSources()">@Tr.R(Lang.Home.QuickSources)</Button>
+            <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenHistory()">@Tr.R(Lang.Home.QuickHistory)</Button>
         </div>
+
         <div class="hv-stats">
-            <div class="hv-stat"><text>本地影片</text><text class="hv-stat-value">@(vm.CinemaModule?.Cards.Count ?? 0)</text></div>
-            <div class="hv-stat"><text>在线影视</text><text class="hv-stat-value">@(vm.NetworkCinemaModule?.Cards.Count ?? 0)</text></div>
-            <div class="hv-stat"><text>电视播放列表</text><text class="hv-stat-value">@(vm.TvModule?.Playlists.Count ?? 0)</text></div>
-            <div class="hv-stat"><text>当前媒体库</text><text class="hv-stat-value hv-library">@(vm.HasLibrary ? "已连接" : "未连接")</text></div>
+            <div class="hv-stat"><text>@Tr.R(Lang.Home.StatLocal)</text><text class="hv-stat-value">@(vm.CinemaModule?.Cards.Count ?? 0)</text></div>
+            <div class="hv-stat"><text>@Tr.R(Lang.Home.StatOnline)</text><text class="hv-stat-value">@(vm.NetworkCinemaModule?.Cards.Count ?? 0)</text></div>
+            <div class="hv-stat"><text>@Tr.R(Lang.Home.StatTv)</text><text class="hv-stat-value">@(vm.TvModule?.Playlists.Count ?? 0)</text></div>
+            <div class="hv-stat"><text>@Tr.R(Lang.Home.StatLibrary)</text><text class="hv-stat-value hv-library">@(vm.HasLibrary ? Tr.R(Lang.Home.LibraryConnected) : Tr.R(Lang.Home.LibraryNone))</text></div>
         </div>
+
         @if (vm.CinemaModule is { HasContinue: true } cinema)
         {
             <div class="hv-section">
                 <div class="hv-section-head">
-                    <div><text class="hv-section-title">继续观看</text><text class="hv-section-sub">从上次停下的地方继续</text></div>
-                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">全部进度 →</Button>
+                    <div><text class="hv-section-title">@Tr.R(Lang.Home.SectionContinue)</text><text class="hv-section-sub">@Tr.R(Lang.Home.SectionContinueSub)</text></div>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">@Tr.R(Lang.Home.SectionAllProgress)</Button>
                 </div>
                 <div class="hv-card-row">
                     @foreach (var card in cinema.ContinueWatching.Take(5))
@@ -46,27 +91,33 @@
                 </div>
             </div>
         }
-        @if (vm.CinemaModule is { HasCards: true } local)
+
+        @* 四类型分区行(原型 电影/剧集/动漫/综艺):按库内真实类型/类型标签过滤,空行不渲染。 *@
+        @if (vm.CinemaModule is { HasCards: true } rows)
         {
-            <div class="hv-section">
-                <div class="hv-section-head">
-                    <div><text class="hv-section-title">我的片库</text><text class="hv-section-sub">本地收藏，随时播放</text></div>
-                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">浏览全部 →</Button>
+            @foreach (var (title, sub, cards) in SectionRows(rows))
+            {
+                <div class="hv-section">
+                    <div class="hv-section-head">
+                        <div><text class="hv-section-title">@title</text><text class="hv-section-sub">@sub</text></div>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenChannelRow(title)">@Tr.R(Lang.Home.SectionBrowseAll)</Button>
+                    </div>
+                    <div class="hv-card-row">
+                        @foreach (var card in cards.Take(8))
+                        {
+                            <CinemaCardView @key="card" Card="@card" Host="@rows" Mode="1" />
+                        }
+                    </div>
                 </div>
-                <div class="hv-card-row">
-                    @foreach (var card in local.VisibleCards.Take(6))
-                    {
-                        <CinemaCardView @key="card" Card="@card" Host="@local" Mode="1" />
-                    }
-                </div>
-            </div>
+            }
         }
+
         @if (vm.NetworkCinemaModule is { HasCards: true } online)
         {
             <div class="hv-section">
                 <div class="hv-section-head">
-                    <div><text class="hv-section-title">在线影视发现</text><text class="hv-section-sub">来自已配置内容源的聚合结果</text></div>
-                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenNetworkCinema()">进入网络影院 →</Button>
+                    <div><text class="hv-section-title">@Tr.R(Lang.Home.SectionOnline)</text><text class="hv-section-sub">@Tr.R(Lang.Home.SectionOnlineSub)</text></div>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenNetworkCinema()">@Tr.R(Lang.Home.SectionEnterOnline)</Button>
                 </div>
                 <div class="hv-online-grid">
                     @foreach (var item in online.VisibleCards.Take(8))
@@ -79,14 +130,15 @@
                 </div>
             </div>
         }
+
         @if (vm.CinemaModule is { HasCards: false } && vm.NetworkCinemaModule is { HasCards: false })
         {
             <div class="hv-empty">
-                <text class="hv-empty-title">你的影院还在等待第一部影片</text>
-                <text class="hv-empty-sub">先扫描本地影片文件夹，或进入网络影院加载已配置的内容源。</text>
+                <text class="hv-empty-title">@Tr.R(Lang.Home.EmptyTitle)</text>
+                <text class="hv-empty-sub">@Tr.R(Lang.Home.EmptySub)</text>
                 <div class="hv-actions">
-                    <Button @onclick="e => _ = OpenCinema()">扫描本地影片</Button>
-                    <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenNetworkCinema()">加载在线内容</Button>
+                    <Button @onclick="e => _ = OpenCinema()">@Tr.R(Lang.Home.EmptyScan)</Button>
+                    <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenNetworkCinema()">@Tr.R(Lang.Home.EmptyLoad)</Button>
                 </div>
             </div>
         }
@@ -95,12 +147,17 @@
 
 <style>
 .hv-root{height:100%;overflow:auto;padding:28px 34px 48px;background:var(--background);color:var(--foreground)}
-.hv-welcome{min-height:220px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:30px 34px;border:1px solid var(--border);border-radius:16px;background:radial-gradient(ellipse at 82% 30%,color-mix(in srgb,var(--primary) 24%,transparent),transparent 42%),linear-gradient(115deg,var(--card),var(--background))}
+.hv-hero{min-height:240px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:30px 34px;border:1px solid var(--border);border-radius:16px;background:radial-gradient(ellipse at 82% 30%,color-mix(in srgb,var(--primary) 24%,transparent),transparent 42%),linear-gradient(115deg,var(--card),var(--background))}
 .hv-copy{display:flex;flex-direction:column;gap:10px;max-width:640px}
 .hv-kicker{font-size:10px;letter-spacing:2px;color:var(--primary);font-weight:700}
-.hv-title{font-size:28px;font-weight:750;letter-spacing:-.6px}
-.hv-sub{font-size:13px;color:var(--muted-foreground)}
+.hv-title{font-size:26px;font-weight:750;letter-spacing:-.6px}
+.hv-sub{font-size:12.5px;color:var(--muted-foreground)}
+.hv-overview{font-size:12px;color:var(--muted-foreground);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hv-actions{display:flex;gap:9px;margin-top:10px}
+.hv-dots{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.hv-dot{width:10px;height:10px;min-width:10px;padding:0;border-radius:5px;background:var(--muted);opacity:.55}
+.hv-dot.active{background:var(--primary);opacity:1}
+.hv-welcome{min-height:220px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:30px 34px;border:1px solid var(--border);border-radius:16px;background:radial-gradient(ellipse at 82% 30%,color-mix(in srgb,var(--primary) 24%,transparent),transparent 42%),linear-gradient(115deg,var(--card),var(--background))}
 .hv-feature{width:190px;height:150px;flex-shrink:0;border-radius:13px;background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 70%,#25203b),#17151f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:0 16px 40px #0003}
 .hv-feature-mark{font-size:44px;color:white}
 .hv-feature-label{font-size:9px;letter-spacing:1.4px;color:#e5dcff}

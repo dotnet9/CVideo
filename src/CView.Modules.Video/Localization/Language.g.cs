@@ -34,6 +34,49 @@ public static class Language
         public const string TmdbKeyTitle = "Localization.CView_Video.Cinema.TmdbKeyTitle";
         public const string TmdbScrape = "Localization.CView_Video.Cinema.TmdbScrape";
     }
+    public static class Home
+    {
+        public const string DiscoverOnline = "Localization.CView_Video.Home.DiscoverOnline";
+        public const string EmptyLoad = "Localization.CView_Video.Home.EmptyLoad";
+        public const string EmptyScan = "Localization.CView_Video.Home.EmptyScan";
+        public const string EmptySub = "Localization.CView_Video.Home.EmptySub";
+        public const string EmptyTitle = "Localization.CView_Video.Home.EmptyTitle";
+        public const string FeatureLabel = "Localization.CView_Video.Home.FeatureLabel";
+        public const string Kicker = "Localization.CView_Video.Home.Kicker";
+        public const string KindMovie = "Localization.CView_Video.Home.KindMovie";
+        public const string KindSeries = "Localization.CView_Video.Home.KindSeries";
+        public const string LibraryConnected = "Localization.CView_Video.Home.LibraryConnected";
+        public const string LibraryNone = "Localization.CView_Video.Home.LibraryNone";
+        public const string OpenCinema = "Localization.CView_Video.Home.OpenCinema";
+        public const string PlayNow = "Localization.CView_Video.Home.PlayNow";
+        public const string QuickHistory = "Localization.CView_Video.Home.QuickHistory";
+        public const string QuickLibrary = "Localization.CView_Video.Home.QuickLibrary";
+        public const string QuickOnline = "Localization.CView_Video.Home.QuickOnline";
+        public const string QuickSources = "Localization.CView_Video.Home.QuickSources";
+        public const string QuickTv = "Localization.CView_Video.Home.QuickTv";
+        public const string RowAnime = "Localization.CView_Video.Home.RowAnime";
+        public const string RowAnimeSub = "Localization.CView_Video.Home.RowAnimeSub";
+        public const string RowMovies = "Localization.CView_Video.Home.RowMovies";
+        public const string RowMoviesSub = "Localization.CView_Video.Home.RowMoviesSub";
+        public const string RowSeries = "Localization.CView_Video.Home.RowSeries";
+        public const string RowSeriesSub = "Localization.CView_Video.Home.RowSeriesSub";
+        public const string RowVariety = "Localization.CView_Video.Home.RowVariety";
+        public const string RowVarietySub = "Localization.CView_Video.Home.RowVarietySub";
+        public const string SectionAllProgress = "Localization.CView_Video.Home.SectionAllProgress";
+        public const string SectionBrowseAll = "Localization.CView_Video.Home.SectionBrowseAll";
+        public const string SectionContinue = "Localization.CView_Video.Home.SectionContinue";
+        public const string SectionContinueSub = "Localization.CView_Video.Home.SectionContinueSub";
+        public const string SectionEnterOnline = "Localization.CView_Video.Home.SectionEnterOnline";
+        public const string SectionOnline = "Localization.CView_Video.Home.SectionOnline";
+        public const string SectionOnlineSub = "Localization.CView_Video.Home.SectionOnlineSub";
+        public const string StatLibrary = "Localization.CView_Video.Home.StatLibrary";
+        public const string StatLocal = "Localization.CView_Video.Home.StatLocal";
+        public const string StatOnline = "Localization.CView_Video.Home.StatOnline";
+        public const string StatTv = "Localization.CView_Video.Home.StatTv";
+        public const string ViewDetail = "Localization.CView_Video.Home.ViewDetail";
+        public const string WelcomeSub = "Localization.CView_Video.Home.WelcomeSub";
+        public const string WelcomeTitle = "Localization.CView_Video.Home.WelcomeTitle";
+    }
     public static class NC
     {
         public const string CalendarEmpty = "Localization.CView_Video.NC.CalendarEmpty";
