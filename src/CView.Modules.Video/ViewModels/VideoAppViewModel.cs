@@ -64,6 +64,7 @@ public partial class VideoAppViewModel : ShellViewModel
     protected override List<ShellNavItem> BuildNavItems() =>
     [
         new("", ShellTr.R(ShellLang.Nav.SectionMedia), "", isSection: true, accent: "CViewModeCinema"),
+        new("home", "首页", "House"),
         new("cinema", ShellTr.R(ShellLang.Nav.Cinema), "Clapperboard"),
         new("netcinema", ShellTr.R(ShellLang.Nav.NetCinema), "Film"),
         new("resources", ShellTr.R(ShellLang.Nav.Resources), "Globe"),
