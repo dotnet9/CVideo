@@ -1,3 +1,5 @@
+using System.Collections.Specialized;
+using System.ComponentModel;
 using CView.Modules.Video.ViewModels;
 using CView.Shell.Ui;
 
@@ -8,6 +10,9 @@ public partial class HomeView
 {
     private VideoAppViewModel? _vm;
     private IDisposable? _vmBind;
+    private IDisposable? _cinemaBind;
+    private IDisposable? _networkBind;
+    private IDisposable? _tvBind;
 
     public VideoAppViewModel? Vm
     {
@@ -15,9 +20,10 @@ public partial class HomeView
         set
         {
             if (ReferenceEquals(_vm, value)) return;
+            DetachModules();
             _vmBind?.Dispose();
             _vm = value;
-            _vmBind = IsMounted ? VmBinder.Attach(_vm, Invalidate) : null;
+            if (IsMounted) BindVm();
             Invalidate();
         }
     }
@@ -29,14 +35,93 @@ public partial class HomeView
 
     protected override void OnMount()
     {
-        _vmBind = VmBinder.Attach(_vm, Invalidate);
+        BindVm();
         base.OnMount();
     }
 
     protected override void OnUnmount()
     {
+        DetachModules();
         _vmBind?.Dispose();
         _vmBind = null;
         base.OnUnmount();
     }
+
+    private void BindVm()
+    {
+        if (_vm is null) return;
+        _vmBind = VmBinder.Attach(_vm, OnShellChanged);
+        _vm.PropertyChanged += OnShellPropertyChanged;
+        BindModules();
+    }
+
+    private void OnShellChanged() => Invalidate();
+
+    private void OnShellPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(VideoAppViewModel.CinemaModule)
+            or nameof(VideoAppViewModel.NetworkCinemaModule)
+            or nameof(VideoAppViewModel.TvModule))
+        {
+            AwUi.Post(BindModules);
+        }
+        AwUi.Post(Invalidate);
+    }
+
+    private void BindModules()
+    {
+        DetachModules();
+        if (_vm?.CinemaModule is { } cinema)
+        {
+            _cinemaBind = VmBinder.Attach(cinema, Invalidate);
+            cinema.Cards.CollectionChanged += OnCollectionChanged;
+            cinema.VisibleCards.CollectionChanged += OnCollectionChanged;
+            cinema.ContinueWatching.CollectionChanged += OnCollectionChanged;
+        }
+
+        if (_vm?.NetworkCinemaModule is { } network)
+        {
+            _networkBind = VmBinder.Attach(network, Invalidate);
+            network.Cards.CollectionChanged += OnCollectionChanged;
+            network.VisibleCards.CollectionChanged += OnCollectionChanged;
+        }
+
+        if (_vm?.TvModule is { } tv)
+        {
+            _tvBind = VmBinder.Attach(tv, Invalidate);
+            tv.Playlists.CollectionChanged += OnCollectionChanged;
+        }
+
+        Invalidate();
+    }
+
+    private void DetachModules()
+    {
+        if (_vm?.CinemaModule is { } cinema)
+        {
+            cinema.Cards.CollectionChanged -= OnCollectionChanged;
+            cinema.VisibleCards.CollectionChanged -= OnCollectionChanged;
+            cinema.ContinueWatching.CollectionChanged -= OnCollectionChanged;
+        }
+
+        if (_vm?.NetworkCinemaModule is { } network)
+        {
+            network.Cards.CollectionChanged -= OnCollectionChanged;
+            network.VisibleCards.CollectionChanged -= OnCollectionChanged;
+        }
+
+        if (_vm?.TvModule is { } tv)
+        {
+            tv.Playlists.CollectionChanged -= OnCollectionChanged;
+        }
+
+        _cinemaBind?.Dispose();
+        _networkBind?.Dispose();
+        _tvBind?.Dispose();
+        _cinemaBind = null;
+        _networkBind = null;
+        _tvBind = null;
+    }
+
+    private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => Invalidate();
 }
