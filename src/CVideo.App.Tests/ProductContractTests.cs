@@ -23,7 +23,7 @@ public sealed class ProductContractTests
         Assert.Equal("CVideo", product.Brand);
         Assert.Equal("包场", product.ChineseName);
         Assert.Equal(17910, product.DefaultMcpPort);
-        Assert.Equal("cinema", product.DefaultModule);
+        Assert.Equal("home", product.DefaultModule);
         Assert.Matches("^#[0-9A-Fa-f]{6}$", product.AccentHex);
         Assert.Contains("cinema", product.AlwaysModules);
     }

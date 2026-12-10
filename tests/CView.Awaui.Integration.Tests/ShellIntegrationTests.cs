@@ -34,14 +34,16 @@ public sealed class ShellIntegrationTests
     }
 
     [Fact]
-    public async Task Sidebar_Selection_FollowsModuleNavigation()
+    public void Sidebar_Selection_FollowsModuleNavigation()
     {
         var vm = _harness.Vm;
-        await vm.NavigateToAsync("cinema"); // 集合夹具状态共享:先显式回影院再断言联动
+        // UIRoot 线程亲和:导航后要 Pump 推帧,测试体必须全程留在夹具线程;
+        // await 续延可能跳到线程池线程,RunFrame 的 VerifyAccess 会抛"owned by a different thread"。
+        vm.NavigateToAsync("cinema").GetAwaiter().GetResult(); // 集合夹具状态共享:先显式回影院再断言联动
         _harness.Pump();
         Assert.True(vm.ShowCinema);
 
-        await vm.NavigateToAsync("tv");
+        vm.NavigateToAsync("tv").GetAwaiter().GetResult();
         _harness.Pump();
 
         var selected = vm.NavItems.Where(n => n.IsSelected).ToList();
@@ -56,9 +58,10 @@ public sealed class ShellIntegrationTests
     }
 
     [Fact]
-    public async Task SettingsView_MountsWithAllSections()
+    public void SettingsView_MountsWithAllSections()
     {
-        await _harness.Vm.NavigateToAsync("settings");
+        // 同上:留在夹具线程,避免 await 续延跳线程后 Pump 触发 UIRoot 线程亲和异常。
+        _harness.Vm.NavigateToAsync("settings").GetAwaiter().GetResult();
         _harness.Pump(60);
 
         // 设置四分区(外观/AI/本地模型/MCP)挂在同一个 st-root 下。
@@ -77,17 +80,18 @@ public sealed class AiIntegrationTests
     public AiIntegrationTests(HeadlessHarness harness) => _harness = harness;
 
     [Fact]
-    public async Task AiView_MountsAndSendWithErrorCard_WhenUnconfigured()
+    public void AiView_MountsAndSendWithErrorCard_WhenUnconfigured()
     {
         var ai = _harness.Vm.AiModule ?? throw new InvalidOperationException("AI 模块未构建");
-        await _harness.Vm.NavigateToAsync("ai");
+        // 同上:留在夹具线程,避免 await 续延跳线程后 Pump 触发 UIRoot 线程亲和异常。
+        _harness.Vm.NavigateToAsync("ai").GetAwaiter().GetResult();
         _harness.Pump(60);
 
         Assert.True(_harness.ElementsByClass("ai-root").Count >= 1, "AI 面板根未渲染");
         var before = ai.Messages.Count;
 
         ai.Input = "帮我找一部电影";
-        await ai.SendCommand.ExecuteAsync(null);
+        ai.SendCommand.ExecuteAsync(null).GetAwaiter().GetResult();
         _harness.Pump(60);
 
         Assert.True(ai.Messages.Count > before, "发送后未产生消息");
