@@ -8,8 +8,9 @@
   "welcomeCreateLabel": "✨  新建媒体库",
   "welcomeHint": "选择一个影片根目录,影院/网络影院/资源/电视数据旁挂保存,不改你的文件。",
   "wizardHeadline": "这个媒体库想拾起哪些能力?",
-  "defaultModule": "cinema",
+  "defaultModule": "home",
   "alwaysModules": [
+    "home",
     "cinema",
     "netcinema"
   ],
