@@ -249,23 +249,26 @@ public partial class VideoAppViewModel : ShellViewModel
                 }
             }
 
-            // 电视播放列表:逐条拉 M3U 入库;网络失败留给下次开库(表空仍会重试)。
-            if (session.TV is { } tv && tv.GetPlaylists().Count == 0
-                && SourceSeeder.ParseSeed(tvPath) is { } tvFile)
+            // 电视播放列表按 URL 逐条补齐:已有一条用户自定义/内置列表,不应阻止其他默认列表导入。
+            if (session.TV is { } tv && SourceSeeder.ParseSeed(tvPath) is { } tvFile)
             {
+                var existingPlaylists = tv.GetPlaylists()
+                    .Select(row => row.Source.Trim())
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
                 using var http = new System.Net.Http.HttpClient();
                 foreach (var (item, target) in SourcesImportPlanner.Plan(tvFile).Items)
                 {
-                    if (target == SourcesImportTarget.Television && item.Url is not null)
+                    if (target == SourcesImportTarget.Television && item.Url is not null
+                        && existingPlaylists.Add(item.Url.Trim()))
                     {
                         try
                         {
-                            var text = await http.GetStringAsync(item.Url);
-                            tv.ImportPlaylist(item.Name ?? Tr.R(Lang.Vm.AppBuiltinTvSource), item.Url, text);
+                            var playlistText = await http.GetStringAsync(item.Url);
+                            tv.ImportPlaylist(item.Name ?? Tr.R(Lang.Vm.AppBuiltinTvSource), item.Url, playlistText);
                         }
                         catch (Exception)
                         {
-                            // 单源网络失败跳过,其余继续。
+                            // 单源网络失败跳过,其余继续;未成功的 URL 不加入集合,下次开库可重试。
                         }
                     }
                 }
