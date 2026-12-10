@@ -1,5 +1,6 @@
 @using CView.Shell.Views
 @using CView.Modules.Video.Views
+@using CView.Modules.Video.ViewModels
 
 <div class="ps-root">
     <TitleBarView Vm="Vm" />
