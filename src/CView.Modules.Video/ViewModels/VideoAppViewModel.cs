@@ -174,36 +174,60 @@ public partial class VideoAppViewModel : ShellViewModel
 
             var (cinemaPath, tvPath) = SourceSeeder.EnsureSeedFiles(Product.DataRoot);
 
-            // 网页源(fofo/ikanpp/iyf)与 CMS 接口源。
-            if (session.NetworkCinema.GetWebSources().Count == 0
-                && SourceSeeder.ParseSeed(cinemaPath) is { } cinema)
+            // 网页目录源与 CMS API 源分别补齐。不能用「任意一种源已存在」判断整份清单已导入，
+            // 否则用户只保留/添加了其中一种源时，另一类内置源会永久漏导。
+            var aggregateSourcesAdded = false;
+            if (SourceSeeder.ParseSeed(cinemaPath) is { } cinema)
             {
+                var webSources = session.NetworkCinema.GetWebSources();
+                var existingWeb = webSources
+                    .Select(row => $"{row.Kind.ToLowerInvariant()}|{row.BaseUrl.TrimEnd('/')}")
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var existingCms = session.Resources.GetSources()
+                    .Select(row => row.ApiUrl.TrimEnd('/'))
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
                 foreach (var (item, target) in SourcesImportPlanner.Plan(cinema).Items)
                 {
                     switch (target)
                     {
                         case SourcesImportTarget.WebCatalog when item.BaseUrl is not null
                             && CView.Content.WebCatalog.WebCatalogProviders.IsSupportedKind(item.Kind):
+                        {
                             var root = item.BaseUrl.Trim().TrimEnd('/');
-                            session.NetworkCinema.AddWebSource(
-                                item.Kind!.ToLowerInvariant(),
-                                item.Name ?? root,
-                                root,
-                                CView.Content.WebCatalog.WebCatalogSupport.DefaultUserAgent,
-                                root + "/");
-                            break;
-                        case SourcesImportTarget.CmsApi when item.BaseUrl is not null:
-                            var api = SourcesImportPlanner.CmsApiUrl(item);
-                            if (api.Length > 0)
+                            var key = $"{item.Kind!.ToLowerInvariant()}|{root}";
+                            if (existingWeb.Add(key))
                             {
-                                session.Resources.AddSource(item.Name ?? Tr.R(Lang.Vm.AppBuiltinCmsSource), api);
+                                session.NetworkCinema.AddWebSource(
+                                    item.Kind.ToLowerInvariant(),
+                                    item.Name ?? root,
+                                    root,
+                                    CView.Content.WebCatalog.WebCatalogSupport.DefaultUserAgent,
+                                    root + "/");
                             }
 
                             break;
+                        }
+                        case SourcesImportTarget.CmsApi when item.BaseUrl is not null:
+                        {
+                            var api = SourcesImportPlanner.CmsApiUrl(item).TrimEnd('/');
+                            if (api.Length > 0 && existingCms.Add(api))
+                            {
+                                session.Resources.AddSource(item.Name ?? Tr.R(Lang.Vm.AppBuiltinCmsSource), api);
+                                aggregateSourcesAdded = true;
+                            }
+
+                            break;
+                        }
                     }
                 }
 
                 ResourceModule?.ReloadSources();
+                // 新增 CMS 源后立即触发聚合，让首页/网络影院首开就能看到真实内容。
+                if (aggregateSourcesAdded && NetworkCinemaModule is { } network)
+                {
+                    await network.RefreshAggregatesAsync();
+                }
             }
 
             // 电视播放列表:逐条拉 M3U 入库;网络失败留给下次开库(表空仍会重试)。
