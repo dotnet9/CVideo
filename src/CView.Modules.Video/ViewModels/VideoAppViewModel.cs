@@ -71,6 +71,7 @@ public partial class VideoAppViewModel : ShellViewModel
         new("tv", ShellTr.R(ShellLang.Nav.Tv), "Tv"),
         new("", ShellTr.R(ShellLang.Nav.SectionManage), "", isSection: true, accent: "CViewModeGallery"),
         new("sources", ShellTr.R(ShellLang.Nav.Sources), "Database"),
+        new("profile", ShellTr.R(ShellLang.Nav.Profile), "User"),
         ..base.BuildNavItems(),
     ];
 

@@ -186,6 +186,9 @@ public partial class ShellViewModel : ObservableObject
         // 菜单「播放/暂停」要拿到最近一次就绪的播放器;这里顺手记引用,命令执行交给播放器 VM 自身容错。
         PlayerReady += (_, player) => CurrentPlayer = player;
         Sources = new SourcesViewModel(this);
+        HistoryPage = new HistoryViewModel(this);
+        Favorites = new CollectionsViewModel(this, following: false);
+        Following = new CollectionsViewModel(this, following: true);
         RebuildNavItems();
     }
 
@@ -218,6 +221,9 @@ public partial class ShellViewModel : ObservableObject
     /// <summary>当前库的播放进度库。</summary>
     public CView.Infrastructure.Playback.PlaybackProgressStore? Playback => _session?.Playback;
 
+    /// <summary>当前库的播放历史库(观看历史页数据源;没开库为 null)。</summary>
+    public CView.Infrastructure.Playback.PlaybackHistoryStore? History => _session?.History;
+
     /// <summary>应用级设置存取(影院读 TMDB Key)。</summary>
     public SettingsStore Settings => _settings;
 
@@ -235,6 +241,15 @@ public partial class ShellViewModel : ObservableObject
 
     /// <summary>内容源管理页 VM(壳级工具页;聚合 CMS/网页/M3U 三类源,进 sources 页自动 Refresh)。</summary>
     public SourcesViewModel Sources { get; }
+
+    /// <summary>观看历史页 VM(本地文件/直播电视的真实播放记录)。</summary>
+    public HistoryViewModel HistoryPage { get; }
+
+    /// <summary>收藏聚合页(影院收藏 + 资源稍后看 + 电视收藏频道)。</summary>
+    public CollectionsViewModel Favorites { get; }
+
+    /// <summary>追剧聚合页(网络影院关注 + 影院想看剧集)。</summary>
+    public CollectionsViewModel Following { get; }
 
     [ObservableProperty]
     public partial string CurrentModule { get; set; }
@@ -725,14 +740,53 @@ public partial class ShellViewModel : ObservableObject
             return;
         }
 
-        if (module == "sources")
+        // 进壳级工具页即重新聚合:库里刚发生的增删立刻可见。
+        switch (module)
         {
-            // 进内容源管理页即重新聚合:库里刚增删的源立刻可见。
-            Sources.Refresh();
+            case "sources":
+                Sources.Refresh();
+                break;
+            case "history":
+                HistoryPage.Refresh();
+                break;
+            case "favorites":
+                Favorites.Refresh();
+                break;
+            case "following":
+                Following.Refresh();
+                break;
         }
 
         await OnNavigateModuleAsync(module);
         CurrentModule = module;
+    }
+
+    /// <summary>
+    /// 聚合页点开条目:广播跨层打开事件(模块可订阅做条目落位)后跳对应模块。
+    /// </summary>
+    public async Task OpenCollectionItemAsync(CollectionItemViewModel row)
+    {
+        CView.Infrastructure.Messaging.InProcessEventBus.Instance.Publish(
+            new CView.Infrastructure.Messaging.OpenLibraryItemEvent(row.ModuleKey, row.Payload, row.Title));
+        await NavigateToAsync(row.ModuleKey);
+    }
+
+    /// <summary>从观看历史重播:本地文件走续看管线,直播起时移播放器;文件已被移走则如实提示。</summary>
+    public void ReplayHistoryItem(string kind, string source, string title)
+    {
+        if (kind == "live")
+        {
+            PlayLiveTv(title, source);
+            return;
+        }
+
+        if (File.Exists(source))
+        {
+            PlayFile(title, source);
+            return;
+        }
+
+        StatusLine = Tr.F(Lang.History.FileGone, title);
     }
 
     /// <summary>导航前置钩子(如影院导入影片目录);产品外壳按需重写。</summary>
@@ -840,6 +894,7 @@ public partial class ShellViewModel : ObservableObject
         HasLibrary = true;
         ConstructModules();
         OnPropertyChanged(nameof(Playback));
+        OnPropertyChanged(nameof(History));
         OnPropertyChanged(nameof(Cinema));
         OnPropertyChanged(nameof(Resources));
         OnPropertyChanged(nameof(TV));
@@ -869,9 +924,15 @@ public partial class ShellViewModel : ObservableObject
             return;
         }
 
+        // 起播即记历史(行按来源键去重),进度落盘时同步位置 —— 观看历史页与原型一致只陈列真实看过的。
+        session.History.Record(title, "local", filePath);
         var resume = session.Playback.GetResumable(filePath)?.PositionMs ?? 0;
         _ = OpenLocalAsync(title, new Uri(filePath), resume,
-            (position, duration) => _session?.Playback.Save(filePath, position, duration), forceVlc);
+            (position, duration) =>
+            {
+                _session?.Playback.Save(filePath, position, duration);
+                _session?.History.UpdatePosition(filePath, position, duration);
+            }, forceVlc);
     }
 
     /// <summary>起播收尾:路由选内核后发 PlayerReady(await 后回到 UI 上下文)。</summary>
@@ -893,6 +954,7 @@ public partial class ShellViewModel : ObservableObject
             return;
         }
 
+        _session.History.Record(title, "live", url);
         _ = OpenLiveTvAsync(title, url, alternateUrls);
     }
 

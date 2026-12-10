@@ -18,7 +18,8 @@
         "SectionMedia": "媒体",
         "SectionMore": "更多",
         "SectionManage": "管理",
-        "Sources": "内容源管理"
+        "Sources": "内容源管理",
+        "Profile": "个人中心"
       },
       "Sidebar": {
         "ChooseLibrary": "切换图库文件夹",
@@ -279,7 +280,8 @@
         "Sources": "内容源管理",
         "Ai": "AI 助手",
         "Preferences": "偏好设置",
-        "About": "关于"
+        "About": "关于",
+        "History": "播放历史"
       },
       "About": {
         "WindowTitle": "关于 {0}"
@@ -332,6 +334,62 @@
         "TipWebBody": "按站点适配器接入(FoFo/爱看片片/Kubb/MacCMS),只支持这几种站点结构。",
         "TipM3uTitle": "电视 M3U",
         "TipM3uBody": "填 M3U/M3U8 播放列表地址,保存时拉取并导入频道;EPG 地址可在电视页覆盖。"
+      },
+      "History": {
+        "Title": "观看历史",
+        "Clear": "清空记录",
+        "CountFormat": "共 {0} 条",
+        "KindLocal": "本地影片",
+        "KindLive": "直播电视",
+        "TodayAt": "今天 {0}",
+        "YesterdayAt": "昨天 {0}",
+        "WatchedPercent": "已看 {0}%",
+        "LiveState": "直播",
+        "Play": "重播",
+        "Remove": "删除",
+        "ClearTitle": "清空观看记录",
+        "ClearMessage": "确定清空全部观看记录吗?此操作不可撤销,收藏与追剧不受影响。",
+        "ClearedStatus": "观看记录已清空",
+        "FileGone": "文件已不在原位置:{0}",
+        "EmptyTitle": "还没有观看记录",
+        "EmptyHint": "播放过的影片和直播频道会出现在这里。"
+      },
+      "Favorites": {
+        "Title": "我的收藏",
+        "EmptyTitle": "还没有收藏内容",
+        "EmptyHint": "影院收藏、资源稍后看、收藏频道都会聚合在这里。"
+      },
+      "Following": {
+        "Title": "我的追剧",
+        "EmptyTitle": "还没有追剧内容",
+        "EmptyHint": "网络影院的关注与影院想看的剧集都会聚合在这里。"
+      },
+      "Collections": {
+        "CountFormat": "共 {0} 条",
+        "Open": "打开",
+        "GoDiscover": "去发现内容",
+        "KindCinema": "影院",
+        "KindResource": "资源",
+        "KindTv": "电视",
+        "KindNetCinema": "网络影院"
+      },
+      "Profile": {
+        "UserName": "本地观影者",
+        "UserSubtitle": "本地模式 · 无需账号 · 数据留在此设备",
+        "Preferences": "偏好设置",
+        "TileHistory": "观看历史",
+        "TileHistorySub": "最近看过的影片与直播",
+        "TileFavorites": "我的收藏",
+        "TileFavoritesSub": "影院收藏 · 资源稍后看 · 收藏频道",
+        "TileFollowing": "我的追剧",
+        "TileFollowingSub": "关注的剧集与想看清单",
+        "TilePlaylist": "播放列表",
+        "TilePlaylistSub": "电视列表管理与导入",
+        "TileDownloads": "下载任务",
+        "TileDownloadsSub": "离线观看的下载队列",
+        "TileSettings": "偏好设置",
+        "TileSettingsSub": "外观 · AI · 本地模型 · MCP",
+        "TileGo": "进入 ›"
       }
     }
   }

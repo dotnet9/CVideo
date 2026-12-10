@@ -18,7 +18,8 @@
         "SectionMedia": "Media",
         "SectionMore": "More",
         "SectionManage": "Manage",
-        "Sources": "Content sources"
+        "Sources": "Content sources",
+        "Profile": "Profile"
       },
       "Sidebar": {
         "ChooseLibrary": "Switch Library Folder",
@@ -279,7 +280,8 @@
         "Sources": "Content sources",
         "Ai": "AI assistant",
         "Preferences": "Preferences",
-        "About": "About"
+        "About": "About",
+        "History": "History"
       },
       "About": {
         "WindowTitle": "About {0}"
@@ -332,6 +334,62 @@
         "TipWebBody": "Integrated per-site adapters (FoFo / IkanPP / Kubb / MacCMS); only those site layouts are supported.",
         "TipM3uTitle": "TV M3U",
         "TipM3uBody": "Paste an M3U/M3U8 playlist URL; channels are fetched and imported on save. EPG override lives on the TV page."
+      },
+      "History": {
+        "Title": "Watch history",
+        "Clear": "Clear all",
+        "CountFormat": "{0} items",
+        "KindLocal": "Local",
+        "KindLive": "Live TV",
+        "TodayAt": "Today {0}",
+        "YesterdayAt": "Yesterday {0}",
+        "WatchedPercent": "{0}% watched",
+        "LiveState": "Live",
+        "Play": "Play",
+        "Remove": "Remove",
+        "ClearTitle": "Clear watch history",
+        "ClearMessage": "Clear all watch history? This cannot be undone; favorites and following are untouched.",
+        "ClearedStatus": "Watch history cleared",
+        "FileGone": "File no longer at its location: {0}",
+        "EmptyTitle": "No watch history yet",
+        "EmptyHint": "Movies and live channels you play will show up here."
+      },
+      "Favorites": {
+        "Title": "Favorites",
+        "EmptyTitle": "Nothing saved yet",
+        "EmptyHint": "Cinema favorites, resource bookmarks and favorite channels gather here."
+      },
+      "Following": {
+        "Title": "Following",
+        "EmptyTitle": "Not following anything yet",
+        "EmptyHint": "Online cinema follows and watchlist series gather here."
+      },
+      "Collections": {
+        "CountFormat": "{0} items",
+        "Open": "Open",
+        "GoDiscover": "Discover content",
+        "KindCinema": "Cinema",
+        "KindResource": "Resource",
+        "KindTv": "TV",
+        "KindNetCinema": "Online"
+      },
+      "Profile": {
+        "UserName": "Local viewer",
+        "UserSubtitle": "Local-first · no account · data stays on this device",
+        "Preferences": "Preferences",
+        "TileHistory": "Watch history",
+        "TileHistorySub": "Recently played movies and live TV",
+        "TileFavorites": "Favorites",
+        "TileFavoritesSub": "Cinema favorites · bookmarks · channels",
+        "TileFollowing": "Following",
+        "TileFollowingSub": "Followed series and watchlist",
+        "TilePlaylist": "Playlists",
+        "TilePlaylistSub": "TV list management and import",
+        "TileDownloads": "Downloads",
+        "TileDownloadsSub": "Offline download queue",
+        "TileSettings": "Preferences",
+        "TileSettingsSub": "Appearance · AI · local model · MCP",
+        "TileGo": "Enter ›"
       }
     }
   }

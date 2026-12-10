@@ -1,0 +1,184 @@
+@using CView.Shell.ViewModels
+@using Tr = CView.Shell.Localization.Tr
+@using Lang = CView.Shell.Localization.Language
+
+@*
+  观看历史页(原型 history):真实播放记录(本地文件/直播电视),行内重播/单删,页头「清空记录」走确认。
+  数据来自播放历史库;条目按来源键去重,最近观看在前。
+*@
+
+<div class="hs-root">
+    <div class="hs-scroll">
+        <div class="hs-head">
+            <div class="hs-headcopy">
+                <text class="hs-title">@Tr.R(Lang.History.Title)</text>
+                <text class="hs-sub">@(Vm?.CountText ?? string.Empty)</text>
+            </div>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="hs-danger"
+                    @onclick="() => Vm?.ClearCommand.ExecuteAsync(null)"
+                    Disabled="@(Vm is not { HasRows: true })">
+                <text>@Tr.R(Lang.History.Clear)</text>
+            </Button>
+        </div>
+
+        @if (Vm is { HasRows: true })
+        {
+            <div class="hs-table">
+                @foreach (var row in Vm.Rows)
+                {
+                    <div class="hs-row" @key="row.Source">
+                        <text class="hs-kind">@row.KindLabel</text>
+                        <div class="hs-main">
+                            <text class="hs-name">@row.Title</text>
+                            <text class="hs-subline">@(string.IsNullOrEmpty(row.PositionText) ? row.LastPlayedText : $"{row.PositionText} · {row.LastPlayedText}")</text>
+                        </div>
+                        <div class="hs-actions">
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => Vm?.PlayCommand.Execute(row)">
+                                <text>@Tr.R(Lang.History.Play)</text>
+                            </Button>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="hs-danger" @onclick="() => Vm?.RemoveCommand.Execute(row)">
+                                <text>@Tr.R(Lang.History.Remove)</text>
+                            </Button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="hs-empty">
+                <text class="hs-emptytitle">@Tr.R(Lang.History.EmptyTitle)</text>
+                <text class="hs-emptysub">@Tr.R(Lang.History.EmptyHint)</text>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+.hs-root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background-color: var(--background);
+}
+
+.hs-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.hs-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.hs-headcopy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.hs-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.hs-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+}
+
+.hs-danger { color: var(--destructive); }
+
+.hs-table {
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.hs-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--card);
+}
+
+.hs-row:last-child { border-bottom: none; }
+
+.hs-kind {
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+}
+
+.hs-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1;
+    min-width: 0;
+}
+
+.hs-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.hs-subline {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.hs-actions {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.hs-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 40px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+}
+
+.hs-emptytitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.hs-emptysub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+}
+</style>

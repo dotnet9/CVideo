@@ -29,6 +29,7 @@
                 <MenubarTrigger>@Tr.R(Lang.Menu.Play)</MenubarTrigger>
                 <MenubarContent>
                     <MenubarItem OnSelect="_ => Vm?.TogglePlayCurrent()">@Tr.R(Lang.Menu.TogglePlay)</MenubarItem>
+                    <MenubarItem OnSelect='_ => NavigateTo("history")'>@Tr.R(Lang.Menu.History)</MenubarItem>
                 </MenubarContent>
             </MenubarMenu>
             <MenubarMenu>

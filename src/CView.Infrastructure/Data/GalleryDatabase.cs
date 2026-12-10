@@ -35,6 +35,9 @@ public sealed class GalleryDatabase
     /// <summary>播放进度库:续看位置;换图库自动换库。</summary>
     public string PlaybackPath => Path.Combine(RootPath, "Playback.db");
 
+    /// <summary>播放历史库:看过什么、何时看的;换图库自动换库。</summary>
+    public string PlaybackHistoryPath => Path.Combine(RootPath, "PlaybackHistory.db");
+
     /// <summary>网络存储库:WebDAV 等网盘账号;换图库自动换库。</summary>
 
     /// <summary>网盘下载缓存目录(播放前落盘),可随时清空。</summary>

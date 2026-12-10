@@ -28,6 +28,9 @@ public interface ILibrarySession
 
     PlaybackProgressStore Playback { get; }
 
+    /// <summary>播放历史库(看过什么、最近什么时候看)。</summary>
+    PlaybackHistoryStore History { get; }
+
     /// <summary>网络资源库(站点源与稍后看)。</summary>
     ResourceDatabase Resources { get; }
 
@@ -59,6 +62,7 @@ public sealed class LibrarySession : ILibrarySession
         TV = new TVDatabase(gallery.TelevisionPath);
         Cinema = new CinemaDatabase(gallery.CinemaPath);
         Playback = new PlaybackProgressStore(gallery.PlaybackPath);
+        History = new PlaybackHistoryStore(gallery.PlaybackHistoryPath);
         Resources = new ResourceDatabase(gallery.ResourcesPath);
         NetworkCinema = new NetworkCinema.NetworkCinemaDatabase(gallery.NetworkCinemaPath);
         Music = new Music.MusicDatabase(gallery.MusicPath);
@@ -81,6 +85,8 @@ public sealed class LibrarySession : ILibrarySession
     public CinemaDatabase Cinema { get; }
 
     public PlaybackProgressStore Playback { get; }
+
+    public PlaybackHistoryStore History { get; }
 
     public ResourceDatabase Resources { get; }
 

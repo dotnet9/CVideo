@@ -1,0 +1,169 @@
+@using CView.Shell.ViewModels
+@using Tr = CView.Shell.Localization.Tr
+@using Lang = CView.Shell.Localization.Language
+
+@*
+  收藏 / 追剧聚合页(原型 favorites/following,两态共用一套骨架):
+  行 = 来源徽标 + 标题 + 说明 + 打开钮;点开跳来源模块,并广播跨层打开事件(模块可订阅做条目落位)。
+  数据只来自各库真实标记,不造演示卡片;空态给「去发现内容」入口。
+*@
+
+<div class="cl-root">
+    <div class="cl-scroll">
+        <div class="cl-head">
+            <div class="cl-headcopy">
+                <text class="cl-title">@Title</text>
+                <text class="cl-sub">@(Vm?.CountText ?? string.Empty)</text>
+            </div>
+        </div>
+
+        @if (Vm is { HasRows: true })
+        {
+            <div class="cl-table">
+                @foreach (var row in Vm.Rows)
+                {
+                    <div class="cl-row" @key="row.Payload">
+                        <text class="cl-kind">@row.KindLabel</text>
+                        <div class="cl-main">
+                            <text class="cl-name">@row.Title</text>
+                            <text class="cl-subline">@row.Subtitle</text>
+                        </div>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => Vm?.OpenCommand.ExecuteAsync(row)">
+                            <text>@Tr.R(Lang.Collections.Open)</text>
+                        </Button>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="cl-empty">
+                <text class="cl-emptytitle">@EmptyTitle</text>
+                <text class="cl-emptysub">@EmptyHint</text>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="GoDiscover">
+                    <text>@Tr.R(Lang.Collections.GoDiscover)</text>
+                </Button>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+.cl-root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background-color: var(--background);
+}
+
+.cl-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.cl-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.cl-headcopy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.cl-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.cl-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+}
+
+.cl-table {
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.cl-row {
+    display: grid;
+    grid-template-columns: 76px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--card);
+}
+
+.cl-row:last-child { border-bottom: none; }
+
+.cl-kind {
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+    justify-self: start;
+}
+
+.cl-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.cl-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.cl-subline {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    min-height: 13px;
+}
+
+.cl-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 40px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+}
+
+.cl-emptytitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.cl-emptysub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+}
+</style>

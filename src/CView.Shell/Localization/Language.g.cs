@@ -96,10 +96,52 @@ public static class Language
         public const string Tv = "Localization.CView_Shell.Channel.Tv";
         public const string Variety = "Localization.CView_Shell.Channel.Variety";
     }
+    public static class Collections
+    {
+        public const string CountFormat = "Localization.CView_Shell.Collections.CountFormat";
+        public const string GoDiscover = "Localization.CView_Shell.Collections.GoDiscover";
+        public const string KindCinema = "Localization.CView_Shell.Collections.KindCinema";
+        public const string KindNetCinema = "Localization.CView_Shell.Collections.KindNetCinema";
+        public const string KindResource = "Localization.CView_Shell.Collections.KindResource";
+        public const string KindTv = "Localization.CView_Shell.Collections.KindTv";
+        public const string Open = "Localization.CView_Shell.Collections.Open";
+    }
     public static class Confirm
     {
         public const string Cancel = "Localization.CView_Shell.Confirm.Cancel";
         public const string Ok = "Localization.CView_Shell.Confirm.Ok";
+    }
+    public static class Favorites
+    {
+        public const string EmptyHint = "Localization.CView_Shell.Favorites.EmptyHint";
+        public const string EmptyTitle = "Localization.CView_Shell.Favorites.EmptyTitle";
+        public const string Title = "Localization.CView_Shell.Favorites.Title";
+    }
+    public static class Following
+    {
+        public const string EmptyHint = "Localization.CView_Shell.Following.EmptyHint";
+        public const string EmptyTitle = "Localization.CView_Shell.Following.EmptyTitle";
+        public const string Title = "Localization.CView_Shell.Following.Title";
+    }
+    public static class History
+    {
+        public const string Clear = "Localization.CView_Shell.History.Clear";
+        public const string ClearMessage = "Localization.CView_Shell.History.ClearMessage";
+        public const string ClearTitle = "Localization.CView_Shell.History.ClearTitle";
+        public const string ClearedStatus = "Localization.CView_Shell.History.ClearedStatus";
+        public const string CountFormat = "Localization.CView_Shell.History.CountFormat";
+        public const string EmptyHint = "Localization.CView_Shell.History.EmptyHint";
+        public const string EmptyTitle = "Localization.CView_Shell.History.EmptyTitle";
+        public const string FileGone = "Localization.CView_Shell.History.FileGone";
+        public const string KindLive = "Localization.CView_Shell.History.KindLive";
+        public const string KindLocal = "Localization.CView_Shell.History.KindLocal";
+        public const string LiveState = "Localization.CView_Shell.History.LiveState";
+        public const string Play = "Localization.CView_Shell.History.Play";
+        public const string Remove = "Localization.CView_Shell.History.Remove";
+        public const string Title = "Localization.CView_Shell.History.Title";
+        public const string TodayAt = "Localization.CView_Shell.History.TodayAt";
+        public const string WatchedPercent = "Localization.CView_Shell.History.WatchedPercent";
+        public const string YesterdayAt = "Localization.CView_Shell.History.YesterdayAt";
     }
     public static class Llm
     {
@@ -159,6 +201,7 @@ public static class Language
         public const string Exit = "Localization.CView_Shell.Menu.Exit";
         public const string File = "Localization.CView_Shell.Menu.File";
         public const string Help = "Localization.CView_Shell.Menu.Help";
+        public const string History = "Localization.CView_Shell.Menu.History";
         public const string LibraryManage = "Localization.CView_Shell.Menu.LibraryManage";
         public const string List = "Localization.CView_Shell.Menu.List";
         public const string OpenMedia = "Localization.CView_Shell.Menu.OpenMedia";
@@ -177,6 +220,7 @@ public static class Language
         public const string Gallery = "Localization.CView_Shell.Nav.Gallery";
         public const string Music = "Localization.CView_Shell.Nav.Music";
         public const string NetCinema = "Localization.CView_Shell.Nav.NetCinema";
+        public const string Profile = "Localization.CView_Shell.Nav.Profile";
         public const string Rescan = "Localization.CView_Shell.Nav.Rescan";
         public const string Resources = "Localization.CView_Shell.Nav.Resources";
         public const string SectionManage = "Localization.CView_Shell.Nav.SectionManage";
@@ -218,6 +262,25 @@ public static class Language
         public const string SubtitleOff = "Localization.CView_Shell.Player.SubtitleOff";
         public const string TimeshiftFormat = "Localization.CView_Shell.Player.TimeshiftFormat";
         public const string ToLive = "Localization.CView_Shell.Player.ToLive";
+    }
+    public static class Profile
+    {
+        public const string Preferences = "Localization.CView_Shell.Profile.Preferences";
+        public const string TileDownloads = "Localization.CView_Shell.Profile.TileDownloads";
+        public const string TileDownloadsSub = "Localization.CView_Shell.Profile.TileDownloadsSub";
+        public const string TileFavorites = "Localization.CView_Shell.Profile.TileFavorites";
+        public const string TileFavoritesSub = "Localization.CView_Shell.Profile.TileFavoritesSub";
+        public const string TileFollowing = "Localization.CView_Shell.Profile.TileFollowing";
+        public const string TileFollowingSub = "Localization.CView_Shell.Profile.TileFollowingSub";
+        public const string TileGo = "Localization.CView_Shell.Profile.TileGo";
+        public const string TileHistory = "Localization.CView_Shell.Profile.TileHistory";
+        public const string TileHistorySub = "Localization.CView_Shell.Profile.TileHistorySub";
+        public const string TilePlaylist = "Localization.CView_Shell.Profile.TilePlaylist";
+        public const string TilePlaylistSub = "Localization.CView_Shell.Profile.TilePlaylistSub";
+        public const string TileSettings = "Localization.CView_Shell.Profile.TileSettings";
+        public const string TileSettingsSub = "Localization.CView_Shell.Profile.TileSettingsSub";
+        public const string UserName = "Localization.CView_Shell.Profile.UserName";
+        public const string UserSubtitle = "Localization.CView_Shell.Profile.UserSubtitle";
     }
     public static class Search
     {

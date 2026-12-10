@@ -29,6 +29,22 @@
         {
             <SourcesView Vm="Vm.Sources" />
         }
+        else if (Vm is { ShowHistory: true })
+        {
+            <HistoryView Vm="Vm.HistoryPage" />
+        }
+        else if (Vm is { ShowFavorites: true })
+        {
+            <CollectionsView Vm="Vm.Favorites" />
+        }
+        else if (Vm is { ShowFollowing: true })
+        {
+            <CollectionsView Vm="Vm.Following" Following="true" />
+        }
+        else if (Vm is { ShowProfile: true })
+        {
+            <ProfileView Vm="Vm" />
+        }
         else if (Vm is { ShowCinema: true })
         {
             <CinemaView Vm="Vm.CinemaModule" />
