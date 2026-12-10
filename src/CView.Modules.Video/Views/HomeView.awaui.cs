@@ -21,8 +21,7 @@ public partial class HomeView
         set
         {
             if (ReferenceEquals(_vm, value)) return;
-            DetachModules();
-            _vmBind?.Dispose();
+            DetachVm();
             _vm = value;
             if (IsMounted) BindVm();
             Invalidate();
@@ -42,10 +41,16 @@ public partial class HomeView
 
     protected override void OnUnmount()
     {
+        DetachVm();
+        base.OnUnmount();
+    }
+
+    private void DetachVm()
+    {
         DetachModules();
+        if (_vm is not null) _vm.PropertyChanged -= OnShellPropertyChanged;
         _vmBind?.Dispose();
         _vmBind = null;
-        base.OnUnmount();
     }
 
     private void BindVm()
