@@ -1,21 +1,23 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- AwAUI 全家桶统一版本:升级时只改这一处 -->
+    <AwAUIVersion>0.1.6</AwAUIVersion>
   </PropertyGroup>
   <ItemGroup>
-    <!-- AwAUI 0.1.5:纯 C# 自绘 UI 引擎(.awaui 声明式组件 + CSS/Tailwind + shadcn/ui + Media 子系统) -->
-    <PackageVersion Include="AwAUI" Version="0.1.5" />
-    <PackageVersion Include="AwAUI.Desktop.Windows" Version="0.1.5" />
-    <PackageVersion Include="AwAUI.Markup" Version="0.1.5" />
-    <PackageVersion Include="AwAUI.Shadcn" Version="0.1.5" />
-    <PackageVersion Include="AwAUI.Tailwind" Version="0.1.5" />
-    <PackageVersion Include="AwAUI.Media" Version="0.1.5" />
-    <PackageVersion Include="AwAUI.Media.Desktop" Version="0.1.5" />
-    <PackageVersion Include="AwAUI.Media.Win32" Version="0.1.5" />
-    <PackageVersion Include="AwAUI.Win32" Version="0.1.5" />
-    <PackageVersion Include="AwAUI.Icons.Lucide" Version="0.1.5" />
-    <PackageVersion Include="AwAUI.Controls.DataGrid" Version="0.1.5" />
-    <PackageVersion Include="AwAUI.Headless" Version="0.1.5" />
+    <!-- AwAUI:纯 C# 自绘 UI 引擎(.awaui 声明式组件 + CSS/Tailwind + shadcn/ui + Media 子系统),版本统一取 $(AwAUIVersion) -->
+    <PackageVersion Include="AwAUI" Version="$(AwAUIVersion)" />
+    <PackageVersion Include="AwAUI.Desktop.Windows" Version="$(AwAUIVersion)" />
+    <PackageVersion Include="AwAUI.Markup" Version="$(AwAUIVersion)" />
+    <PackageVersion Include="AwAUI.Shadcn" Version="$(AwAUIVersion)" />
+    <PackageVersion Include="AwAUI.Tailwind" Version="$(AwAUIVersion)" />
+    <PackageVersion Include="AwAUI.Media" Version="$(AwAUIVersion)" />
+    <PackageVersion Include="AwAUI.Media.Desktop" Version="$(AwAUIVersion)" />
+    <PackageVersion Include="AwAUI.Media.Win32" Version="$(AwAUIVersion)" />
+    <PackageVersion Include="AwAUI.Win32" Version="$(AwAUIVersion)" />
+    <PackageVersion Include="AwAUI.Icons.Lucide" Version="$(AwAUIVersion)" />
+    <PackageVersion Include="AwAUI.Controls.DataGrid" Version="$(AwAUIVersion)" />
+    <PackageVersion Include="AwAUI.Headless" Version="$(AwAUIVersion)" />
     <!-- MVVM 与宿主 -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
