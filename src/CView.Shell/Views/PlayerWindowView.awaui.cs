@@ -35,46 +35,38 @@ public partial class PlayerWindowView
 
     private PlayerViewModel? _vm => Vm;
 
-    /// <summary>窗口就绪后由宿主回填:挂会话、起播、订阅与节拍器都在这里。</summary>
-    public void OnHostAttached(Window window)
-    {
-        _window = window;
-        HookSession(Vm?.Session);
-        if (Vm is { } vm)
-        {
-            vm.Open(vm.Source);
-            vm.RefreshFromPlayer();
-        }
-
-        AwUi.Post(() => _rootRef.Current?.Focus());
-        _ticker = new System.Threading.Timer(_ => AwUi.Post(Tick), null, 500, 500);
-    }
-
-    /// <summary>窗口关闭后由宿主调用:停节拍器、解绑、落进度、释放会话。</summary>
-    public void Dispose()
-    {
-        _ticker?.Dispose();
-        _ticker = null;
-        UnhookSession();
-        if (Vm is { } vm)
-        {
-            vm.Persist?.Invoke(vm.Session.TimeMs, vm.Session.LengthMs);
-            vm.Stop();
-            vm.Session.Dispose();
-        }
-    }
+    /// <summary>
+    /// 内嵌模式(腾讯视频节奏):播放器直接长在主窗内容区,不弹独立窗。
+    /// 挂载即起播,卸载即落进度/停会话;关闭动作经 VM 的 Close 命令交壳层收层。
+    /// </summary>
+    public bool Embedded { get; set; }
 
     protected override void OnMount()
     {
         _vmBind = VmBinder.Attach(Vm, Invalidate);
         if (Vm is { } vm)
         {
-            vm.RequestClose += OnVmRequestClose;
             vm.RequestPipToggle += OnVmPipToggle;
             vm.SessionReplaced += OnSessionReplaced;
             vm.PropertyChanged += OnVmPropertyChanged;
             BindSessionFrom(vm);
         }
+
+        if (Embedded)
+        {
+            // 主窗即宿主(全屏/焦点仍可用);起播、订阅与节拍器在这里。
+            _window = Root?.Host?.TopLevel;
+            HookSession(Vm?.Session);
+            if (Vm is { } player)
+            {
+                player.Open(player.Source);
+                player.RefreshFromPlayer();
+            }
+
+            AwUi.Post(() => _rootRef.Current?.Focus());
+            _ticker = new System.Threading.Timer(_ => AwUi.Post(Tick), null, 500, 500);
+        }
+
         base.OnMount();
     }
 
@@ -82,11 +74,22 @@ public partial class PlayerWindowView
     {
         if (Vm is { } vm)
         {
-            vm.RequestClose -= OnVmRequestClose;
             vm.RequestPipToggle -= OnVmPipToggle;
             vm.SessionReplaced -= OnSessionReplaced;
             vm.PropertyChanged -= OnVmPropertyChanged;
         }
+
+        // 卸载即收尾:停节拍器、解绑、落进度、释放会话(内嵌层的关闭语义)。
+        _ticker?.Dispose();
+        _ticker = null;
+        UnhookSession();
+        if (Embedded && Vm is { } player)
+        {
+            player.Persist?.Invoke(player.Session.TimeMs, player.Session.LengthMs);
+            player.Stop();
+            player.Session.Dispose();
+        }
+
         _vmBind?.Dispose();
         _vmBind = null;
         base.OnUnmount();
@@ -160,6 +163,8 @@ public partial class PlayerWindowView
                 return;
             }
 
+            // 网络源死链(VLC 也打不开)在这里可见化:顶部状态提示,不再黑屏无声。
+            vm.StatusHint = Tr.R(Lang.Player.PlaybackFailedHint);
             System.Diagnostics.Trace.WriteLine($"[CView] 播放失败({vm.Session.EngineName}):{message}");
         });
     }
@@ -220,7 +225,8 @@ public partial class PlayerWindowView
                 e.PreventDefault();
                 break;
             case "Escape":
-                _window?.Close();
+                Vm.CloseCommand.Execute(null); // 经 VM 交壳层收内嵌层
+                e.PreventDefault();
                 break;
             default:
                 break;
@@ -259,8 +265,6 @@ public partial class PlayerWindowView
         }
     }
 
-    private void OnVmRequestClose(object? sender, EventArgs e) => _window?.Close();
-
     private void OnVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(PlayerViewModel.LyricCurrentIndex))
@@ -275,13 +279,13 @@ public partial class PlayerWindowView
         // 滚动定位待 ScrollController 接入(歌词行数有限,初版接受不自动居中)。
     }
 
-    // —— 画中画:置顶迷你窗;退出还原尺寸与状态 ——
+    // —— 画中画:置顶迷你窗;退出还原尺寸与状态(内嵌模式不提供,避免缩放主窗) ——
 
     private void OnVmPipToggle(object? sender, EventArgs e) => AwUi.Post(TogglePip);
 
     private void TogglePip()
     {
-        if (_window is not { } window || Vm is not { } vm)
+        if (Embedded || _window is not { } window || Vm is not { } vm)
         {
             return;
         }

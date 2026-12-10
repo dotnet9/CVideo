@@ -6,6 +6,7 @@ using CView.Content.Resources;
 using CView.Infrastructure.Interop;
 using CView.Infrastructure.Resources;
 using CView.Playback.Engine;
+using CView.Shell.ViewModels;
 using CView.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -551,6 +552,9 @@ public partial class ResourceViewModel : ObservableObject
 
     /// <summary>下载队列(壳层注入;CMS 站点分集是直链可离线)。</summary>
     public CView.Infrastructure.Downloads.DownloadService? Downloads { get; set; }
+
+    /// <summary>内嵌播放层入口(壳层注入):模块自建会话后送进主窗播放,不再弹独立窗。</summary>
+    public Action<PlayerViewModel>? OpenPlayer { get; set; }
 
     /// <summary>下载一集:入下载队列串行落盘;队列不在(没开库)时提示。</summary>
     public void DownloadEpisode(ResourceEpisode episode)

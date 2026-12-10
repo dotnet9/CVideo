@@ -183,8 +183,6 @@ public partial class ShellViewModel : ObservableObject
         Title = string.IsNullOrWhiteSpace(product.ChineseName) ? product.Brand : product.ChineseName;
         RebuildChannels();
         ActiveChannel = Channels.FirstOrDefault(c => ChannelModule(c.Key) == CurrentModule)?.Key ?? string.Empty;
-        // 菜单「播放/暂停」要拿到最近一次就绪的播放器;这里顺手记引用,命令执行交给播放器 VM 自身容错。
-        PlayerReady += (_, player) => CurrentPlayer = player;
         Sources = new SourcesViewModel(this);
         HistoryPage = new HistoryViewModel(this);
         Favorites = new CollectionsViewModel(this, following: false);
@@ -195,6 +193,44 @@ public partial class ShellViewModel : ObservableObject
 
     /// <summary>最近一次就绪的播放器会话(菜单「播放/暂停」用;新会话就绪即覆盖)。</summary>
     public PlayerViewModel? CurrentPlayer { get; private set; }
+
+    // —— 内嵌播放层(腾讯视频节奏:不弹独立窗,播放器占满内容区,导航/关闭即收回) ——
+
+    /// <summary>内嵌播放层展开中;收起即停(进度在视图卸载时落盘)。</summary>
+    [ObservableProperty]
+    public partial bool IsPlayerOpen { get; set; }
+
+    /// <summary>当前内嵌播放的会话;模板按它 @key 重建播放器视图。</summary>
+    [ObservableProperty]
+    public partial PlayerViewModel? ActivePlayer { get; set; }
+
+    partial void OnActivePlayerChanged(PlayerViewModel? value)
+    {
+        if (CurrentPlayer is not null)
+        {
+            CurrentPlayer.RequestClose -= OnPlayerRequestClose;
+        }
+
+        CurrentPlayer = value;
+        if (value is not null)
+        {
+            value.RequestClose += OnPlayerRequestClose;
+        }
+    }
+
+    /// <summary>播放器内部请求关闭(关闭钮/Esc/播完自动关)→ 收起内嵌层。</summary>
+    private void OnPlayerRequestClose(object? sender, EventArgs e) => ClosePlayer();
+
+    /// <summary>收起内嵌播放层;会话的进度落盘与释放在播放视图卸载时完成。</summary>
+    public void ClosePlayer() => IsPlayerOpen = false;
+
+    /// <summary>外部(模块视图自建会话,如网络源带防盗链头)把就绪播放器送进内嵌层。</summary>
+    public void OpenEmbeddedPlayer(PlayerViewModel player)
+    {
+        ActivePlayer = player;
+        IsPlayerOpen = true;
+        PlayerReady?.Invoke(this, player);
+    }
 
     /// <summary>菜单/快捷键「播放/暂停」:作用于当前播放器;没有播放器时静默。</summary>
     public void TogglePlayCurrent() => CurrentPlayer?.ToggleCommand.Execute(null);
@@ -734,6 +770,12 @@ public partial class ShellViewModel : ObservableObject
     /// <summary>切模块;没开库提示;模块开关在设置里控制;产品钩子先行。壳级工具页要开库(数据随库),但不吃模块开关。</summary>
     public async Task NavigateToAsync(string module)
     {
+        if (IsPlayerOpen)
+        {
+            // 腾讯视频节奏:导航即收起内嵌播放层(进度在播放视图卸载时落盘)。
+            ClosePlayer();
+        }
+
         var isAlwaysOpen = module is "gallery" or "settings";
         if (!isAlwaysOpen && _session is null)
         {
@@ -945,14 +987,14 @@ public partial class ShellViewModel : ObservableObject
             }, forceVlc);
     }
 
-    /// <summary>起播收尾:路由选内核后发 PlayerReady(await 后回到 UI 上下文)。</summary>
+    /// <summary>起播收尾:路由选内核后展开内嵌播放层(PlayerReady 仅供兼容监听)。</summary>
     private async Task OpenLocalAsync(string title, Uri source, long resume,
         Action<long, long>? persist, bool forceVlc = false)
     {
         var player = await PlayerViewModel.CreateAsync(
             title, source, resume, persist, forceVlc: forceVlc,
             introAutoSkip: Settings.Load().IntroAutoSkip);
-        PlayerReady?.Invoke(this, player);
+        OpenEmbeddedPlayer(player);
     }
 
     /// <summary>直播电视起播:固定 libvlc(MF 不接 HLS),时移版播放器,不落播放进度。
@@ -977,7 +1019,7 @@ public partial class ShellViewModel : ObservableObject
             player.AttachLiveReopen(() => OpenLiveTvAsync(title, alternateUrls[0], rest));
         }
 
-        PlayerReady?.Invoke(this, player);
+        OpenEmbeddedPlayer(player);
     }
 
     /// <summary>菜单「打开媒体文件」:选一个视频文件直接起播(不落库,进度照常续记)。</summary>

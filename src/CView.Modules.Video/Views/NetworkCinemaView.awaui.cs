@@ -415,10 +415,10 @@ public partial class NetworkCinemaView
     void OnWebPlayRequested(object? sender, (string Title, Uri Url, IReadOnlyDictionary<string, string> Headers) request) =>
         _ = OpenWebPlayerAsync(request.Title, request.Url, request.Headers);
 
-    /// <summary>CMS 分集播放:进度回写 + 自动连播(设置直读)。</summary>
+    /// <summary>CMS 分集播放:进度回写 + 自动连播(设置直读)。播放进主窗内嵌层,不再弹独立窗。</summary>
     private async Task OpenPlayerAsync(string title, Uri source, string progressKey)
     {
-        if (_vm is not { } vm || Root?.Host?.TopLevel is not { } owner)
+        if (_vm is not { } vm)
         {
             return;
         }
@@ -432,40 +432,19 @@ public partial class NetworkCinemaView
             player.AttachNext(next.Title, next.Play);
         }
 
-        ShowPlayerWindow(owner, player);
+        vm.OpenPlayer?.Invoke(player);
     }
 
-    /// <summary>网页源播放窗口:带请求头起播(进度暂不落库,网页源键与 CMS 不同构)。</summary>
+    /// <summary>网页源播放:带请求头起播(进度暂不落库,网页源键与 CMS 不同构)。同样进主窗内嵌层。</summary>
     private async Task OpenWebPlayerAsync(string title, Uri source,
         IReadOnlyDictionary<string, string> headers)
     {
-        if (Root?.Host?.TopLevel is not { } owner)
+        if (_vm is not { } vm)
         {
             return;
         }
 
         var player = await PlayerViewModel.CreateAsync(title, source, forceVlc: true, headers: headers);
-        ShowPlayerWindow(owner, player);
-    }
-
-    /// <summary>弹模态播放窗(壳层同规格);关窗释放播放视图。</summary>
-    void ShowPlayerWindow(Window owner, PlayerViewModel player)
-    {
-        var view = new PlayerWindowView { Vm = player };
-        var window = new Window(new WindowOptions
-        {
-            Title = player.Title,
-            Size = new Size(1120, 700),
-            Owner = owner.Host?.Window,
-            IsModal = true,
-            StartupLocation = WindowStartupLocation.CenterOwner,
-            ShowInTaskbar = false,
-        })
-        {
-            Content = view,
-        };
-        window.Closed += _ => view.Dispose();
-        window.Show();
-        view.OnHostAttached(window);
+        vm.OpenPlayer?.Invoke(player);
     }
 }

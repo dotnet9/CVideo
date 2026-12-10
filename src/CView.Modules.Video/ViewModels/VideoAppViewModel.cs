@@ -179,12 +179,14 @@ public partial class VideoAppViewModel : ShellViewModel
         ResourceModule = new ResourceViewModel(session.Resources, _playerFactory, session.NetworkCinema)
         {
             Downloads = session.Downloads,
+            OpenPlayer = OpenEmbeddedPlayer,
         };
         NetworkCinemaModule = new NetworkCinemaViewModel(
             session.NetworkCinema, session.Resources, _settings, session.Playback)
         {
             PlayerFactory = _playerFactory,
             Downloads = session.Downloads,
+            OpenPlayer = OpenEmbeddedPlayer,
         };
         NetworkCinemaModule.BuildCategories();
         NetworkCinemaModule.Reload();

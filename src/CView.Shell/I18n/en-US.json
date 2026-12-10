@@ -174,7 +174,8 @@
         "SkipIntro": "⏭ Skip Intro",
         "NextEpisode": "⏭ Next Episode",
         "EqOff": "EQ: Off",
-        "EqFormat": "EQ: {0}"
+        "EqFormat": "EQ: {0}",
+        "PlaybackFailedHint": "Playback failed on this link — try another line or episode"
       },
       "Welcome": {
         "WizardHint": "Pick the modules you need; you can park or restore them anytime in Settings.",

@@ -284,6 +284,7 @@ public static class Language
         public const string NoLiveWindowHint = "Localization.CView_Shell.Player.NoLiveWindowHint";
         public const string PipEnter = "Localization.CView_Shell.Player.PipEnter";
         public const string PipExit = "Localization.CView_Shell.Player.PipExit";
+        public const string PlaybackFailedHint = "Localization.CView_Shell.Player.PlaybackFailedHint";
         public const string ShiftBackHint = "Localization.CView_Shell.Player.ShiftBackHint";
         public const string SkipIntro = "Localization.CView_Shell.Player.SkipIntro";
         public const string Subtitle = "Localization.CView_Shell.Player.Subtitle";

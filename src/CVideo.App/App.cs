@@ -47,6 +47,7 @@ public sealed class App : Application
                 MinWidth = 960,
                 MinHeight = 600,
                 Decorations = WindowDecorations.None,
+                Icon = LoadAppIcon(),
             })
             {
                 Content = new Views.ProductShellView
@@ -85,5 +86,24 @@ public sealed class App : Application
             sp.GetRequiredService<SettingsStore>()));
 
         return builder.Build();
+    }
+
+    /// <summary>应用图标:随包 Assets/logo.png(csproj 已暂存),Win32 后端同步到原生标题栏与任务栏;缺文件返回 null 走系统默认。</summary>
+    private static AwAUI.Graphics.Bitmap? LoadAppIcon()
+    {
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "logo.png");
+        if (!File.Exists(iconPath))
+        {
+            return null;
+        }
+
+        try
+        {
+            return AwAUI.Imaging.ImageDecoder.Decode(File.ReadAllBytes(iconPath));
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 }

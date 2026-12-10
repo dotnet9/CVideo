@@ -12,6 +12,7 @@ using CView.Infrastructure.Playback;
 using CView.Infrastructure.Platform;
 using CView.Infrastructure.Resources;
 using CView.Playback.Engine;
+using CView.Shell.ViewModels;
 using CView.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -689,6 +690,9 @@ public partial class NetworkCinemaViewModel : ObservableObject
 
     /// <summary>下载队列(壳层注入;CMS 分集是直链可离线,网页源分集是页面链不提供)。</summary>
     public CView.Infrastructure.Downloads.DownloadService? Downloads { get; set; }
+
+    /// <summary>内嵌播放层入口(壳层注入):模块自建会话后送进主窗播放,不再弹独立窗。</summary>
+    public Action<PlayerViewModel>? OpenPlayer { get; set; }
 
     /// <summary>下载一集:入下载队列串行落盘;队列不在(没开库)时提示。</summary>
     public void DownloadEpisode(NCEpisodeItem episode)

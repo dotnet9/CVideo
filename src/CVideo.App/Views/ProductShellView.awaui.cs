@@ -19,8 +19,6 @@ namespace CVideo.App.Views;
 public partial class ProductShellView
 {
     private IDisposable? _vmBind;
-    private Window? _playerWindow;
-    private PlayerWindowView? _playerView;
 
     public VideoAppViewModel? Vm { get; set; }
 
@@ -29,7 +27,6 @@ public partial class ProductShellView
         _vmBind = VmBinder.Attach(Vm, Invalidate);
         if (Vm is ShellViewModel shell)
         {
-            shell.PlayerReady += OnPlayerReady;
             shell.RequestWelcome += (_, _) => ShowWelcome();
             // 亮暗偏好套到本窗口根(shadcn 变量切换);启动即刻按设置定外观。
             shell.Appearance.BindApply(isDark =>
@@ -52,7 +49,6 @@ public partial class ProductShellView
         _vmBind = null;
         if (Vm is ShellViewModel shell)
         {
-            shell.PlayerReady -= OnPlayerReady;
             shell.RequestWelcome -= (_, _) => ShowWelcome();
         }
         base.OnUnmount();
@@ -80,44 +76,6 @@ public partial class ProductShellView
         if (!shell.HasLibrary)
         {
             ShowWelcome();
-        }
-    }
-
-    /// <summary>播放器就绪:弹模态播放窗,关闭后刷影院续看进度。</summary>
-    private void OnPlayerReady(object? sender, PlayerViewModel player)
-    {
-        if (Root?.Host?.TopLevel is not { } owner)
-        {
-            return;
-        }
-
-        _playerView = new PlayerWindowView { Vm = player };
-        _playerWindow = new Window(new WindowOptions
-        {
-            Title = player.Title,
-            Size = new Size(1120, 700),
-            Owner = owner.Host?.Window,
-            IsModal = true,
-            StartupLocation = WindowStartupLocation.CenterOwner,
-            ShowInTaskbar = false,
-        })
-        {
-            Content = _playerView,
-        };
-        _playerWindow.Closed += OnPlayerWindowClosed;
-        _playerWindow.Show();
-        _playerView.OnHostAttached(_playerWindow);
-    }
-
-    private void OnPlayerWindowClosed(Window window)
-    {
-        window.Closed -= OnPlayerWindowClosed;
-        _playerView?.Dispose();
-        _playerView = null;
-        _playerWindow = null;
-        if (Vm is VideoAppViewModel typed)
-        {
-            typed.CinemaModule?.RefreshProgress();
         }
     }
 

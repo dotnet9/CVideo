@@ -174,7 +174,8 @@
         "SkipIntro": "⏭ 跳过片头",
         "NextEpisode": "⏭ 下一集",
         "EqOff": "音效:关闭",
-        "EqFormat": "音效:{0}"
+        "EqFormat": "音效:{0}",
+        "PlaybackFailedHint": "这条链接播放失败,可能已失效 —— 试试其他线路或选集"
       },
       "Welcome": {
         "WizardHint": "把需要的模块拾进来;之后随时能在设置里放下或拾回。",

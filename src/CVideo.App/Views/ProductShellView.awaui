@@ -10,7 +10,12 @@
     <ShellSidebarView Vm="Vm" />
 
     <div class="ps-content">
-        @if (Vm is { ShowSettings: true })
+        @if (Vm is { IsPlayerOpen: true, ActivePlayer: { } activePlayer })
+        {
+            @* 内嵌播放层(腾讯视频节奏):占满内容区,侧栏/频道条保留;@key 按会话重建,卸载即落进度 *@
+            <PlayerWindowView @key="activePlayer" Vm="activePlayer" Embedded="true" />
+        }
+        else if (Vm is { ShowSettings: true })
         {
             if (Vm is VideoAppViewModel videoVm)
             {
@@ -93,6 +98,8 @@
     width: 100%;
     height: 100%;
     background-color: var(--background);
+    /* 无边框窗(WS_POPUP)系统不画边:自绘 1px 描边对齐桌面窗口观感 */
+    border: 1px solid var(--border);
 }
 
 .ps-frame {

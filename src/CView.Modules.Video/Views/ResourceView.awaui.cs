@@ -292,37 +292,11 @@ public partial class ResourceView
 
     /// <summary>
     /// 分集播放:走共享播放器链路;m3u8 与不可直读的直链由路由落 libvlc,
-    /// mp4/mov 等直链在本机 Media Foundation 可解时走直读。
+    /// mp4/mov 等直链在本机 Media Foundation 可解时走直读。播放进主窗内嵌层,不再弹独立窗。
     /// </summary>
     private async Task OpenPlayerAsync(string title, Uri source)
     {
-        if (Root?.Host?.TopLevel is not { } owner)
-        {
-            return;
-        }
-
         var player = await PlayerViewModel.CreateAsync(title, source);
-        ShowPlayerWindow(owner, player);
-    }
-
-    /// <summary>弹模态播放窗(壳层同规格);关窗释放播放视图。</summary>
-    void ShowPlayerWindow(Window owner, PlayerViewModel player)
-    {
-        var view = new PlayerWindowView { Vm = player };
-        var window = new Window(new WindowOptions
-        {
-            Title = player.Title,
-            Size = new Size(1120, 700),
-            Owner = owner.Host?.Window,
-            IsModal = true,
-            StartupLocation = WindowStartupLocation.CenterOwner,
-            ShowInTaskbar = false,
-        })
-        {
-            Content = view,
-        };
-        window.Closed += _ => view.Dispose();
-        window.Show();
-        view.OnHostAttached(window);
+        _vm?.OpenPlayer?.Invoke(player);
     }
 }
