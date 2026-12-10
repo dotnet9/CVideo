@@ -78,6 +78,25 @@ public partial class VideoAppViewModel : ShellViewModel
             ? CinemaModule.TmdbApiKey
             : Settings.Load().TmdbApiKey;
 
+    /// <summary>首次开库即扫描用户选择的影片根目录,避免新库进入首页后一直是空白。</summary>
+    protected override async Task OnLibraryOpenedAsync()
+    {
+        if (CinemaModule is { } cinema && LibraryPath is { } root && Directory.Exists(root))
+        {
+            await cinema.ScanFolderAsync(root);
+        }
+    }
+
+    /// <summary>侧栏重新扫描:优先使用影院记住的影片根目录,否则回退当前库根目录。</summary>
+    public override async Task RescanAsync()
+    {
+        var root = CinemaModule?.MoviesRoot ?? LibraryPath;
+        if (CinemaModule is { } cinema && root is not null && Directory.Exists(root))
+        {
+            await cinema.ScanFolderAsync(root);
+        }
+    }
+
     /// <summary>导航前置钩子:进影院页时把影片目录增量导入一次。</summary>
     protected override async Task OnNavigateModuleAsync(string module)
     {
