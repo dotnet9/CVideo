@@ -22,6 +22,11 @@ public partial class HomeView
         }
     }
 
+    private Task OpenCinema() => _vm?.NavigateToAsync("cinema") ?? Task.CompletedTask;
+    private Task OpenNetworkCinema() => _vm?.NavigateToAsync("netcinema") ?? Task.CompletedTask;
+    private Task OpenResources() => _vm?.NavigateToAsync("resources") ?? Task.CompletedTask;
+    private Task OpenTv() => _vm?.NavigateToAsync("tv") ?? Task.CompletedTask;
+
     protected override void OnMount()
     {
         _vmBind = VmBinder.Attach(_vm, Invalidate);
