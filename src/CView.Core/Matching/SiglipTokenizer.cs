@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
 
-namespace CView.Core.Matching;
+namespace CVideo.Core.Matching;
 
 /// <summary>
 /// SigLIP 2 的 Gemma BPE 分词器(256k 词表):词表与合并规则是紧凑二进制,
