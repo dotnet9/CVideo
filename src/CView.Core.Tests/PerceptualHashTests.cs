@@ -1,8 +1,8 @@
-using CView.Core.Imaging;
+using CVideo.Core.Imaging;
 
 using Xunit;
 
-namespace CView.Core.Tests;
+namespace CVideo.Core.Tests;
 
 /// <summary>
 /// dHash 语义:9×8 灰度逐行水平比较,左&gt;右置位;平坦图全 0,
