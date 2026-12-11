@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace CView.Infrastructure.Interop;
+namespace CVideo.Infrastructure.Interop;
 
 /// <summary>
 /// 内置源清单的播种:随包清单(应用输出目录 Resources/Sources)在首次运行时复制到
@@ -71,7 +71,7 @@ public static class SourceSeeder
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         for (var i = 0; i < 8 && dir is not null; i++, dir = dir.Parent)
         {
-            if (File.Exists(Path.Combine(dir.FullName, "CView.slnx")))
+            if (File.Exists(Path.Combine(dir.FullName, "CVideo.slnx")))
             {
                 yield return Path.Combine(dir.FullName, "Resources", "Sources", fileName);
                 break;
