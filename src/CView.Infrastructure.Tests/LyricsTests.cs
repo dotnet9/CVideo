@@ -1,8 +1,8 @@
-using CView.Infrastructure.Music;
+using CVideo.Infrastructure.Music;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>
 /// 歌词解析与查找:多时间戳行展开、offset 全局偏移、乱序排序、空行/元数据行跳过;
@@ -10,7 +10,7 @@ namespace CView.Infrastructure.Tests;
 /// </summary>
 public sealed class LyricsTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "cview-lyrics-tests", Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "cvideo-lyrics-tests", Guid.NewGuid().ToString("N"));
 
     public void Dispose()
     {
