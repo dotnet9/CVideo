@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http;
 
-namespace CView.Content.WebCatalog;
+namespace CVideo.Content.WebCatalog;
 
 /// <summary>目录源请求失败:带 HTTP 状态码(0 = 网络不可达),地址失效类错误供上层换镜像重试。</summary>
 public sealed class CatalogHttpException(int status, string message) : Exception(message)
