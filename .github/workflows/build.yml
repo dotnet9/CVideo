@@ -24,10 +24,10 @@ jobs:
         run: pwsh tools/fetch-ffmpeg.ps1
 
       - name: Restore and build
-        run: dotnet build CView.slnx -c Release
+        run: dotnet build CVideo.slnx -c Release
 
       - name: Full automated tests
-        run: dotnet test CView.slnx -c Release --no-build
+        run: dotnet test CVideo.slnx -c Release --no-build
 
       - name: Logic checks
         run: dotnet run --project tests/CView.Checks -c Release
