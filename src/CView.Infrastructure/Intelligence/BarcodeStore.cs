@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>
 /// 码库:派生缓存库(DerivedCache.db)的 barcode 表,可随时重建;
