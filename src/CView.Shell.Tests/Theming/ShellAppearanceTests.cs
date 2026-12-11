@@ -1,7 +1,7 @@
-using CView.Shell.Theming;
+using CVideo.Shell.Theming;
 using Xunit;
 
-namespace CView.Shell.Tests.Theming;
+namespace CVideo.Shell.Tests.Theming;
 
 /// <summary>外观取值词表:设置文件/产品配置里的文本 ⇄ 深浅 bool,只认 light / dark 两种。</summary>
 public sealed class ShellAppearanceTests
