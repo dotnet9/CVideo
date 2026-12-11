@@ -1,7 +1,7 @@
-using CView.Infrastructure.Intelligence.Presets;
+using CVideo.Infrastructure.Intelligence.Presets;
 using Xunit;
 
-namespace CView.Infrastructure.Tests.Intelligence.Presets;
+namespace CVideo.Infrastructure.Tests.Intelligence.Presets;
 
 /// <summary>AI 服务预设目录:四家按点击循环的顺序排列;按当前接口地址认得出是哪一家,地址被手改过就认不出。</summary>
 public sealed class AiServicePresetsTests
