@@ -1,6 +1,6 @@
 using CodeWF.Toolkit.EventBus;
 
-namespace CView.Infrastructure.Messaging;
+namespace CVideo.Infrastructure.Messaging;
 
 /// <summary>
 /// 跨层打开条目事件:壳级聚合页(收藏/追剧/历史/下载)点开一条时广播,
