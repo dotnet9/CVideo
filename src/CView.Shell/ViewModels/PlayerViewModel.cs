@@ -1,12 +1,12 @@
-using CView.Playback;
-using CView.Playback.AwMedia;
+using CVideo.Playback;
+using CVideo.Playback.AwMedia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.Input;
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.ViewModels;
+namespace CVideo.Shell.ViewModels;
 
 /// <summary>
 /// 播放窗口状态:进度条拖跳、±10 秒步进、倍速循环、音轨切换与画面比例;
@@ -447,7 +447,7 @@ public partial class PlayerViewModel : ObservableObject
         }
 
         _openingStallHandled = true;
-        System.Diagnostics.Trace.WriteLine($"[CView] 直读内核 Opening 卡死({_session.EngineName}),自动换 libvlc 重开。");
+        System.Diagnostics.Trace.WriteLine($"[CVideo] 直读内核 Opening 卡死({_session.EngineName}),自动换 libvlc 重开。");
         ReplaceSessionWithVlc();
     }
 
@@ -468,7 +468,7 @@ public partial class PlayerViewModel : ObservableObject
     private void TickIntroSkip(long timeMs, long lengthMs)
     {
         if (!_introAnalysisStarted && Source.IsFile && !IsLive && lengthMs > 60_000
-            && CView.Playback.Ffmpeg.FfmpegPaths.Resolve() is { } paths)
+            && CVideo.Playback.Ffmpeg.FfmpegPaths.Resolve() is { } paths)
         {
             _introAnalysisStarted = true;
             _introCts = new CancellationTokenSource();
@@ -478,7 +478,7 @@ public partial class PlayerViewModel : ObservableObject
             {
                 try
                 {
-                    var result = await CView.Playback.Ffmpeg.IntroSkipper.AnalyzeAsync(
+                    var result = await CVideo.Playback.Ffmpeg.IntroSkipper.AnalyzeAsync(
                         paths, mediaPath, lengthMs / 1000.0, cts.Token);
                     if (result?.IntroEnd is { } end)
                     {
@@ -527,7 +527,7 @@ public partial class PlayerViewModel : ObservableObject
         }
 
         _subtitleAutoSelected = true;
-        if (CView.Playback.Subtitles.SubtitlePreference.Pick(names) is { } index)
+        if (CVideo.Playback.Subtitles.SubtitlePreference.Pick(names) is { } index)
         {
             _subtitleIndex = index;
             var name = _session.SelectSubtitleTrack(index);
@@ -663,7 +663,7 @@ public partial class PlayerViewModel : ObservableObject
                 {
                     try
                     {
-                        return CView.Infrastructure.Music.LyricsLookup.Find(path);
+                        return CVideo.Infrastructure.Music.LyricsLookup.Find(path);
                     }
                     catch (Exception)
                     {
@@ -675,7 +675,7 @@ public partial class PlayerViewModel : ObservableObject
             {
                 // 在线歌:宿主注入的 LRC/纯文本,不走文件查找。
                 _lyricsLoaded = true;
-                ApplyLyrics(CView.Infrastructure.Music.LyricsLookup.FindByText(external));
+                ApplyLyrics(CVideo.Infrastructure.Music.LyricsLookup.FindByText(external));
             }
         }
 
@@ -718,7 +718,7 @@ public partial class PlayerViewModel : ObservableObject
     }
 
     /// <summary>歌词行装载(本地查找与在线注入共用;空歌词静默)。</summary>
-    private void ApplyLyrics(CView.Infrastructure.Music.LyricsLookup.Lyrics? lyrics)
+    private void ApplyLyrics(CVideo.Infrastructure.Music.LyricsLookup.Lyrics? lyrics)
     {
         if (lyrics is null || lyrics.Lines.Count == 0)
         {
