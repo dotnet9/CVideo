@@ -10,8 +10,8 @@ var failures = 0;
 
 var projects = new[]
 {
-    "src/CView.Shell/Localization",
-    "src/CView.Modules.Video/Localization",
+    "src/CVideo.Shell/Localization",
+    "src/CVideo.Modules.Video/Localization",
 };
 
 foreach (var dir in projects)
@@ -58,12 +58,12 @@ return failures > 0 ? 1 : 0;
 static string FindRepoRoot()
 {
     var dir = new DirectoryInfo(AppContext.BaseDirectory);
-    while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CView.slnx")))
+    while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CVideo.slnx")))
     {
         dir = dir.Parent;
     }
 
-    return dir?.FullName ?? throw new DirectoryNotFoundException("找不到仓库根(CView.slnx)。");
+    return dir?.FullName ?? throw new DirectoryNotFoundException("找不到仓库根(CVideo.slnx)。");
 }
 
 static string Generate(string enJsonPath, string ns, string prefix)
