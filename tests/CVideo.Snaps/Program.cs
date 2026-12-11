@@ -6,26 +6,26 @@ using AwAUI.Platform;
 using AwAUI.Render;
 using AwAUI.Shadcn;
 using AwAUI.UI;
-using CView.Infrastructure.Data;
-using CView.Infrastructure.Intelligence;
-using CView.Infrastructure.Library;
-using CView.Infrastructure.Platform;
-using CView.Modules.Video.ViewModels;
-using CView.Playback.Engine;
-using CView.Shell;
-using CView.Snaps;
-using CView.Shell.ViewModels;
-using CView.Shell.ViewModels.Ai;
+using CVideo.Infrastructure.Data;
+using CVideo.Infrastructure.Intelligence;
+using CVideo.Infrastructure.Library;
+using CVideo.Infrastructure.Platform;
+using CVideo.Modules.Video.ViewModels;
+using CVideo.Playback.Engine;
+using CVideo.Shell;
+using CVideo.Snaps;
+using CVideo.Shell.ViewModels;
+using CVideo.Shell.ViewModels.Ai;
 
 // 界面快照(AwAUI.Headless):无头渲染各模块视图为 PNG + AI 能力边界断言。
-// 用法:dotnet run --project tests/CView.Snaps -- [输出目录]
+// 用法:dotnet run --project tests/CVideo.Snaps -- [输出目录]
 var outDir = args.FirstOrDefault(a => !a.StartsWith("--"))
-    ?? Path.Combine(Path.GetTempPath(), "cview-snaps");
+    ?? Path.Combine(Path.GetTempPath(), "cvideo-snaps");
 Directory.CreateDirectory(outDir);
 AwUi.SetDispatcher(null); // 无头环境:AwUi.Post 同步执行,宿主调度器在 HostConfiguring 里再注入
 ShellProgram.InitializeLocalization(); // 必须在任何 VM 构造之前(VM 缓存构造期文案)
 
-var root = Path.Combine(Path.GetTempPath(), "cview-snaps-lib");
+var root = Path.Combine(Path.GetTempPath(), "cvideo-snaps-lib");
 if (Directory.Exists(root))
 {
     Directory.Delete(root, recursive: true);
@@ -54,7 +54,7 @@ UIRoot? snapsRoot = null;
 var platform = new HeadlessPlatform { DefaultScale = 1.0 };
 var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions
 {
-    Title = "CView.Snaps",
+    Title = "CVideo.Snaps",
     Size = new Size(1360, 860),
 });
 using var renderer = new SoftwareRenderBackend();
@@ -66,7 +66,7 @@ var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, tex
     HostConfiguring = host =>
     {
         host.Root.Clock = clock;
-        CView.Shell.Localization.LangBootstrap.Initialize();
+        CVideo.Shell.Localization.LangBootstrap.Initialize();
         ShadcnTheme.Register();
         ShellProgram.ApplyAccent(host.Root, SnapsProduct.Value.AccentHex);
         AwUi.SetDispatcher(host.Dispatcher);
@@ -138,7 +138,7 @@ failures += RunBoundaryChecks(report);
 
 File.WriteAllText(Path.Combine(outDir, "report.txt"), report.ToString());
 Console.WriteLine(report.ToString());
-Console.WriteLine(failures > 0 ? $"CView.Snaps:失败 {failures} 项" : "CView.Snaps:全部通过 ✓");
+Console.WriteLine(failures > 0 ? $"CVideo.Snaps:失败 {failures} 项" : "CVideo.Snaps:全部通过 ✓");
 return failures > 0 ? 1 : 0;
 
 static int Snap(HeadlessWindow window, string name, string outDir, StringBuilder report)
@@ -172,7 +172,7 @@ static void GenerateMovies(string root)
     }
 }
 
-static void SeedTv(CView.Infrastructure.TV.TVDatabase db, string root)
+static void SeedTv(CVideo.Infrastructure.TV.TVDatabase db, string root)
 {
     var groups = new[] { "香港", "台湾", "美国", "日本", "韩国", "英国", "法国", "德国", "意大利", "新加坡" };
     var lines = new List<string> { "#EXTM3U" };
@@ -208,7 +208,7 @@ static int RunBoundaryChecks(StringBuilder report)
     var names = AiToolCatalog.Build().Select(t => t.Def.Name).ToList();
     Check(names.Contains("ask_user"), "ask_user 已进目录");
 
-    var dir = Path.Combine(Path.GetTempPath(), "cview-boundary-" + Guid.NewGuid().ToString("N"));
+    var dir = Path.Combine(Path.GetTempPath(), "cvideo-boundary-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(dir);
     var settings = new SettingsStore(Path.Combine(dir, "settings.json"));
     var aiTools = new AiTools(new MetadataStore(new GalleryDatabase(dir)), dir);
