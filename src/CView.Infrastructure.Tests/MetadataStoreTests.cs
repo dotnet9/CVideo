@@ -1,9 +1,9 @@
-using CView.Core.Media;
-using CView.Infrastructure.Data;
+using CVideo.Core.Media;
+using CVideo.Infrastructure.Data;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>
 /// 元数据库语义:建表幂等(重复 Initialize 不炸)、资产往返含 EXIF 提纯列、
@@ -11,7 +11,7 @@ namespace CView.Infrastructure.Tests;
 /// </summary>
 public sealed class MetadataStoreTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "cview-store-tests", Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "cvideo-store-tests", Guid.NewGuid().ToString("N"));
     private readonly MetadataStore _store;
 
     public MetadataStoreTests()
