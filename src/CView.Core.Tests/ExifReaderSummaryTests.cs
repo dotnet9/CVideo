@@ -1,9 +1,9 @@
 using System.Buffers.Binary;
-using CView.Core.Media;
+using CVideo.Core.Media;
 
 using Xunit;
 
-namespace CView.Core.Tests;
+namespace CVideo.Core.Tests;
 
 /// <summary>
 /// EXIF 摘要解析:合成 JPEG(SOI+APP1「Exif\0\0」+TIFF)驱动,含 GPS IFD(度分秒+半球引用)。
