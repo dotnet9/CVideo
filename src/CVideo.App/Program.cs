@@ -1,6 +1,6 @@
 using AwAUI.Desktop;
 using AwAUI.Media.Desktop;
-using CView.Shell;
+using CVideo.Shell;
 using CVideo.App;
 
 namespace CVideo.App;
@@ -20,7 +20,7 @@ public static class Program
             .UseGpuRenderer(preferGpu)
             .UseDefaultTextEngine()
             // 桌面媒体组合根:显式注册 Windows MF 后端(Media.Desktop 元包的 lib 分支按 Linux 编译,
-    // 不得依赖其 RID 解析);VLC 由 CView.Playback 的 VlcMediaBackend 提供。
+    // 不得依赖其 RID 解析);VLC 由 CVideo.Playback 的 VlcMediaBackend 提供。
             .UseMedia(o => o.CustomBackend = new AwAUI.Media.Win32.Win32MediaBackend());
 
         if (withDevTools)
