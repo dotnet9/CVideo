@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace CView.Content.WebCatalog;
+namespace CVideo.Content.WebCatalog;
 
 /// <summary>
 /// 爱壹帆(iyf.tv)/Kubb 适配器。
