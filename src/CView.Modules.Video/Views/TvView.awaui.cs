@@ -1,17 +1,17 @@
 using AwAUI.Media;
 using AwAUI.Platform;
 using AwAUI.UI;
-using CView.Infrastructure.TV;
-using CView.Modules.Video.ViewModels;
-using CView.Playback;
-using CView.Playback.AwMedia;
-using CView.Shell;
-using CView.Shell.Ui;
+using CVideo.Infrastructure.TV;
+using CVideo.Modules.Video.ViewModels;
+using CVideo.Playback;
+using CVideo.Playback.AwMedia;
+using CVideo.Shell;
+using CVideo.Shell.Ui;
 
-using Lang = CView.Modules.Video.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Modules.Video.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Modules.Video.Views;
+namespace CVideo.Modules.Video.Views;
 
 /// <summary>
 /// 电视直播面板:导入列表、分组频道墙、数字键切台、回看与录制。
@@ -351,7 +351,7 @@ public partial class TvView
         try
         {
             var options = CatalogPickerOptions(Tr.R(Lang.Tv.ExportCatalogTitle));
-            options.SuggestedFileName = "cview-television.sources.json";
+            options.SuggestedFileName = "cvideo-television.sources.json";
             options.DefaultExtension = "json";
             var file = await storage.SaveFileAsync(options);
             if (file is not null)
