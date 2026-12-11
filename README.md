@@ -2,9 +2,9 @@
 
 中文名「包场」:整座影院只放给你一个人;slogan——**「整座影院,只放给你」**。品牌标识见 `brand/cvideo/`(白「C」取景弧家族,中心为播放键,绛紫 #6A48E8,由 `tools/make-product-icons` 生成)。
 
-本地优先的影视库:影院(本地影片扫描/文件名解析/剧集归组/TMDB 刮削/海报墙/NFO 导入导出/想看与追剧)、网络影院(CMS 源聚合/跨源归并/自动连播)、网络资源(苹果 CMS 站点聚合/演员页/关注)、网络电视(IPTV M3U 择线/XMLTV 节目单/多画面/时移/节目提醒/录制)、WebDAV/SMB/阿里云盘云播、AI 助手与 MCP 服务。C# + Avalonia + TKCode.Arc(视觉复刻拾光 CVideo 2.0),目标桌面(Windows / Linux / macOS)与移动端(Android / iOS)。
+本地优先的影视库:影院(本地影片扫描/文件名解析/剧集归组/TMDB 刮削/海报墙/NFO 导入导出/想看与追剧)、网络影院(CMS 源聚合/跨源归并/自动连播)、网络资源(苹果 CMS 站点聚合/演员页/关注)、网络电视(IPTV M3U 择线/XMLTV 节目单/多画面/时移/节目提醒/录制)、WebDAV/SMB/阿里云盘云播、AI 助手与 MCP 服务。C# + AwAUI + TKCode.Arc,目标桌面(Windows / Linux / macOS)与移动端(Android / iOS)。
 
-> 本仓原为「晰览 CVideo」三产品仓库(相纸 CVideoer / 包场 CVideo / 卡带 CMusic)中的包场,现已独立成仓:共享层(Core / Playback / Content / Infrastructure / Shell)随本仓分发,三个仓库互不引用、各自演进。名字/标题/slogan/配色/模块/端口/推荐模型的唯一权威源是 `brand/cvideo/product.json`(运行时 `ShellProductFileLoader` 加载,用户目录 `product.cvideo.json` 可覆盖);Android/iOS 桌面名由 `tools/sync-product-manifests.ps1` 从 product.json 盖章,勿手改。数据目录 `%LOCALAPPDATA%\CVideo`(设置文件 `settings.cvideo.json`),MCP 端口 17910,AI 工具面 = 影院/资源/电视 31 件。
+> 本仓是独立的 CVideo 产品仓库。共享层(Core / Playback / Content / Infrastructure / Shell)随本仓分发,工程命名、资源、配置和用户数据均以 CVideo 为准,不依赖其他产品仓库。名字/标题/slogan/配色/模块/端口/推荐模型的唯一权威源是 `brand/cvideo/product.json`(运行时 `ShellProductFileLoader` 加载,用户目录 `product.cvideo.json` 可覆盖);Android/iOS 桌面名由 `tools/sync-product-manifests.ps1` 从 product.json 盖章,勿手改。数据目录 `%LOCALAPPDATA%\CVideo`(设置文件 `settings.cvideo.json`),MCP 端口 17910,AI 工具面 = 影院/资源/电视 31 件。
 
 ## 分层
 
@@ -52,7 +52,7 @@ dotnet workload install ios                      # iOS 工作负载(Windows 仅�
 
 共享基座(原三产品共同沉淀,随本仓保留):
 
-- [x] M0 骨架:分层 / Arc 主题(视觉复刻拾光 CVideo 2.0)
+- [x] M0 骨架:分层 / Arc 主题(Arc 主题与品牌色)
 - [x] M2 播放内核:libvlc 引擎、ffmpeg 探针与直连判定、外挂字幕(srt/vtt/ass/ssa)
 - [x] M5 影院:本地影片扫描、文件名解析、剧集归组、TMDB 刮削、海报墙、继续观看
 - [x] M8 壳层:欢迎页 + 建库向导(模块可插拔)、设置页、播放器进度条/倍速/音轨/画面比例
