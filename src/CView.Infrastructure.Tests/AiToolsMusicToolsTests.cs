@@ -1,12 +1,12 @@
-using CView.Infrastructure.Data;
-using CView.Infrastructure.Intelligence;
-using CView.Infrastructure.Music;
-using CView.Infrastructure.Platform;
+using CVideo.Infrastructure.Data;
+using CVideo.Infrastructure.Intelligence;
+using CVideo.Infrastructure.Music;
+using CVideo.Infrastructure.Platform;
 using System.Text.Json;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>音乐 AI 工具(M93):歌单三件套与在线连播的分发行为、欢迎案例可达成性。</summary>
 public sealed class AiToolsMusicToolsTests : IDisposable
@@ -18,7 +18,7 @@ public sealed class AiToolsMusicToolsTests : IDisposable
 
     public AiToolsMusicToolsTests()
     {
-        _dir = Path.Combine(Path.GetTempPath(), $"cview-aitools-{Guid.NewGuid():N}");
+        _dir = Path.Combine(Path.GetTempPath(), $"cvideo-aitools-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_dir);
         _dbPath = Path.Combine(_dir, "library.db");
         _db = new MusicDatabase(_dbPath);
