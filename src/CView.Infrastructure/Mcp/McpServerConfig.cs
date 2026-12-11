@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace CView.Infrastructure.Mcp;
+namespace CVideo.Infrastructure.Mcp;
 
 /// <summary>
 /// MCP 服务端配置;持久化在设置文件里(McpEnabled/McpPort/McpToken/McpRequireConfirmation)。
@@ -29,7 +29,7 @@ public static class McpClientConfigBuilder
         {
             ["mcpServers"] = new Dictionary<string, object>
             {
-                ["cview"] = new Dictionary<string, object>
+                ["cvideo"] = new Dictionary<string, object>
                 {
                     ["url"] = endpoint,
                     ["headers"] = new Dictionary<string, string>
@@ -48,13 +48,13 @@ public static class McpClientConfigBuilder
             {
                 ["mcpServers"] = new Dictionary<string, object>
                 {
-                    ["cview"] = new Dictionary<string, object>
+                    ["cvideo"] = new Dictionary<string, object>
                     {
                         ["command"] = "python",
                         ["args"] = new[] { bridgeScriptPath, "--endpoint", endpoint },
                         ["env"] = new Dictionary<string, string>
                         {
-                            ["CVIEW_MCP_TOKEN"] = token,
+                            ["CVIDEO_MCP_TOKEN"] = token,
                         },
                     },
                 },
