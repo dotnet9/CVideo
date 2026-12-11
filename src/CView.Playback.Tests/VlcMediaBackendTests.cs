@@ -1,9 +1,9 @@
 using AwAUI.Media;
-using CView.Playback;
-using CView.Playback.AwMedia;
+using CVideo.Playback;
+using CVideo.Playback.AwMedia;
 using Xunit;
 
-namespace CView.Playback.Tests;
+namespace CVideo.Playback.Tests;
 
 /// <summary>libvlc 后端契约:直播识别(加大 network-caching 的依据)、能力位与均衡器面。</summary>
 public sealed class VlcMediaBackendTests
