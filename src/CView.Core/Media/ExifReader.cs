@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace CView.Core.Media;
+namespace CVideo.Core.Media;
 
 /// <summary>
 /// EXIF 摘要:拍摄时间 + 相机/镜头/曝光三要素 + GPS 坐标(信息面板展示用)。
