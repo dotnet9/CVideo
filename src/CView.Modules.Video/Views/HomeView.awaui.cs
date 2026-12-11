@@ -2,14 +2,14 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using AwAUI.Platform;
 using AwAUI.UI;
-using CView.Modules.Video.ViewModels;
-using CView.Shell;
-using CView.Shell.Ui;
+using CVideo.Modules.Video.ViewModels;
+using CVideo.Shell;
+using CVideo.Shell.Ui;
 
-using HomeLang = CView.Modules.Video.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using HomeLang = CVideo.Modules.Video.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Modules.Video.Views;
+namespace CVideo.Modules.Video.Views;
 
 /// <summary>CVideo 首页:hero 轮播(真实库条目,定时轮换)+ 快速入口 + 四类型分区行,数据全部来自已开媒体库。</summary>
 public partial class HomeView
