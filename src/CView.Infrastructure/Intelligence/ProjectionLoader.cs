@@ -3,7 +3,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>
 /// 视觉投影层加载:SigLIP 的共享空间 = 归一化(vision_projection(pooler_output))。
@@ -28,7 +28,7 @@ public static class ProjectionLoader
         }
 
         using var http = new HttpClient();
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("CView/0.1");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("CVideo/0.1");
 
         var tensors = await ReadTensorIndex(http, safetensorsUrl, cancellationToken).ConfigureAwait(false);
         if (tensors is not { } index
