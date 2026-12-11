@@ -1,9 +1,9 @@
 @using AwAUI.Shadcn
 @using AwAUI.Graphics
 @using AwAUI.Controls.Primitives
-@using CView.Modules.Video.ViewModels
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Modules.Video.Localization.Language
+@using CVideo.Modules.Video.ViewModels
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Modules.Video.Localization.Language
 
 @* 网络影院面板:CMS 源聚合海报墙、选源播放、关注与更新日历;网页源模式(封面带防盗链头)。 *@
 <div class="nc-root">
@@ -299,7 +299,7 @@
                                                     Class="nc-epdl"
                                                     @onclick="() => DownloadEpisode(episode)"
                                                     aria-label="@Tr.R(Lang.NC.DownloadEpisode)">
-                                                <Svg Document="@CViewIcons.Download" Class="cview-icon" />
+                                                <Svg Document="@CVideoIcons.Download" Class="cvideo-icon" />
                                             </Button>
                                         </div>
                                     }
