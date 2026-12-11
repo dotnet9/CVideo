@@ -211,8 +211,10 @@ public sealed class WebCatalogLiveSourceTests
     {
         Assert.False(mediaType is not null
             && (mediaType.Contains("text/html", StringComparison.OrdinalIgnoreCase)
-                || mediaType.Contains("application/json", StringComparison.OrdinalIgnoreCase)),
-            $"媒体地址实际返回网页或 JSON，而不是视频: {mediaType}; {url}");
+                || mediaType.Contains("application/json", StringComparison.OrdinalIgnoreCase)
+                || mediaType.Contains("text/plain", StringComparison.OrdinalIgnoreCase)
+                || mediaType.Contains("xml", StringComparison.OrdinalIgnoreCase)),
+            $"媒体地址实际返回网页、文本或 JSON，而不是视频: {mediaType}; {url}");
     }
 
     private static async Task AssertBodyHasBytesAsync(HttpResponseMessage response, string url)
@@ -221,5 +223,15 @@ public sealed class WebCatalogLiveSourceTests
         var buffer = new byte[1024];
         var read = await body.ReadAsync(buffer);
         Assert.True(read > 0, $"媒体地址返回空内容: {url}");
+
+        // 防止 CDN 把 200 错误页/风控提示伪装成媒体响应。
+        var prefix = System.Text.Encoding.UTF8.GetString(buffer, 0, read)
+            .TrimStart('\uFEFF', ' ', '\r', '\n', '\t');
+        Assert.False(prefix.StartsWith("<!doctype html", StringComparison.OrdinalIgnoreCase)
+            || prefix.StartsWith("<html", StringComparison.OrdinalIgnoreCase)
+            || prefix.StartsWith("{", StringComparison.Ordinal)
+            || prefix.StartsWith("访问受限", StringComparison.Ordinal)
+            || prefix.StartsWith("Access Denied", StringComparison.OrdinalIgnoreCase),
+            $"媒体地址返回了错误页面内容: {url}");
     }
 }
