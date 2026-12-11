@@ -82,6 +82,11 @@ public sealed class WebCatalogHttpContractTests
                     <li><a href="/dianying/123"><img src="/poster.jpg"></a>
                     <h2><a href="/dianying/123">测试电影</a></h2></li>
                     """);
+            if (request.Uri.AbsolutePath == "/dianying/123")
+                return Response(HttpStatusCode.OK, """
+                    <h1 class="product-title">测试电影</h1>
+                    <img src="/poster.jpg" class="thumb">
+                    """);
             if (request.Uri.AbsolutePath == "/source/")
                 return Response(HttpStatusCode.OK, "https://cdn.example/video.m3u8");
             return Response(HttpStatusCode.NotFound, "");
@@ -93,6 +98,9 @@ public sealed class WebCatalogHttpContractTests
         var page = await provider.ListAsync(Source, new WCCategory("dianying/1-0-0-0", "剧情"), 1);
         var item = Assert.Single(page.Items);
         Assert.Equal("测试电影", item.Title);
+        var detail = await provider.DetailAsync(Source, item.Id);
+        Assert.Equal("测试电影", detail.Item.Title);
+        Assert.Equal("https://catalog.example/poster.jpg", detail.Item.CoverUrl);
 
         var stream = await provider.StreamAsync(Source, new WCEpisode(1, "fofo://play/sid-7", "第1集"));
         Assert.Equal("https://cdn.example/video.m3u8", stream.Url);
@@ -104,6 +112,11 @@ public sealed class WebCatalogHttpContractTests
                 Assert.Equal(HttpMethod.Get, request.Method);
                 Assert.Equal("/dianying/1-0-0-0", request.Uri.AbsolutePath);
                 Assert.Equal(Source.Referer, request.Headers["Referer"]);
+            },
+            request =>
+            {
+                Assert.Equal(HttpMethod.Get, request.Method);
+                Assert.Equal("/dianying/123", request.Uri.AbsolutePath);
             },
             request =>
             {
@@ -138,6 +151,36 @@ public sealed class WebCatalogHttpContractTests
         Assert.Equal("科幻", Query(request.Uri)["genre"]);
         Assert.Equal("application/json", request.Headers["Accept"]);
         Assert.Equal(Root + "/", request.Headers["Referer"]);
+    }
+
+    [Fact]
+    public async Task IKanPP_DetailLoadsEntityAndEpisodeLines()
+    {
+        var handler = new RecordingHandler(request =>
+        {
+            if (request.Uri.AbsolutePath == "/title/ik-55")
+                return Response(HttpStatusCode.OK, """
+                    <script>
+                    self.__next_f.push([1,"{\"entityId\":\"ik-55\",\"title\":\"详情剧\",\"cover\":\"/detail.jpg\",\"description\":\"剧情简介\",\"type\":\"tv\"}"]);
+                    </script>
+                    """);
+            return Response(HttpStatusCode.OK, """
+                {"lines":[{"episodes":[{"name":"第1集","url":"https://cdn.example/ik.m3u8"}]}]}
+                """);
+        });
+        using var client = new HttpClient(handler);
+        using var scope = CatalogHttp.UseClientForTesting(client);
+        var provider = new IKanPPCatalogProvider();
+
+        var detail = await provider.DetailAsync(Source, "ik-55");
+
+        Assert.Equal("详情剧", detail.Item.Title);
+        Assert.Equal("剧情简介", Assert.Single(detail.Paragraphs));
+        Assert.Equal("https://catalog.example/detail.jpg", detail.Item.CoverUrl);
+        Assert.Equal("https://cdn.example/ik.m3u8", Assert.Single(detail.Episodes).PageUrl);
+        Assert.Equal("/title/ik-55", handler.Requests[0].Uri.AbsolutePath);
+        Assert.Equal("/api/lines", handler.Requests[1].Uri.AbsolutePath);
+        Assert.Equal("ik-55", Query(handler.Requests[1].Uri)["title"]);
     }
 
     [Fact]
