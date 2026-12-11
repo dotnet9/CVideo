@@ -1,8 +1,8 @@
-using CView.Infrastructure.Music;
+using CVideo.Infrastructure.Music;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>歌单 CRUD:建/删/重命名、加歌幂等与顺序、移歌、级联清理、封面聚合。</summary>
 public sealed class MusicPlaylistTests : IDisposable
@@ -12,7 +12,7 @@ public sealed class MusicPlaylistTests : IDisposable
 
     public MusicPlaylistTests()
     {
-        _path = Path.Combine(Path.GetTempPath(), $"cview-playlist-{Guid.NewGuid():N}.db");
+        _path = Path.Combine(Path.GetTempPath(), $"cvideo-playlist-{Guid.NewGuid():N}.db");
         _db = new MusicDatabase(_path);
     }
 
@@ -120,7 +120,7 @@ public sealed class PlaylistMoveTests : IDisposable
 
     public PlaylistMoveTests()
     {
-        _path = Path.Combine(Path.GetTempPath(), $"cview-move-{Guid.NewGuid():N}.db");
+        _path = Path.Combine(Path.GetTempPath(), $"cvideo-move-{Guid.NewGuid():N}.db");
         _db = new MusicDatabase(_path);
         // GetPlaylistTracks 与 tracks 表 JOIN:排序测试也要先有曲目行。
         _db.UpsertTracks(
@@ -175,7 +175,7 @@ public sealed class PlayHistoryTests : IDisposable
 
     public PlayHistoryTests()
     {
-        _path = Path.Combine(Path.GetTempPath(), $"cview-history-{Guid.NewGuid():N}.db");
+        _path = Path.Combine(Path.GetTempPath(), $"cvideo-history-{Guid.NewGuid():N}.db");
         _db = new MusicDatabase(_path);
         _db.UpsertTracks(
         [
