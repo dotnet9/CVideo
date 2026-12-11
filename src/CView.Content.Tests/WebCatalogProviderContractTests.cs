@@ -1,8 +1,8 @@
 using System.Text.Json;
-using CView.Content.WebCatalog;
+using CVideo.Content.WebCatalog;
 using Xunit;
 
-namespace CView.Content.Tests;
+namespace CVideo.Content.Tests;
 
 /// <summary>
 /// 网页影视源适配器的基础契约测试。
