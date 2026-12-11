@@ -2,13 +2,13 @@ using AwAUI;
 using AwAUI.Platform;
 using AwAUI.Shadcn;
 using AwAUI.UI;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
-using CView.Shell.Views;
-using CView.Modules.Video.ViewModels;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
+using CVideo.Shell.Views;
+using CVideo.Modules.Video.ViewModels;
 
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
 namespace CVideo.App.Views;
 
