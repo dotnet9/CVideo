@@ -1,6 +1,6 @@
 @using AwAUI.Icons.Lucide
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Shell.Localization.Language
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Shell.Localization.Language
 
 <div class="ai-root">
     <!-- 顶栏:标题 + 审批提示 + 忙态 + 停止/重新生成 -->
@@ -158,7 +158,7 @@
         <input class="ai-input" placeholder="@Tr.R(Lang.Ai.InputPlaceholder)" @bind="_draft"
                @onkeydown="OnInputKey" />
         <Button Size="ButtonSize.IconSm" @onclick="Send" aria-label="Send">
-            <Svg Document="@CView.Shell.Icons.CViewIcons.Send" Class="cview-icon" />
+            <Svg Document="@CVideo.Shell.Icons.CVideoIcons.Send" Class="cvideo-icon" />
         </Button>
     </div>
     <text class="ai-status">@(_vm?.StatusLine ?? string.Empty)</text>
