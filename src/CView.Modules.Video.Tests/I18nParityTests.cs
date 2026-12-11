@@ -2,7 +2,7 @@ using System.Text.Json;
 
 using Xunit;
 
-namespace CView.Modules.Video.Tests;
+namespace CVideo.Modules.Video.Tests;
 
 /// <summary>双语键平价:en-US 与 zh-CN 的键集合必须完全一致(语言切换依赖),值非空。</summary>
 public sealed class I18nParityTests
@@ -11,9 +11,9 @@ public sealed class I18nParityTests
     public void EnUsAndZhCn_KeysMatch()
     {
         var repoRoot = FindRepoRoot();
-        var i18nDir = Path.Combine(repoRoot, "src", "CView.Modules.Video", "I18n");
-        var en = Flatten(Path.Combine(i18nDir, "en-US.json"), "CView_Video");
-        var zh = Flatten(Path.Combine(i18nDir, "zh-CN.json"), "CView_Video");
+        var i18nDir = Path.Combine(repoRoot, "src", "CVideo.Modules.Video", "I18n");
+        var en = Flatten(Path.Combine(i18nDir, "en-US.json"), "CVideo_Video");
+        var zh = Flatten(Path.Combine(i18nDir, "zh-CN.json"), "CVideo_Video");
 
         var missingInZh = en.Keys.Except(zh.Keys).ToList();
         var missingInEn = zh.Keys.Except(en.Keys).ToList();
