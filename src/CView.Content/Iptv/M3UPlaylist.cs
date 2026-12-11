@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace CView.Content.Iptv;
+namespace CVideo.Content.Iptv;
 
 /// <summary>M3U 播放列表里的一条原始记录。</summary>
 public sealed record M3UEntry(
