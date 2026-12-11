@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.Playback;
+namespace CVideo.Infrastructure.Playback;
 
 /// <summary>一条续看记录:毫秒位置与总时长。</summary>
 public sealed record PlaybackPosition(long PositionMs, long DurationMs, long UpdatedAtMs);
