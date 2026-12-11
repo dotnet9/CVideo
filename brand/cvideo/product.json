@@ -21,7 +21,7 @@
   ],
   "accentHex": "#6A48E8",
   "defaultMcpPort": 17910,
-  "recommendedModelId": "cview-qwen2.5vl:3b",
+  "recommendedModelId": "cvideo-qwen2.5vl:3b",
   "wizardLabels": [
     {
       "key": "tv",
