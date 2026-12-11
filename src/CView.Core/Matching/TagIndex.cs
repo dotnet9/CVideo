@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Text.Json;
 
-namespace CView.Core.Matching;
+namespace CVideo.Core.Matching;
 
 /// <summary>零样本标签:中文名、分组与该组的召回阈值。</summary>
 public sealed record SemanticTag(
