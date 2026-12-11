@@ -1,9 +1,9 @@
-using CView.Core.Imaging;
+using CVideo.Core.Imaging;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 using SkiaSharp;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>
 /// YOLOv8/v11n 端侧物体检测(用户自备单个 ONNX):letterbox 640 → RGB /255 CHW →
