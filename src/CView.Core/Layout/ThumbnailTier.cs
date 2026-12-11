@@ -1,4 +1,4 @@
-namespace CView.Core.Layout;
+namespace CVideo.Core.Layout;
 
 /// <summary>
 /// 缩略图档位:不为请求尺寸无限生成,只维护有限几档、显示端再缩放。
