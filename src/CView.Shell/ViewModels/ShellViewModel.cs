@@ -1,19 +1,19 @@
 using System.Collections.ObjectModel;
 using AwAUI.Platform;
 using AwAUI.UI;
-using CView.Infrastructure.Library;
-using CView.Infrastructure.Platform;
-using CView.Playback.Engine;
-using CView.Shell.ViewModels.Ai;
+using CVideo.Infrastructure.Library;
+using CVideo.Infrastructure.Platform;
+using CVideo.Playback.Engine;
+using CVideo.Shell.ViewModels.Ai;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-using CView.Shell.Product;
-using CView.Shell.Theming;
+using CVideo.Shell.Product;
+using CVideo.Shell.Theming;
 
-namespace CView.Shell.ViewModels;
+namespace CVideo.Shell.ViewModels;
 
 /// <summary>产品身份:品牌文案、默认模块、恒开/可插拔模块集、MCP 端口与数据路径。三个薄壳 exe 各自声明。</summary>
 public sealed record ShellProduct(
@@ -117,7 +117,7 @@ public sealed partial class ShellNavItem : ObservableObject
     /// <summary>子级行(库操作,缩进小字)。</summary>
     public bool IsSub { get; }
 
-    /// <summary>分区头竖胶囊的模式色资源键(如 CViewModeGallery)。</summary>
+    /// <summary>分区头竖胶囊的模式色资源键(如 CVideoModeGallery)。</summary>
     public string? Accent { get; }
 
     /// <summary>分区头标题的上边距(卡带原型 .nav-label:首区 8 / 后续区 24;缺省 18 维持其余产品现状)。</summary>
@@ -143,7 +143,7 @@ public partial class ShellViewModel : ObservableObject
     protected readonly SettingsStore _settings;
 
     protected ILibrarySession? _session;
-    protected CView.Infrastructure.Intelligence.AiTools? _aiTools;
+    protected CVideo.Infrastructure.Intelligence.AiTools? _aiTools;
 
     protected IReadOnlyList<string> _enabledModules = AppSettings.AllModules;
 
@@ -160,25 +160,25 @@ public partial class ShellViewModel : ObservableObject
         _sessionFactory = sessionFactory;
         _playerFactory = playerFactory;
         _settings = settings;
-        LocalLlm = new LocalLlmViewModel(new CView.Infrastructure.Intelligence.LocalLlmRuntime(), this);
+        LocalLlm = new LocalLlmViewModel(new CVideo.Infrastructure.Intelligence.LocalLlmRuntime(), this);
         // 审计日志落产品数据根;产品配置显式指定 AuditPath 时优先(DataRoot 空 = Snaps/测试态,回落服务默认)。
         var auditPath = product.AuditPath
             ?? (string.IsNullOrEmpty(product.DataRoot) ? null : Path.Combine(product.DataRoot, "mcp-audit.jsonl"));
         var mcpAudit = auditPath is null
-            ? new CView.Infrastructure.Mcp.McpOperationAuditService()
-            : new CView.Infrastructure.Mcp.McpOperationAuditService(auditPath);
+            ? new CVideo.Infrastructure.Mcp.McpOperationAuditService()
+            : new CVideo.Infrastructure.Mcp.McpOperationAuditService(auditPath);
         var mcpGate = new UiMcpConfirmationGate();
-        var mcpDispatcher = new CView.Infrastructure.Mcp.CViewMcpToolDispatcher(
+        var mcpDispatcher = new CVideo.Infrastructure.Mcp.CVideoMcpToolDispatcher(
             () => _aiTools,
             () => _session?.PhotoRoot,
             () => Mcp.CommittedConfig.RequireConfirmation,
             mcpGate,
             mcpAudit,
             ProductToolModules());
-        var mcpHost = new CView.Infrastructure.Mcp.CViewMcpServerHost(() => Mcp.CommittedConfig, mcpDispatcher);
+        var mcpHost = new CVideo.Infrastructure.Mcp.CVideoMcpServerHost(() => Mcp.CommittedConfig, mcpDispatcher);
         Mcp = new McpViewModel(settings, mcpHost, mcpGate);
         Appearance = new AppearancePreference(settings, product.DefaultAppearance);
-        AiApprovalMode = CView.Infrastructure.Intelligence.AiPolicy.NormalizeApprovalMode(product.DefaultAiApproval);
+        AiApprovalMode = CVideo.Infrastructure.Intelligence.AiPolicy.NormalizeApprovalMode(product.DefaultAiApproval);
         CurrentModule = product.DefaultModule;
         Title = string.IsNullOrWhiteSpace(product.ChineseName) ? product.Brand : product.ChineseName;
         RebuildChannels();
@@ -247,22 +247,22 @@ public partial class ShellViewModel : ObservableObject
     // —— 当前库的各模块数据库(没开库为 null) ——
 
     /// <summary>当前库的电视库。</summary>
-    public CView.Infrastructure.TV.TVDatabase? TV => _session?.TV;
+    public CVideo.Infrastructure.TV.TVDatabase? TV => _session?.TV;
 
     /// <summary>当前库的影院库。</summary>
-    public CView.Infrastructure.Cinema.CinemaDatabase? Cinema => _session?.Cinema;
+    public CVideo.Infrastructure.Cinema.CinemaDatabase? Cinema => _session?.Cinema;
 
     /// <summary>当前库的网络资源库。</summary>
-    public CView.Infrastructure.Resources.ResourceDatabase? Resources => _session?.Resources;
+    public CVideo.Infrastructure.Resources.ResourceDatabase? Resources => _session?.Resources;
 
     /// <summary>当前库的播放进度库。</summary>
-    public CView.Infrastructure.Playback.PlaybackProgressStore? Playback => _session?.Playback;
+    public CVideo.Infrastructure.Playback.PlaybackProgressStore? Playback => _session?.Playback;
 
     /// <summary>当前库的播放历史库(观看历史页数据源;没开库为 null)。</summary>
-    public CView.Infrastructure.Playback.PlaybackHistoryStore? History => _session?.History;
+    public CVideo.Infrastructure.Playback.PlaybackHistoryStore? History => _session?.History;
 
     /// <summary>当前库的下载队列(下载任务页数据源;没开库为 null)。</summary>
-    public CView.Infrastructure.Downloads.DownloadService? Downloads => _session?.Downloads;
+    public CVideo.Infrastructure.Downloads.DownloadService? Downloads => _session?.Downloads;
 
     /// <summary>应用级设置存取(影院读 TMDB Key)。</summary>
     public SettingsStore Settings => _settings;
@@ -407,7 +407,7 @@ public partial class ShellViewModel : ObservableObject
         Product.AlwaysModules.Contains(key) || Product.OptionalModules.Contains(key);
 
     /// <summary>产品的 AI/MCP 工具模块集;产品外壳按需收窄(默认 null = 全目录)。</summary>
-    public virtual IReadOnlySet<CView.Infrastructure.Intelligence.AiToolModule>? ProductToolModules() => null;
+    public virtual IReadOnlySet<CVideo.Infrastructure.Intelligence.AiToolModule>? ProductToolModules() => null;
 
     /// <summary>
     /// 能力边界:设置页模块开关的运行时交集推给助手(关掉的模块,工具/提示词一起消失)。
@@ -419,15 +419,15 @@ public partial class ShellViewModel : ObservableObject
             return;
         }
 
-        var set = new HashSet<CView.Infrastructure.Intelligence.AiToolModule>();
+        var set = new HashSet<CVideo.Infrastructure.Intelligence.AiToolModule>();
         foreach (var (key, module) in new[]
                  {
-                     ("gallery", CView.Infrastructure.Intelligence.AiToolModule.Gallery),
-                     ("cinema", CView.Infrastructure.Intelligence.AiToolModule.Cinema),
-                     ("netcinema", CView.Infrastructure.Intelligence.AiToolModule.NetCinema),
-                     ("resources", CView.Infrastructure.Intelligence.AiToolModule.Resource),
-                     ("tv", CView.Infrastructure.Intelligence.AiToolModule.Tv),
-                     ("music", CView.Infrastructure.Intelligence.AiToolModule.Music),
+                     ("gallery", CVideo.Infrastructure.Intelligence.AiToolModule.Gallery),
+                     ("cinema", CVideo.Infrastructure.Intelligence.AiToolModule.Cinema),
+                     ("netcinema", CVideo.Infrastructure.Intelligence.AiToolModule.NetCinema),
+                     ("resources", CVideo.Infrastructure.Intelligence.AiToolModule.Resource),
+                     ("tv", CVideo.Infrastructure.Intelligence.AiToolModule.Tv),
+                     ("music", CVideo.Infrastructure.Intelligence.AiToolModule.Music),
                  })
         {
             if (IsModuleEnabled(key))
@@ -701,9 +701,9 @@ public partial class ShellViewModel : ObservableObject
         AiBaseUrl = app.AiBaseUrl ?? string.Empty;
         AiApiKey = app.AiApiKey ?? string.Empty;
         AiModel = app.AiModel ?? string.Empty;
-        AiApprovalMode = CView.Infrastructure.Intelligence.AiPolicy.NormalizeApprovalMode(
+        AiApprovalMode = CVideo.Infrastructure.Intelligence.AiPolicy.NormalizeApprovalMode(
             app.AiApprovalMode, app.AiAutoApprove, Product.DefaultAiApproval);
-        AiToolMode = CView.Infrastructure.Intelligence.AiPolicy.NormalizeToolMode(app.AiToolMode);
+        AiToolMode = CVideo.Infrastructure.Intelligence.AiPolicy.NormalizeToolMode(app.AiToolMode);
         AiRolePrompt = app.AiRolePrompt ?? string.Empty;
         LocalLlm.LoadFromSettings(app);
         LanguagePreference = string.IsNullOrEmpty(app.Language) ? "zh-CN" : app.Language;
@@ -818,8 +818,8 @@ public partial class ShellViewModel : ObservableObject
     /// </summary>
     public async Task OpenCollectionItemAsync(CollectionItemViewModel row)
     {
-        CView.Infrastructure.Messaging.InProcessEventBus.Instance.Publish(
-            new CView.Infrastructure.Messaging.OpenLibraryItemEvent(row.ModuleKey, row.Payload, row.Title));
+        CVideo.Infrastructure.Messaging.InProcessEventBus.Instance.Publish(
+            new CVideo.Infrastructure.Messaging.OpenLibraryItemEvent(row.ModuleKey, row.Payload, row.Title));
         await NavigateToAsync(row.ModuleKey);
     }
 
