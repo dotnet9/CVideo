@@ -7,22 +7,22 @@
 > (纯 C# 自绘引擎:.awaui 声明式组件 + shadcn/ui 组件栈 + Tailwind 样式 + 内建 Media 子系统)。
 > 视图以 `.awaui`(+`.awaui.cs` code-behind)编写,VM 层不变;播放双内核保留
 > (AwAUI.Media 默认后端=Media Foundation 直读,`VlcMediaBackend` 兜底 libvlc)。
-> 移动端支持面(net11.0-android/-ios TFM 与 `CVIEW_MOBILE` 开关)随迁移移除,桌面(net11.0)为唯一目标。
+> 移动端支持面(net11.0-android/-ios TFM 与 `CVIDEO_MOBILE` 开关)随迁移移除,桌面(net11.0)为唯一目标。
 
 ## 分层与依赖矩阵
 
 ```
 产品薄壳   CVideo.App                                 (product.json + 入口类,零业务逻辑)
-功能层     CView.Modules.Video                        (影视领域功能)
-共享UI层   CView.Shell                                 (壳架/AI助手/本地模型/MCP/播放器窗口/i18n引导)
-平台服务   CView.Infrastructure                        (AI工具目录/各库Database/扫描/备份/硬件探测;含全部产品的领域服务,运行时按产品过滤)
-解析层     CView.Content                               (M3U/CMS/网页目录/字幕等外部格式解析)
-媒体内核   CView.Playback                              (libvlc/ffmpeg 封装,唯一允许碰内核的层)
-领域层     CView.Core                                  (成像/匹配/媒体记录,纯计算零依赖)
-测试       CView.Architecture.Tests / CView.Checks / CView.Snaps   (集成点,允许引用一切;Architecture.Tests 是标准 xunit,只读仓库文件)
+功能层     CVideo.Modules.Video                        (影视领域功能)
+共享UI层   CVideo.Shell                                 (壳架/AI助手/本地模型/MCP/播放器窗口/i18n引导)
+平台服务   CVideo.Infrastructure                        (AI工具目录/各库Database/扫描/备份/硬件探测;含全部产品的领域服务,运行时按产品过滤)
+解析层     CVideo.Content                               (M3U/CMS/网页目录/字幕等外部格式解析)
+媒体内核   CVideo.Playback                              (libvlc/ffmpeg 封装,唯一允许碰内核的层)
+领域层     CVideo.Core                                  (成像/匹配/媒体记录,纯计算零依赖)
+测试       CVideo.Architecture.Tests / CVideo.Checks / CVideo.Snaps   (集成点,允许引用一切;Architecture.Tests 是标准 xunit,只读仓库文件)
 ```
 
-依赖只准向下,**矩阵以 `tests/CView.Architecture.Tests/Dependencies/DependencyMatrixTests.cs` 为唯一事实源**(标准 xunit 用例,`dotnet test` 的一部分,越界即红):
+依赖只准向下,**矩阵以 `tests/CVideo.Architecture.Tests/Dependencies/DependencyMatrixTests.cs` 为唯一事实源**(标准 xunit 用例,`dotnet test` 的一部分,越界即红):
 
 - Core:无项目引用;禁 UI 框架(AwAUI)与 LibVLCSharp 任何包
 - Playback:→ Core;允许 LibVLCSharp(媒体内核边界)与 AwAUI.Media(无头播放控制器,不引任何可视控件)
@@ -43,7 +43,7 @@ Infrastructure(端口的适配器:SQLite 持久化 / 文件扫描 / HTTP 探测,
 ViewModels(展示层:页面 VM + 行/卡片 + 事件 + 契约 + 组合根)。
 依赖只朝一个方向,页面之间只经进程内事件总线(CodeWF.Toolkit.EventBus)协作,
 对象图由模块组合根建(Microsoft.Extensions.DependencyInjection,`ValidateOnBuild`)。
-此模式的完整样板(含架构守门单测)见卡带仓 `CView.Modules.Music`。
+此模式的完整样板(含架构守门单测)见卡带仓 `CVideo.Modules.Music`。
 
 ## 产品接缝点(拆分时的切割线)
 
@@ -77,5 +77,5 @@ ViewModels(展示层:页面 VM + 行/卡片 + 事件 + 契约 + 组合根)。
 **实际执行(2026-12-08)**:
 1. 整仓复制到各产品仓(不带 git 历史),各自删除别家产品工程、模块、品牌与文档
 2. 共享五层原样保留在各仓(不做领域瘦身,运行时按产品过滤),三仓互不引用、各自演进
-3. `tests/CView.Architecture.Tests` 各仓自留一份,矩阵/纯净度/解决方案组织按本仓工程集裁剪
+3. `tests/CVideo.Architecture.Tests` 各仓自留一份,矩阵/纯净度/解决方案组织按本仓工程集裁剪
 4. 接缝点全部外置为数据(product.json/设置文件/工具面声明),没有藏在代码里的产品分支要理
