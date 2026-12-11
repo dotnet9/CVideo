@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace CView.Content.Cinema;
+namespace CVideo.Content.Cinema;
 
 /// <summary>一条 NFO 元数据(movie/tvshow/episodedetails 三种根)。</summary>
 public sealed record NfoInfo(
