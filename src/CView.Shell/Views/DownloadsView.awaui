@@ -1,6 +1,6 @@
-@using CView.Shell.ViewModels
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Shell.Localization.Language
+@using CVideo.Shell.ViewModels
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Shell.Localization.Language
 
 @*
   下载任务页(原型 downloads):统计卡 + 任务列表(进度条/暂停/继续/移除)+ 加任务表单。
