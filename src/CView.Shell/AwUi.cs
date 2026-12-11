@@ -1,6 +1,6 @@
 using AwAUI.Threading;
 
-namespace CView.Shell;
+namespace CVideo.Shell;
 
 /// <summary>
 /// AwAUI UI 线程单点封装:VM 层不直接引用 AwAUI.Threading,
