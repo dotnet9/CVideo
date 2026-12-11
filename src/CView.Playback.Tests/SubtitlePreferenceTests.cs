@@ -1,8 +1,8 @@
-using CView.Playback.Subtitles;
+using CVideo.Playback.Subtitles;
 
 using Xunit;
 
-namespace CView.Playback.Tests;
+namespace CVideo.Playback.Tests;
 
 /// <summary>字幕中文偏好:简>繁>泛中文>英文;default 加分、forced 降权;无中文轨返回 null。</summary>
 public sealed class SubtitlePreferenceTests
