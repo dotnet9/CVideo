@@ -1,11 +1,11 @@
 using AwAUI.Platform;
 using AwAUI.UI;
-using CView.Shell.ViewModels;
+using CVideo.Shell.ViewModels;
 
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.Ui;
+namespace CVideo.Shell.Ui;
 
 /// <summary>
 /// 侧栏行的点击路由(壳层通用侧栏与产品侧栏共用,行上只带一个键):
@@ -37,7 +37,7 @@ public static class ShellNavigation
                 break;
             case "addsource":
                 // 产品自定义「添加在线源」:Prompt 输入源地址 → 产品钩子建源拉取。
-                var url = await CViewDialogs.PromptAsync(
+                var url = await CVideoDialogs.PromptAsync(
                     Tr.R(Lang.Sidebar.AddOnlineSource), string.Empty,
                     Tr.R(Lang.Sidebar.AddOnlineSource), Tr.R(Lang.Sidebar.Cancel));
                 if (url is not null)
