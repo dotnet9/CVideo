@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>本机硬件快照:内存总量 + 显卡名/显存(探测不到显卡时走纯 CPU 估算)。</summary>
 public sealed record LocalLlmHardware(
