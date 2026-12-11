@@ -1,6 +1,6 @@
-@using CView.Shell.ViewModels
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Shell.Localization.Language
+@using CVideo.Shell.ViewModels
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Shell.Localization.Language
 
 @*
   观看历史页(原型 history):真实播放记录(本地文件/直播电视),行内重播/单删,页头「清空记录」走确认。
