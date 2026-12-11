@@ -1,4 +1,4 @@
-namespace CView.Shell.ViewModels.Ai.Cards;
+namespace CVideo.Shell.ViewModels.Ai.Cards;
 
 /// <summary>结果卡(展示态):若干行。</summary>
 public sealed class AiResultCardViewModel
