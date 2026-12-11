@@ -1,8 +1,8 @@
 using System.Text.Json;
-using CView.Content.Cinema;
+using CVideo.Content.Cinema;
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.Cinema;
+namespace CVideo.Infrastructure.Cinema;
 
 /// <summary>影院里的一部影片(剧集时一行=一集):来自本地视频文件或网盘,刮削信息可后补。</summary>
 public sealed record CinemaMovie(
@@ -172,7 +172,7 @@ public sealed class CinemaDatabase
     }
 
     /// <summary>NFO + 本地海报探测结果;没 NFO 返回 null(本地海报随之不生效)。</summary>
-    private static (CView.Content.Cinema.NfoInfo Info, string? Poster, string? Backdrop)? LoadNfo(string videoFile)
+    private static (CVideo.Content.Cinema.NfoInfo Info, string? Poster, string? Backdrop)? LoadNfo(string videoFile)
     {
         var nfoPath = NfoFile.FindForVideo(videoFile);
         if (nfoPath is null)
