@@ -1,8 +1,8 @@
-using CView.Infrastructure.TV;
+using CVideo.Infrastructure.TV;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>
 /// 同名频道跨源线路挑选:台名归一(去空白/符号/大小写)后匹配;
