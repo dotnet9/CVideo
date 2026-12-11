@@ -2,8 +2,8 @@
 
   <!-- 基础设施:SQLite、文件监听、图像解码与缩略图渲染。 -->
   <PropertyGroup>
-    <TargetFrameworks Condition="'$(CVIEW_MOBILE)' == 'true'">net11.0;net11.0-android</TargetFrameworks>
-    <TargetFrameworks Condition="'$(CVIEW_MOBILE)' != 'true'">net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(CVIDEO_MOBILE)' == 'true'">net11.0;net11.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="'$(CVIDEO_MOBILE)' != 'true'">net11.0</TargetFrameworks>
     <Description>基础设施:图库 SQLite、平台文件监听、Skia 缩略图渲染。</Description>
   </PropertyGroup>
 
@@ -22,12 +22,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CView.Content\CView.Content.csproj" />
-    <ProjectReference Include="..\CView.Core\CView.Core.csproj" />
+    <ProjectReference Include="..\CVideo.Content\CVideo.Content.csproj" />
+    <ProjectReference Include="..\CVideo.Core\CVideo.Core.csproj" />
   </ItemGroup>
 
-  <!-- MCP Kestrel 宿主仅桌面:移动 RID 无 AspNetCore 运行时包(CViewMcpServerHost 由 CVIEW_MOBILE/IOS 常量切 stub) -->
-  <ItemGroup Condition="'$(CVIEW_MOBILE)' != 'true' And '$(CVIEW_IOS)' != 'true'">
+  <!-- MCP Kestrel 宿主仅桌面:移动 RID 无 AspNetCore 运行时包(CVideoMcpServerHost 由 CVIDEO_MOBILE/IOS 常量切 stub) -->
+  <ItemGroup Condition="'$(CVIDEO_MOBILE)' != 'true' And '$(CVIDEO_IOS)' != 'true'">
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" />
   </ItemGroup>
