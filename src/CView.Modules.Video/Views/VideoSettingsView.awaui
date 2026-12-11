@@ -1,7 +1,7 @@
 @using AwAUI.Shadcn
-@using CView.Shell.Views
-@using Lang = CView.Modules.Video.Localization.Language
-@using Tr = CView.Shell.Localization.Tr
+@using CVideo.Shell.Views
+@using Lang = CVideo.Modules.Video.Localization.Language
+@using Tr = CVideo.Shell.Localization.Tr
 
 @*
   CVideo 设置页:媒体库卡/模块开关/TMDB 刮削,底部嵌共享核心(外观/AI/本地模型/MCP + 保存)。
