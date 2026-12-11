@@ -1,13 +1,13 @@
 using System.Collections.ObjectModel;
-using CView.Infrastructure.Downloads;
-using CView.Shell.Ui;
+using CVideo.Infrastructure.Downloads;
+using CVideo.Shell.Ui;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.ViewModels;
+namespace CVideo.Shell.ViewModels;
 
 /// <summary>下载任务页的一行:进度/状态随服务事件刷新,操作直接落到 DownloadService。</summary>
 public sealed partial class DownloadRowViewModel : ObservableObject
@@ -233,7 +233,7 @@ public sealed partial class DownloadsViewModel : ObservableObject
     [RelayCommand]
     private async Task RemoveAsync(DownloadRowViewModel row)
     {
-        var confirmed = await CViewDialogs.ConfirmAsync(
+        var confirmed = await CVideoDialogs.ConfirmAsync(
             Tr.R(Lang.Downloads.RemoveTitle),
             Tr.F(Lang.Downloads.RemoveMessage, row.Title),
             Tr.R(Lang.Confirm.Ok),
