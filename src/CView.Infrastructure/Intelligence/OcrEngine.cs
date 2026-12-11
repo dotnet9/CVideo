@@ -1,9 +1,9 @@
-using CView.Core.Imaging;
+using CVideo.Core.Imaging;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 using SkiaSharp;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>PP-OCR 端侧 OCR:检测(DBNet)找文字行,识别(CRNN/CTC)出文本。</summary>
 /// <param name="detModelPath">ch_PP-OCRv*_det_infer.onnx。</param>
