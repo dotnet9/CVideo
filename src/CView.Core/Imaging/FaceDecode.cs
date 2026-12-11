@@ -1,4 +1,4 @@
-namespace CView.Core.Imaging;
+namespace CVideo.Core.Imaging;
 
 /// <summary>一张人脸:框与五点(原图坐标),检测置信度。</summary>
 public sealed record FaceBox(
