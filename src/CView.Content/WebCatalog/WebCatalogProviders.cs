@@ -1,8 +1,8 @@
-namespace CView.Content.WebCatalog;
+namespace CVideo.Content.WebCatalog;
 
 /// <summary>
 /// 适配器注册表:kind 字符串(大小写不敏感)→ 实现,未知返回 null。
-/// 默认源仅收录 CView 同款的正规影视站;站点地址以用户导入为准。
+/// 默认源仅收录 CVideo 同款的正规影视站;站点地址以用户导入为准。
 /// </summary>
 public static class WebCatalogProviders
 {
