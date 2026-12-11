@@ -1,6 +1,6 @@
 using CodeWF.Toolkit.EventBus;
 
-namespace CView.Infrastructure.Messaging;
+namespace CVideo.Infrastructure.Messaging;
 
 /// <summary>
 /// 总线订阅夹:把同一对象的所有订阅集中登记,Dispose 一次解除全部。
