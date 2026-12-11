@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 
-namespace CView.Content.WebCatalog;
+namespace CVideo.Content.WebCatalog;
 
 /// <summary>
 /// 网页影视源的 HTML 工具:正则统一 Singleline(等价 Swift dotMatchesLineSeparators)、
