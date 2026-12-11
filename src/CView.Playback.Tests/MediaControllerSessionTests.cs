@@ -1,9 +1,9 @@
 using AwAUI.Media;
-using CView.Playback.AwMedia;
-using CView.Playback.Subtitles;
+using CVideo.Playback.AwMedia;
+using CVideo.Playback.Subtitles;
 using Xunit;
 
-namespace CView.Playback.Tests;
+namespace CVideo.Playback.Tests;
 
 /// <summary>
 /// AwAUI.Media 会话适配器:cue 取词、外挂字幕轨装载与切换(命令先安全排队,无需 UI 宿主)、
@@ -44,7 +44,7 @@ public sealed class MediaControllerSessionTests
 
     private static (string MoviePath, string SubtitlePath) CreateSidecarPair()
     {
-        var dir = Path.Combine(Path.GetTempPath(), $"cview-mcs-{Guid.NewGuid():N}");
+        var dir = Path.Combine(Path.GetTempPath(), $"cvideo-mcs-{Guid.NewGuid():N}");
         Directory.CreateDirectory(dir);
         var movie = Path.Combine(dir, "Movie.2024.mp4");
         File.WriteAllBytes(movie, new byte[32]);
