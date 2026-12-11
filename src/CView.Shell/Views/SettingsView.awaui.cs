@@ -1,13 +1,13 @@
 using AwAUI.UI;
-using CView.Infrastructure.Intelligence;
-using CView.Infrastructure.Intelligence.Presets;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
+using CVideo.Infrastructure.Intelligence;
+using CVideo.Infrastructure.Intelligence.Presets;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
 
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.Views;
+namespace CVideo.Shell.Views;
 
 /// <summary>
 /// 设置页共享核心:按序摆开外观 / AI 助理 / 本地语言模型 / MCP 服务四个分区,末尾一颗保存键。
