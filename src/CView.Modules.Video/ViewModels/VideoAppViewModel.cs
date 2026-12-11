@@ -1,17 +1,17 @@
 using System.Collections.ObjectModel;
-using CView.Infrastructure.Interop;
-using CView.Infrastructure.Library;
-using CView.Infrastructure.Platform;
-using CView.Playback.Engine;
-using CView.Shell.ViewModels;
-using CView.Shell.ViewModels.Ai;
+using CVideo.Infrastructure.Interop;
+using CVideo.Infrastructure.Library;
+using CVideo.Infrastructure.Platform;
+using CVideo.Playback.Engine;
+using CVideo.Shell.ViewModels;
+using CVideo.Shell.ViewModels.Ai;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Lang = CView.Modules.Video.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
-using ShellLang = CView.Shell.Localization.Language;
-using ShellTr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Modules.Video.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
+using ShellLang = CVideo.Shell.Localization.Language;
+using ShellTr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Modules.Video.ViewModels;
+namespace CVideo.Modules.Video.ViewModels;
 
 /// <summary>
 /// 影视产品外壳:影院/网络影院/网络资源/电视四模块装配 + 内置源播种;
@@ -51,25 +51,25 @@ public partial class VideoAppViewModel : ShellViewModel
             : Product.WelcomeCases.Select(w => new WelcomeCaseViewModel(
                 w.Title, w.Detail, w.Prompt, w.TitleEn, w.DetailEn, w.PromptEn)).ToList();
 
-    public override IReadOnlySet<CView.Infrastructure.Intelligence.AiToolModule>? ProductToolModules() =>
-        new HashSet<CView.Infrastructure.Intelligence.AiToolModule>
+    public override IReadOnlySet<CVideo.Infrastructure.Intelligence.AiToolModule>? ProductToolModules() =>
+        new HashSet<CVideo.Infrastructure.Intelligence.AiToolModule>
         {
-            CView.Infrastructure.Intelligence.AiToolModule.Cinema,
-            CView.Infrastructure.Intelligence.AiToolModule.Resource,
-            CView.Infrastructure.Intelligence.AiToolModule.Tv,
-            CView.Infrastructure.Intelligence.AiToolModule.NetCinema,
+            CVideo.Infrastructure.Intelligence.AiToolModule.Cinema,
+            CVideo.Infrastructure.Intelligence.AiToolModule.Resource,
+            CVideo.Infrastructure.Intelligence.AiToolModule.Tv,
+            CVideo.Infrastructure.Intelligence.AiToolModule.NetCinema,
         };
 
     /// <summary>CVideo 侧栏:媒体(影视)分区 + 管理(壳级工具页)分区。</summary>
     protected override List<ShellNavItem> BuildNavItems() =>
     [
-        new("", ShellTr.R(ShellLang.Nav.SectionMedia), "", isSection: true, accent: "CViewModeCinema"),
+        new("", ShellTr.R(ShellLang.Nav.SectionMedia), "", isSection: true, accent: "CVideoModeCinema"),
         new("home", "首页", "House"),
         new("cinema", ShellTr.R(ShellLang.Nav.Cinema), "Clapperboard"),
         new("netcinema", ShellTr.R(ShellLang.Nav.NetCinema), "Film"),
         new("resources", ShellTr.R(ShellLang.Nav.Resources), "Globe"),
         new("tv", ShellTr.R(ShellLang.Nav.Tv), "Tv"),
-        new("", ShellTr.R(ShellLang.Nav.SectionManage), "", isSection: true, accent: "CViewModeGallery"),
+        new("", ShellTr.R(ShellLang.Nav.SectionManage), "", isSection: true, accent: "CVideoModeGallery"),
         new("sources", ShellTr.R(ShellLang.Nav.Sources), "Database"),
         new("profile", ShellTr.R(ShellLang.Nav.Profile), "User"),
         ..base.BuildNavItems(),
@@ -173,7 +173,7 @@ public partial class VideoAppViewModel : ShellViewModel
     {
         var session = _session!;
         TvModule = new TVViewModel(session.TV, _playerFactory, PlayFile, PlayLiveTv,
-            () => CView.Playback.Engine.VideoPlayerSession.CreateOnSharedCore());
+            () => CVideo.Playback.Engine.VideoPlayerSession.CreateOnSharedCore());
         CinemaModule = new CinemaViewModel(
             session.Cinema, _settings, _playerFactory, session.Playback, PlayFile, Product.DataRoot);
         ResourceModule = new ResourceViewModel(session.Resources, _playerFactory, session.NetworkCinema)
@@ -190,7 +190,7 @@ public partial class VideoAppViewModel : ShellViewModel
         };
         NetworkCinemaModule.BuildCategories();
         NetworkCinemaModule.Reload();
-        var aiTools = new CView.Infrastructure.Intelligence.AiTools(
+        var aiTools = new CVideo.Infrastructure.Intelligence.AiTools(
             session.Store, session.PhotoRoot, session.Cinema, session.TV,
             session.Resources, session.Playback, PlayFile);
         _aiTools = aiTools;
@@ -256,7 +256,7 @@ public partial class VideoAppViewModel : ShellViewModel
                     switch (target)
                     {
                         case SourcesImportTarget.WebCatalog when item.BaseUrl is not null
-                            && CView.Content.WebCatalog.WebCatalogProviders.IsSupportedKind(item.Kind):
+                            && CVideo.Content.WebCatalog.WebCatalogProviders.IsSupportedKind(item.Kind):
                         {
                             var root = item.BaseUrl.Trim().TrimEnd('/');
                             var key = $"{item.Kind!.ToLowerInvariant()}|{root}";
@@ -266,7 +266,7 @@ public partial class VideoAppViewModel : ShellViewModel
                                     item.Kind.ToLowerInvariant(),
                                     item.Name ?? root,
                                     root,
-                                    CView.Content.WebCatalog.WebCatalogSupport.DefaultUserAgent,
+                                    CVideo.Content.WebCatalog.WebCatalogSupport.DefaultUserAgent,
                                     root + "/");
                             }
 
