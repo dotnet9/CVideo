@@ -239,8 +239,10 @@ public sealed class WebCatalogHttpContractTests
         protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            var headers = request.Headers.Concat(request.Content?.Headers
-                    ?? Enumerable.Empty<KeyValuePair<string, IEnumerable<string>>>())
+            var contentHeaders = request.Content is null
+                ? Enumerable.Empty<KeyValuePair<string, IEnumerable<string>>>()
+                : request.Content.Headers.AsEnumerable();
+            var headers = request.Headers.AsEnumerable().Concat(contentHeaders)
                 .ToDictionary(pair => pair.Key, pair => string.Join(",", pair.Value),
                     StringComparer.OrdinalIgnoreCase);
             var captured = new CapturedRequest(request.Method, request.RequestUri!,
