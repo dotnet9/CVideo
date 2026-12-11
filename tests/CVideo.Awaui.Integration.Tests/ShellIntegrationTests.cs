@@ -1,7 +1,7 @@
-using CView.Shell.ViewModels.Ai;
+using CVideo.Shell.ViewModels.Ai;
 using Xunit;
 
-namespace CView.Awaui.Integration.Tests;
+namespace CVideo.Awaui.Integration.Tests;
 
 /// <summary>无头宿主共享集合:全部集成测试用例共用一个开好库的夹具(xunit 顺序执行,状态安全)。</summary>
 [CollectionDefinition(nameof(HeadlessCollection))]
