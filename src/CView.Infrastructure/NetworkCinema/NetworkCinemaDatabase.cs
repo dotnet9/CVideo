@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.NetworkCinema;
+namespace CVideo.Infrastructure.NetworkCinema;
 
 /// <summary>一个聚合条目的单源引用:同一部片可能同时挂在多个站点上。</summary>
 public sealed record NCSource(string SourceId, string SourceName, int VodId, int EpisodeCount);
