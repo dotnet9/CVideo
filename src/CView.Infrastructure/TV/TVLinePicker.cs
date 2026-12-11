@@ -1,4 +1,4 @@
-namespace CView.Infrastructure.TV;
+namespace CVideo.Infrastructure.TV;
 
 /// <summary>
 /// 同名频道跨源线路挑选(纯逻辑,离线可测):
