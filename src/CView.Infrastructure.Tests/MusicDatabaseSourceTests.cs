@@ -1,9 +1,9 @@
-using CView.Infrastructure.Music;
+using CVideo.Infrastructure.Music;
 using Microsoft.Data.Sqlite;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>音乐库源 kind:新库写入往返、旧库缺列迁移、删源级联清站点。</summary>
 public sealed class MusicDatabaseSourceTests : IDisposable
@@ -12,7 +12,7 @@ public sealed class MusicDatabaseSourceTests : IDisposable
 
     public MusicDatabaseSourceTests()
     {
-        _path = Path.Combine(Path.GetTempPath(), $"cview-musicsrc-{Guid.NewGuid():N}.db");
+        _path = Path.Combine(Path.GetTempPath(), $"cvideo-musicsrc-{Guid.NewGuid():N}.db");
     }
 
     public void Dispose()
