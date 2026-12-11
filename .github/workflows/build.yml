@@ -30,7 +30,7 @@ jobs:
         run: dotnet test CVideo.slnx -c Release --no-build
 
       - name: Logic checks
-        run: dotnet run --project tests/CView.Checks -c Release
+        run: dotnet run --project tests/CVideo.Checks -c Release
 
       - name: Package
         if: startsWith(github.ref, 'refs/tags/v')
