@@ -37,8 +37,8 @@ public sealed class AppDataTests : IDisposable
     {
         var legacy = AppData.LegacyRoot(_baseDir);
         Directory.CreateDirectory(legacy);
-        File.WriteAllText(Path.Combine(legacy, "settings.cmusic.json"), "{}");
-        File.WriteAllText(Path.Combine(legacy, "product.cmusic.json"), "{}");
+        File.WriteAllText(Path.Combine(legacy, "settings.cvideo.json"), "{}");
+        File.WriteAllText(Path.Combine(legacy, "product.cvideo.json"), "{}");
         File.WriteAllText(Path.Combine(legacy, "mcp-audit.jsonl"), "{}");
         File.WriteAllText(Path.Combine(legacy, "settings.json"), "{}");
         var poster = Path.Combine(legacy, "posters", "a.jpg");
@@ -48,9 +48,9 @@ public sealed class AppDataTests : IDisposable
         var root = AppData.EnsureProductRoot("cvideo", _baseDir);
 
         // 产品专属:移动(旧根不留)。
-        Assert.True(File.Exists(Path.Combine(root, "settings.cmusic.json")));
-        Assert.False(File.Exists(Path.Combine(legacy, "settings.cmusic.json")));
-        Assert.True(File.Exists(Path.Combine(root, "product.cmusic.json")));
+        Assert.True(File.Exists(Path.Combine(root, "settings.cvideo.json")));
+        Assert.False(File.Exists(Path.Combine(legacy, "settings.cvideo.json")));
+        Assert.True(File.Exists(Path.Combine(root, "product.cvideo.json")));
         Assert.True(File.Exists(Path.Combine(root, "mcp-audit.jsonl")));
         // 通用回落:复制(旧根原样留给别家)。
         Assert.True(File.Exists(Path.Combine(root, "settings.json")));
