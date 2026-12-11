@@ -1,6 +1,6 @@
-@using CView.Shell.ViewModels
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Shell.Localization.Language
+@using CVideo.Shell.ViewModels
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Shell.Localization.Language
 
 @*
   收藏 / 追剧聚合页(原型 favorites/following,两态共用一套骨架):
