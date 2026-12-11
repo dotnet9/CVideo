@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
 
-namespace CView.Infrastructure.Sources;
+namespace CVideo.Infrastructure.Sources;
 
 /// <summary>内容源检测结论:是否可用、总耗时(毫秒)、说明(正常描述或失败原因)。</summary>
 public sealed record SourceProbeResult(bool Ok, int LatencyMs, string Detail);
@@ -37,7 +37,7 @@ public sealed class SourceProbeService
             using var http = new HttpClient();
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);
             request.Headers.UserAgent.ParseAdd(
-                string.IsNullOrWhiteSpace(userAgent) ? "CView/1.0 (+local media library)" : userAgent);
+                string.IsNullOrWhiteSpace(userAgent) ? "CVideo/1.0 (+local media library)" : userAgent);
             if (!string.IsNullOrWhiteSpace(referer))
             {
                 request.Headers.Add("Referer", referer);
