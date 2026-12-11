@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace CView.Content.WebCatalog;
+namespace CVideo.Content.WebCatalog;
 
 /// <summary>
 /// 爱看片片(ikanpp)适配器。
