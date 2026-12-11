@@ -38,6 +38,31 @@ public static class CatalogHttp
 
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> HostGates = new();
 
+    // AsyncLocal keeps test transports isolated across parallel xUnit cases and async flows.
+    private static readonly AsyncLocal<HttpClient?> TestClient = new();
+
+    internal static IDisposable UseClientForTesting(HttpClient client)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        var previous = TestClient.Value;
+        TestClient.Value = client;
+        return new ClientScope(previous);
+    }
+
+    private static HttpClient CurrentClient => TestClient.Value ?? Client.Value;
+
+    private sealed class ClientScope(HttpClient? previous) : IDisposable
+    {
+        private bool _disposed;
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+            TestClient.Value = previous;
+            _disposed = true;
+        }
+    }
+
     /// <summary>页面请求头:UA / Accept / 语言 / Referer。</summary>
     public static Dictionary<string, string> PageHeaders(string userAgent, string referer, string? cookie = null)
     {
@@ -131,11 +156,11 @@ public static class CatalogHttp
             {
                 using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 linked.CancelAfter(span);
-                using var response = await Client.Value.SendAsync(request, linked.Token).ConfigureAwait(false);
+                using var response = await CurrentClient.SendAsync(request, linked.Token).ConfigureAwait(false);
                 return await ReadAsync(response, url, accepting).ConfigureAwait(false);
             }
 
-            using var plain = await Client.Value.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            using var plain = await CurrentClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
             return await ReadAsync(plain, url, accepting).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
