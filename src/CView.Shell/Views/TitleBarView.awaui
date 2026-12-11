@@ -1,11 +1,11 @@
 @using AwAUI.Icons.Lucide
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Shell.Localization.Language
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Shell.Localization.Language
 
 <div class="tb-bar" @onpointerdown="OnDragStart">
     <div class="tb-drag">
         <div class="tb-brand">
-            <Svg Document="@CView.Shell.Icons.CViewIcons.Play" Class="tb-logo" />
+            <Svg Document="@CVideo.Shell.Icons.CVideoIcons.Play" Class="tb-logo" />
             <text class="tb-title">@Title</text>
         </div>
         <Menubar Class="tb-menu">
@@ -54,21 +54,21 @@
         </div>
         <div class="tb-spacer"></div>
         <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-action" @onclick="AskAi" aria-label="AI">
-            <Svg Document="@CView.Shell.Icons.CViewIcons.Sparkles" Class="cview-icon" />
+            <Svg Document="@CVideo.Shell.Icons.CVideoIcons.Sparkles" Class="cvideo-icon" />
         </Button>
         <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-action" @onclick="ToggleTheme" aria-label="Theme">
-            <Svg Document="@(IsDark ? CView.Shell.Icons.CViewIcons.Sun : CView.Shell.Icons.CViewIcons.Moon)" Class="cview-icon" />
+            <Svg Document="@(IsDark ? CVideo.Shell.Icons.CVideoIcons.Sun : CVideo.Shell.Icons.CVideoIcons.Moon)" Class="cvideo-icon" />
         </Button>
     </div>
     <div class="tb-actions">
         <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-win" @onclick="Minimize" aria-label="Minimize">
-            <Svg Document="@LucideIcons.Minus" Class="cview-icon" />
+            <Svg Document="@LucideIcons.Minus" Class="cvideo-icon" />
         </Button>
         <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-win" @onclick="ToggleMaximize" aria-label="Maximize">
-            <Svg Document="@(_isMaximized.Value ? LucideIcons.Copy : CView.Shell.Icons.CViewIcons.Square)" Class="tb-win-icon" />
+            <Svg Document="@(_isMaximized.Value ? LucideIcons.Copy : CVideo.Shell.Icons.CVideoIcons.Square)" Class="tb-win-icon" />
         </Button>
         <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-win tb-close" @onclick="Close" aria-label="Close">
-            <Svg Document="@LucideIcons.X" Class="cview-icon" />
+            <Svg Document="@LucideIcons.X" Class="cvideo-icon" />
         </Button>
     </div>
 </div>
