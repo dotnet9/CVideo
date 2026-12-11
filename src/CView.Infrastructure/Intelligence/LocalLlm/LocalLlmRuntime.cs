@@ -6,9 +6,9 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
-/// <summary>管线阶段:与 CView 的 LocalLLMRuntime.Stage 一一对应。</summary>
+/// <summary>管线阶段:与 CVideo 的 LocalLLMRuntime.Stage 一一对应。</summary>
 public enum LocalLlmStage
 {
     Idle,
@@ -56,7 +56,7 @@ public sealed class LocalLlmRuntime
     {
         _catalog = catalog ?? LocalLlmCatalog.Load();
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        _root = rootDir ?? Path.Combine(home, ".cview", "models", "LocalLLM");
+        _root = rootDir ?? Path.Combine(home, ".cvideo", "models", "LocalLLM");
         _runtimeDir = Path.Combine(_root, "runtime");
         _runtimeBinary = Path.Combine(_runtimeDir, "ollama.exe");
         _ollamaModelsDir = Path.Combine(_root, "ollama");
@@ -716,7 +716,7 @@ public sealed class LocalLlmRuntime
             TimeSpan.FromSeconds(900), cancellationToken).ConfigureAwait(false);
         if (result.ExitCode != 0)
         {
-            // 错误取最后一行非空输出(截 320 字符,与 CView 一致),避免整页日志刷屏。
+            // 错误取最后一行非空输出(截 320 字符,与 CVideo 一致),避免整页日志刷屏。
             var lastLine = result.Output
                 .Split('\n')
                 .Select(l => l.Trim())
