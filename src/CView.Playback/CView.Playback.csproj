@@ -17,11 +17,11 @@
 
   <ItemGroup>
     <!-- 单测:VLC 后端的直播识别等内部件直接测 -->
-    <InternalsVisibleTo Include="CView.Playback.Tests" />
+    <InternalsVisibleTo Include="CVideo.Playback.Tests" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CView.Core\CView.Core.csproj" />
+    <ProjectReference Include="..\CVideo.Core\CVideo.Core.csproj" />
   </ItemGroup>
 
 </Project>
