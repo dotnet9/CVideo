@@ -1,4 +1,4 @@
-namespace CView.Architecture.Tests;
+namespace CVideo.Architecture.Tests;
 
 /// <summary>仓库根:从测试输出目录向上找到 CVideo.slnx 的那一层。</summary>
 public static class RepoRoot
