@@ -1,8 +1,8 @@
 <Solution>
 
   <!-- 包场(CVideo)单产品解决方案:只装这一个产品用得到的工程,单独打开时干净。
-       全仓库视图(含跨工程的守门工具 Checks / Snaps)在 CView.slnx。
-       工程清单由 CView.Architecture.Tests 按各 csproj 的引用闭包守着(dotnet test 的一部分):新增工程记得归进来。 -->
+       全仓库视图(含跨工程的守门工具 Checks / Snaps)在 CVideo.slnx。
+       工程清单由 CVideo.Architecture.Tests 按各 csproj 的引用闭包守着(dotnet test 的一部分):新增工程记得归进来。 -->
   <Folder Name="/Solution Items/">
     <File Path=".gitignore" />
     <File Path="Directory.Build.props" />
@@ -22,16 +22,16 @@
 
   <!-- 共享层:算法/播放/内容契约/基础设施/壳层 -->
   <Folder Name="/Shared/">
-    <Project Path="src/CView.Core/CView.Core.csproj" />
-    <Project Path="src/CView.Playback/CView.Playback.csproj" />
-    <Project Path="src/CView.Content/CView.Content.csproj" />
-    <Project Path="src/CView.Infrastructure/CView.Infrastructure.csproj" />
-    <Project Path="src/CView.Shell/CView.Shell.csproj" />
+    <Project Path="src/CVideo.Core/CVideo.Core.csproj" />
+    <Project Path="src/CVideo.Playback/CVideo.Playback.csproj" />
+    <Project Path="src/CVideo.Content/CVideo.Content.csproj" />
+    <Project Path="src/CVideo.Infrastructure/CVideo.Infrastructure.csproj" />
+    <Project Path="src/CVideo.Shell/CVideo.Shell.csproj" />
   </Folder>
 
   <!-- 功能层:包场的模块 -->
   <Folder Name="/Modules/">
-    <Project Path="src/CView.Modules.Video/CView.Modules.Video.csproj" />
+    <Project Path="src/CVideo.Modules.Video/CVideo.Modules.Video.csproj" />
   </Folder>
 
   <!-- 产品薄壳 -->
@@ -41,12 +41,12 @@
 
   <!-- 测试:共享层的单测 + 本产品的单测 -->
   <Folder Name="/Tests/">
-    <Project Path="src/CView.Core.Tests/CView.Core.Tests.csproj" />
-    <Project Path="src/CView.Playback.Tests/CView.Playback.Tests.csproj" />
-    <Project Path="src/CView.Content.Tests/CView.Content.Tests.csproj" />
-    <Project Path="src/CView.Infrastructure.Tests/CView.Infrastructure.Tests.csproj" />
-    <Project Path="src/CView.Shell.Tests/CView.Shell.Tests.csproj" />
-    <Project Path="src/CView.Modules.Video.Tests/CView.Modules.Video.Tests.csproj" />
+    <Project Path="src/CVideo.Core.Tests/CVideo.Core.Tests.csproj" />
+    <Project Path="src/CVideo.Playback.Tests/CVideo.Playback.Tests.csproj" />
+    <Project Path="src/CVideo.Content.Tests/CVideo.Content.Tests.csproj" />
+    <Project Path="src/CVideo.Infrastructure.Tests/CVideo.Infrastructure.Tests.csproj" />
+    <Project Path="src/CVideo.Shell.Tests/CVideo.Shell.Tests.csproj" />
+    <Project Path="src/CVideo.Modules.Video.Tests/CVideo.Modules.Video.Tests.csproj" />
     <Project Path="src/CVideo.App.Tests/CVideo.App.Tests.csproj" />
   </Folder>
 
