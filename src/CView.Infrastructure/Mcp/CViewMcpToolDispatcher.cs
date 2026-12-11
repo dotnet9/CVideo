@@ -1,12 +1,12 @@
 using System.Text.Json;
-using CView.Infrastructure.Intelligence;
+using CVideo.Infrastructure.Intelligence;
 using ModelContextProtocol.Protocol;
 using McpSdk = ModelContextProtocol.Server;
 
-namespace CView.Infrastructure.Mcp;
+namespace CVideo.Infrastructure.Mcp;
 
 /// <summary>MCP 工具/资源分发契约;主机只认这个接口,测试可换假实现。</summary>
-public interface ICViewMcpToolDispatcher
+public interface ICVideoMcpToolDispatcher
 {
     ListToolsResult ListTools();
 
@@ -18,18 +18,18 @@ public interface ICViewMcpToolDispatcher
 }
 
 /// <summary>
-/// CView 的 MCP 工具分发器:把助手的 73 件工具(AiToolCatalog)原样暴露给外部 AI 客户端,
-/// 另加 cview_get_operation_audit / cview_get_app_status 两件管理工具与一个库状态资源。
+/// CVideo 的 MCP 工具分发器:把助手的 73 件工具(AiToolCatalog)原样暴露给外部 AI 客户端,
+/// 另加 cvideo_get_operation_audit / cvideo_get_app_status 两件管理工具与一个库状态资源。
 ///
-/// 与 Vex 的差异:Vex 的工具操作编辑器状态必须回 UI 线程;CView 的 AiTools 打 SQLite/文件,
+/// 与 Vex 的差异:Vex 的工具操作编辑器状态必须回 UI 线程;CVideo 的 AiTools 打 SQLite/文件,
 /// 天然线程安全,直接异步分发即可。写操作(Kind=Write)在「需要确认」开启时走确认门,
 /// 拒绝与成败全部进审计。
 /// </summary>
-public sealed class CViewMcpToolDispatcher : ICViewMcpToolDispatcher
+public sealed class CVideoMcpToolDispatcher : ICVideoMcpToolDispatcher
 {
-    public const string StatusResourceUri = "cview://library/status";
-    public const string AuditToolName = "cview_get_operation_audit";
-    public const string AppStatusToolName = "cview_get_app_status";
+    public const string StatusResourceUri = "cvideo://library/status";
+    public const string AuditToolName = "cvideo_get_operation_audit";
+    public const string AppStatusToolName = "cvideo_get_app_status";
 
     private const string EmptySchema = """{"type":"object","properties":{},"additionalProperties":false}""";
     private const string AuditToolSchema = """
@@ -43,7 +43,7 @@ public sealed class CViewMcpToolDispatcher : ICViewMcpToolDispatcher
     private readonly McpOperationAuditService _audit;
     private readonly Dictionary<string, AiToolSpec> _specs;
 
-    public CViewMcpToolDispatcher(
+    public CVideoMcpToolDispatcher(
         Func<AiTools?> toolsProvider,
         Func<string?> libraryPathProvider,
         Func<bool> requireConfirmation,
@@ -69,7 +69,7 @@ public sealed class CViewMcpToolDispatcher : ICViewMcpToolDispatcher
             tools.Add(Tool(spec.Def.Name, spec.Def.Description, spec.Def.ParametersJson));
         }
 
-        tools.Add(Tool(AppStatusToolName, "获取 CView 当前图库与 MCP 服务状态(库路径、工具数、确认策略)", EmptySchema));
+        tools.Add(Tool(AppStatusToolName, "获取 CVideo 当前图库与 MCP 服务状态(库路径、工具数、确认策略)", EmptySchema));
         tools.Add(Tool(AuditToolName, "回查 MCP 操作审计(最近的读写记录,含拒绝与失败)", AuditToolSchema));
         return new ListToolsResult { Tools = tools };
     }
@@ -103,7 +103,7 @@ public sealed class CViewMcpToolDispatcher : ICViewMcpToolDispatcher
                 {
                     Uri = StatusResourceUri,
                     Name = "library-status",
-                    Description = "CView 当前图库状态(路径、MCP 配置、可用工具数)",
+                    Description = "CVideo 当前图库状态(路径、MCP 配置、可用工具数)",
                     MimeType = "application/json",
                 },
             ],
@@ -152,7 +152,7 @@ public sealed class CViewMcpToolDispatcher : ICViewMcpToolDispatcher
         }
 
         var tools = _toolsProvider()
-            ?? throw new InvalidOperationException("图库未打开:先在 CView 里打开一个图库再用工具。");
+            ?? throw new InvalidOperationException("图库未打开:先在 CVideo 里打开一个图库再用工具。");
         if (!_specs.TryGetValue(toolName, out var spec))
         {
             throw new InvalidOperationException($"未知工具:{toolName}");
@@ -180,7 +180,7 @@ public sealed class CViewMcpToolDispatcher : ICViewMcpToolDispatcher
         var libraryPath = _libraryPathProvider();
         return JsonSerializer.Serialize(new
         {
-            app = "cview",
+            app = "cvideo",
             libraryPath,
             libraryOpen = !string.IsNullOrEmpty(libraryPath),
             toolCount = _specs.Count + 2,
