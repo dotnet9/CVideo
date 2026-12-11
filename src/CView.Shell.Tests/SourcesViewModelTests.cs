@@ -1,10 +1,10 @@
-using CView.Infrastructure.Library;
-using CView.Infrastructure.Platform;
-using CView.Shell.Product;
-using CView.Shell.ViewModels;
+using CVideo.Infrastructure.Library;
+using CVideo.Infrastructure.Platform;
+using CVideo.Shell.Product;
+using CVideo.Shell.ViewModels;
 using Xunit;
 
-namespace CView.Shell.Tests;
+namespace CVideo.Shell.Tests;
 
 /// <summary>
 /// 内容源管理页:壳级工具页导航门控、三类源(CMS/网页/M3U)聚合、检测结论落行、移除必经确认。
@@ -18,7 +18,7 @@ public sealed class SourcesViewModelTests : IDisposable
 
     public SourcesViewModelTests()
     {
-        _root = Path.Combine(Path.GetTempPath(), $"cview-sources-{Guid.NewGuid():N}");
+        _root = Path.Combine(Path.GetTempPath(), $"cvideo-sources-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_root);
         _settings = new SettingsStore(Path.Combine(_root, "settings.cvideo.json"));
         _product = ShellProductFileLoader.FromJson("""
