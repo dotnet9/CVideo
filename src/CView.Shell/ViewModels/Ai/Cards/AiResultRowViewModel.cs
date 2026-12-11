@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace CView.Shell.ViewModels.Ai.Cards;
+namespace CVideo.Shell.ViewModels.Ai.Cards;
 
 /// <summary>结果卡的一行(展示态):标题 / 小字 / 图标位 + 可选动作键;首尾标记给行间分隔线用。</summary>
 public sealed class AiResultRowViewModel
