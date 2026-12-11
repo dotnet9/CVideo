@@ -1,4 +1,4 @@
-namespace CView.Infrastructure.Mcp;
+namespace CVideo.Infrastructure.Mcp;
 
 /// <summary>
 /// MCP 写操作确认门:外部 AI 客户端要改图库数据时,先过这一关。
