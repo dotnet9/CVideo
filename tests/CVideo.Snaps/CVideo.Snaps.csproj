@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- 界面快照:AwAUI.Headless 无头渲染各模块视图为 PNG + AI 能力边界断言。
-       dotnet run 跑 tests/CView.Snaps [输出目录] -->
+       dotnet run 跑 tests/CVideo.Snaps [输出目录] -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <Description>界面快照与能力边界自检。</Description>
@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\CView.Shell\CView.Shell.csproj" />
-    <ProjectReference Include="..\..\src\CView.Modules.Video\CView.Modules.Video.csproj" />
+    <ProjectReference Include="..\..\src\CVideo.Shell\CVideo.Shell.csproj" />
+    <ProjectReference Include="..\..\src\CVideo.Modules.Video\CVideo.Modules.Video.csproj" />
   </ItemGroup>
 </Project>
