@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using CView.Infrastructure.Downloads;
+using CVideo.Infrastructure.Downloads;
 using Xunit;
 
-namespace CView.Infrastructure.Tests.Downloads;
+namespace CVideo.Infrastructure.Tests.Downloads;
 
 /// <summary>
 /// 下载队列:真实 HTTP 落盘(本机回环 HttpListener 供片)、失败落状态、重启恢复队列、磁盘占用口径。
@@ -19,7 +19,7 @@ public sealed class DownloadServiceTests : IDisposable
 
     public DownloadServiceTests()
     {
-        _root = Path.Combine(Path.GetTempPath(), $"cview-dl-{Guid.NewGuid():N}");
+        _root = Path.Combine(Path.GetTempPath(), $"cvideo-dl-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_root);
         _port = FreePort();
         _listener = new HttpListener();
