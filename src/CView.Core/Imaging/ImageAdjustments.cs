@@ -1,4 +1,4 @@
-namespace CView.Core.Imaging;
+namespace CVideo.Core.Imaging;
 
 /// <summary>
 /// 照片基调参数(纯逻辑,离线可测):亮度/对比度/饱和度/色温,范围都压在 -1..1。
