@@ -1,7 +1,7 @@
 using System.Xml.Linq;
 using Xunit;
 
-namespace CView.Architecture.Tests.Solutions;
+namespace CVideo.Architecture.Tests.Solutions;
 
 /// <summary>
 /// CVideo 独立仓库的解决方案只包含本产品引用闭包、对应测试与共享层测试。
@@ -11,11 +11,11 @@ public sealed class SolutionOrganizationTests
 {
     private static readonly HashSet<string> SharedLayers = new(StringComparer.OrdinalIgnoreCase)
     {
-        "CView.Core",
-        "CView.Playback",
-        "CView.Content",
-        "CView.Infrastructure",
-        "CView.Shell",
+        "CVideo.Core",
+        "CVideo.Playback",
+        "CVideo.Content",
+        "CVideo.Infrastructure",
+        "CVideo.Shell",
     };
 
     private static readonly ProjectGraph Graph = ProjectGraph.Load(RepoRoot.Locate());
@@ -24,7 +24,7 @@ public sealed class SolutionOrganizationTests
     public void ProductSolution_ContainsExactlyItsOwnProjects()
     {
         const string product = "CVideo";
-        const string module = "CView.Modules.Video";
+        const string module = "CVideo.Modules.Video";
         var expected = new HashSet<string>(Graph.Reach(product + ".App"), StringComparer.OrdinalIgnoreCase);
         foreach (var (name, project) in Graph.Projects)
         {
