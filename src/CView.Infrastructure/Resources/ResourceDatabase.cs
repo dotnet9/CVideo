@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.Resources;
+namespace CVideo.Infrastructure.Resources;
 
 /// <summary>一个资源站点(苹果 CMS v10 JSON 接口地址)。</summary>
 public sealed record ResourceSource(string Id, string Name, string ApiUrl, long AddedAt);
