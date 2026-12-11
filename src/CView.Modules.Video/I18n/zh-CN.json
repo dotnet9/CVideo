@@ -1,9 +1,9 @@
 {
   "language": "zh-CN",
-  "description": "CView 影视模块简体中文资源。",
+  "description": "CVideo 影视模块简体中文资源。",
   "cultureName": "zh-CN",
   "Localization": {
-    "CView_Video": {
+    "CVideo_Video": {
       "Settings": {
         "Title": "设置",
         "LibrarySection": "媒体库",
@@ -308,7 +308,7 @@
         "TvImportedCountFormat": "电视源导入 {0} 个",
         "FailedCountSuffixFormat": "(失败 {0})",
         "TvCmsToResourceFormat": "{0} 个 CMS 接口源请到资源页导入",
-        "TvWebSkippedFormat": "{0} 个网页适配器源跳过(CView 不支持)",
+        "TvWebSkippedFormat": "{0} 个网页适配器源跳过(CVideo 不支持)",
         "TvExportedFormat": "已导出 {0} 个播放列表为电视源清单",
         "TvEpgMissingHint": "该列表没带 EPG 地址;可在左侧填一个 XMLTV 地址(如 epg.pw)。",
         "TvDownloadingEpg": "正在下载节目单…",
