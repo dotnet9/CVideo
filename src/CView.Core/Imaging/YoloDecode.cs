@@ -1,4 +1,4 @@
-namespace CView.Core.Imaging;
+namespace CVideo.Core.Imaging;
 
 /// <summary>一个检出物体:原图坐标框 + 类别与置信度。</summary>
 public sealed record YoloDetection(
