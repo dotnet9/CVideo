@@ -1,9 +1,9 @@
-using CView.Infrastructure.Music;
+using CVideo.Infrastructure.Music;
 using Microsoft.Data.Sqlite;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>曲库封面列:upsert 往返、旧库缺列迁移、专辑封面聚合(MAX 非空)。</summary>
 public sealed class MusicDatabaseCoverTests : IDisposable
@@ -12,7 +12,7 @@ public sealed class MusicDatabaseCoverTests : IDisposable
 
     public MusicDatabaseCoverTests()
     {
-        _path = Path.Combine(Path.GetTempPath(), $"cview-cover-{Guid.NewGuid():N}.db");
+        _path = Path.Combine(Path.GetTempPath(), $"cvideo-cover-{Guid.NewGuid():N}.db");
     }
 
     public void Dispose()
