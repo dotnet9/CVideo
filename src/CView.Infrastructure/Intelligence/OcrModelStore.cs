@@ -1,7 +1,7 @@
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>
-/// OCR 模型仓库:PP-OCR 三件套(det.onnx + rec.onnx + dict.txt)放 ~/.cview/models/ocr;
+/// OCR 模型仓库:PP-OCR 三件套(det.onnx + rec.onnx + dict.txt)放 ~/.cvideo/models/ocr;
 /// 从本地目录离线导入,按体积区分检测/识别模型(识别更大)。
 /// </summary>
 public sealed class OcrModelStore
@@ -12,7 +12,7 @@ public sealed class OcrModelStore
     {
         _modelDir = modelDir ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".cview", "models", "ocr");
+            ".cvideo", "models", "ocr");
     }
 
     public string DetModelPath => Path.Combine(_modelDir, "det.onnx");
