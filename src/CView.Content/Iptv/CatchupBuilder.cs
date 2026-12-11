@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace CView.Content.Iptv;
+namespace CVideo.Content.Iptv;
 
 /// <summary>一档节目的回看时间窗。</summary>
 public sealed record CatchupWindow(long StartMs, long EndMs);
