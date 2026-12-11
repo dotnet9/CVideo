@@ -1,13 +1,13 @@
-using CView.Infrastructure.Platform;
-using CView.Shell.Theming;
+using CVideo.Infrastructure.Platform;
+using CVideo.Shell.Theming;
 using Xunit;
 
-namespace CView.Shell.Tests.Theming;
+namespace CVideo.Shell.Tests.Theming;
 
 /// <summary>外观偏好:没存过用产品默认;存过的优先;切换即套用并落盘;主题在别处被改也跟随落盘;不动别的功能的设置。</summary>
 public sealed class AppearancePreferenceTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), $"cview-appearance-{Guid.NewGuid():N}");
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), $"cvideo-appearance-{Guid.NewGuid():N}");
     private readonly SettingsStore _settings;
     private readonly List<bool> _applied = [];
 
