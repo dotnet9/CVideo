@@ -1,7 +1,7 @@
 using System.Windows.Input;
-using CView.Shell.ViewModels.Ai.Presenting;
+using CVideo.Shell.ViewModels.Ai.Presenting;
 
-namespace CView.Shell.ViewModels.Ai.Cards;
+namespace CVideo.Shell.ViewModels.Ai.Cards;
 
 /// <summary>
 /// 一轮对话攒下的东西(用户一发问到最终回复;中间的 ask_user 暂停、批准后续跑都算同一轮):
