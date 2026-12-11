@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>本地语言模型的一个分文件:视觉模型除了语言部分,还要下 mmproj 投影器。</summary>
 public sealed record LocalLlmFile(string Name, long Bytes, IReadOnlyList<string> Urls);
@@ -69,7 +69,7 @@ public static class LocalLlmCatalog
         AllowTrailingCommas = true,
     };
 
-    /// <summary>CView 同款全局参数:助手上下文 + 几十个工具定义,一次请求常一两万 token,
+    /// <summary>CVideo 同款全局参数:助手上下文 + 几十个工具定义,一次请求常一两万 token,
     /// Ollama 默认 num_ctx 只有 4096,不改会直接报 context size 不够。</summary>
     public static IReadOnlyDictionary<string, double> DefaultParameters { get; } =
         new Dictionary<string, double>
@@ -177,7 +177,7 @@ public static class LocalLlmCatalog
                 continue;
             }
 
-            // 全局默认参数 + 单模型覆盖,与 CView 的合并规则一致。
+            // 全局默认参数 + 单模型覆盖,与 CVideo 的合并规则一致。
             var parameters = new Dictionary<string, double>(root.Parameters ?? DefaultParameters);
             foreach (var (key, value) in model.Parameters ?? [])
             {
@@ -210,7 +210,7 @@ public static class LocalLlmCatalog
             defaultModel);
     }
 
-    /// <summary>资源缺失时的内置兜底:与 CView 相同的思路,保底一个最小档。</summary>
+    /// <summary>资源缺失时的内置兜底:与 CVideo 相同的思路,保底一个最小档。</summary>
     public static LocalLlmCatalogData Fallback() => new(
         new LocalLlmRuntimeSpec(
             "v0.40.19",
@@ -221,7 +221,7 @@ public static class LocalLlmCatalog
             ]),
         [
             new LocalLlmOption(
-                "cview-qwen2.5:1.5b",
+                "cvideo-qwen2.5:1.5b",
                 "Qwen2.5 1.5B",
                 "轻量:纯对话,占用最小",
                 "短问答等纯文本小任务",
@@ -238,7 +238,7 @@ public static class LocalLlmCatalog
                 DefaultParameters,
                 UsesBuiltinTemplate: false),
         ],
-        "cview-qwen2.5:1.5b");
+        "cvideo-qwen2.5:1.5b");
 
     /// <summary>注册模型的 Modelfile 内容:FROM 各分文件 + 模板 + 参数。</summary>
     public static string BuildModelfile(LocalLlmOption option, IReadOnlyList<string> filePaths)
