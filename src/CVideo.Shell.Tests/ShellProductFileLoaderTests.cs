@@ -28,8 +28,8 @@ public sealed class ShellProductFileLoaderTests : IDisposable
     {
         const string json = """
             {
-              "id": "cvideoer",
-              "brand": "CVideoer",
+              "id": "cphoto",
+              "brand": "CPhoto",
               "chineseName": "相纸",
               "windowTitle": "本地优先的相册",
               "welcomeTagline": "照片，像印在纸上一样留着",
@@ -50,7 +50,7 @@ public sealed class ShellProductFileLoaderTests : IDisposable
             """;
 
         var product = ShellProductFileLoader.FromJson(json);
-        Assert.Equal("cvideoer", product.Id);
+        Assert.Equal("cphoto", product.Id);
         Assert.Equal("相纸", product.ChineseName);
         Assert.Equal(17900, product.DefaultMcpPort);
 
@@ -69,7 +69,7 @@ public sealed class ShellProductFileLoaderTests : IDisposable
     [Fact]
     public void FromJson_WithoutDefaultAppearance_DefaultsToLight()
     {
-        var product = ShellProductFileLoader.FromJson("""{ "id": "cvideoer", "accentHex": "#17A88F" }""");
+        var product = ShellProductFileLoader.FromJson("""{ "id": "cphoto", "accentHex": "#17A88F" }""");
 
         Assert.Equal("light", product.DefaultAppearance);
     }
@@ -77,9 +77,9 @@ public sealed class ShellProductFileLoaderTests : IDisposable
     [Fact]
     public void FromJson_WithoutDefaultAiApproval_DefaultsToEach()
     {
-        var product = ShellProductFileLoader.FromJson("""{ "id": "cvideoer", "accentHex": "#17A88F" }""");
+        var product = ShellProductFileLoader.FromJson("""{ "id": "cphoto", "accentHex": "#17A88F" }""");
 
-        Assert.Equal("each", product.DefaultAiApproval); // 另外两个产品没声明:行为不变
+        Assert.Equal("each", product.DefaultAiApproval); // 其他产品未声明:行为不变
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed class ShellProductFileLoaderTests : IDisposable
         Directory.CreateDirectory(_userDataDir);
         var embedded = Path.Combine(_userDataDir, "embedded-welcome.json");
         File.WriteAllText(embedded, """
-            { "id": "cvideoer",
+            { "id": "cphoto",
               "welcomeCases": [
                 { "title": "体检我的图库", "detail": "模糊片/相似照片", "prompt": "给图库做一次体检",
                   "titleEn": "Check my library", "detailEn": "Blurry/similar", "promptEn": "Run a library checkup" },
@@ -96,7 +96,7 @@ public sealed class ShellProductFileLoaderTests : IDisposable
               ] }
             """);
 
-        var product = ShellProductFileLoader.Load(embedded, _userDataDir, "cvideoer");
+        var product = ShellProductFileLoader.Load(embedded, _userDataDir, "cphoto");
 
         Assert.Equal(2, product.WelcomeCases.Count);
         Assert.Equal("体检我的图库", product.WelcomeCases[0].Title);
@@ -110,7 +110,7 @@ public sealed class ShellProductFileLoaderTests : IDisposable
     {
         var embedded = Path.Combine(_userDataDir, "no-such.json");
         Assert.Throws<FileNotFoundException>(
-            () => ShellProductFileLoader.Load(embedded, _userDataDir, "cvideoer"));
+            () => ShellProductFileLoader.Load(embedded, _userDataDir, "cphoto"));
     }
 
     [Fact]
@@ -118,17 +118,17 @@ public sealed class ShellProductFileLoaderTests : IDisposable
     {
         Directory.CreateDirectory(_userDataDir);
         var embedded = Path.Combine(_userDataDir, "embedded-product.json");
-        File.WriteAllText(embedded, """{ "id": "cvideoer", "brand": "CVideoer", "chineseName": "相纸" }""");
+        File.WriteAllText(embedded, """{ "id": "cphoto", "brand": "CPhoto", "chineseName": "相纸" }""");
 
-        var first = ShellProductFileLoader.Load(embedded, _userDataDir, "cvideoer");
+        var first = ShellProductFileLoader.Load(embedded, _userDataDir, "cphoto");
         Assert.Equal("相纸", first.ChineseName);
 
-        var userCopy = Path.Combine(_userDataDir, "product.cvideoer.json");
+        var userCopy = Path.Combine(_userDataDir, "product.cphoto.json");
         Assert.True(File.Exists(userCopy), "首载应把内置版复制到用户目录");
 
         // 用户改了覆盖版:此后以用户版为准(更新不覆盖用户编辑)。
-        File.WriteAllText(userCopy, """{ "id": "cvideoer", "brand": "CVideoer", "chineseName": "自定义名" }""");
-        var second = ShellProductFileLoader.Load(embedded, _userDataDir, "cvideoer");
+        File.WriteAllText(userCopy, """{ "id": "cphoto", "brand": "CPhoto", "chineseName": "自定义名" }""");
+        var second = ShellProductFileLoader.Load(embedded, _userDataDir, "cphoto");
         Assert.Equal("自定义名", second.ChineseName);
     }
 }
