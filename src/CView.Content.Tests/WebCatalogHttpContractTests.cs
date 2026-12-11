@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text;
-using CView.Content.WebCatalog;
+using CVideo.Content.WebCatalog;
 using Xunit;
 
-namespace CView.Content.Tests;
+namespace CVideo.Content.Tests;
 
 /// <summary>
 /// 使用真实 HttpClient + 可记录的 HttpMessageHandler，验证目录源实际发出的请求。
