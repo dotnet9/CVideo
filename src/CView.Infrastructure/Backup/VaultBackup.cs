@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace CView.Infrastructure.Backup;
+namespace CVideo.Infrastructure.Backup;
 
 /// <summary>清单一条:库内相对路径(正斜杠)+ SHA-256 + 体积。</summary>
 public sealed record VaultEntry(string Id, string Sha256, long Size);
