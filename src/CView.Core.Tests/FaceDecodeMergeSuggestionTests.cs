@@ -1,8 +1,8 @@
-using CView.Core.Imaging;
+using CVideo.Core.Imaging;
 
 using Xunit;
 
-namespace CView.Core.Tests;
+namespace CVideo.Core.Tests;
 
 /// <summary>
 /// 人脸聚类合并建议(M53):簇均值相似度落在 [阈值-margin, 阈值) 的簇对提示合并;
