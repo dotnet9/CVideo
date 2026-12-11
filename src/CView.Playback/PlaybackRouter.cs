@@ -1,9 +1,9 @@
-using CView.Playback.AwMedia;
-using CView.Playback.Engine;
-using CView.Playback.Ffmpeg;
-using CView.Playback.Probe;
+using CVideo.Playback.AwMedia;
+using CVideo.Playback.Engine;
+using CVideo.Playback.Ffmpeg;
+using CVideo.Playback.Probe;
 
-namespace CView.Playback;
+namespace CVideo.Playback;
 
 /// <summary>路由结论:AwMedia=系统直读内核(MF),Vlc=libvlc(MKV/HLS/多音轨/直读不可用时)。</summary>
 public enum PlaybackEngineKind
