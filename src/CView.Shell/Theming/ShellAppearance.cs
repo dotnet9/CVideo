@@ -1,4 +1,4 @@
-namespace CView.Shell.Theming;
+namespace CVideo.Shell.Theming;
 
 /// <summary>
 /// 深浅外观的取值词表:设置文件与产品配置里存的是文本(light / dark),套到主题时换成 bool 深浅。
