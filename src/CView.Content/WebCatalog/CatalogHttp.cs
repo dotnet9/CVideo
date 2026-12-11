@@ -139,17 +139,21 @@ public static class CatalogHttp
         try
         {
             using var request = new HttpRequestMessage(method, url);
+            if (body is not null)
+            {
+                request.Content = new ByteArrayContent(body);
+            }
+
             if (headers is not null)
             {
                 foreach (var (key, value) in headers)
                 {
-                    request.Headers.TryAddWithoutValidation(key, value);
+                    // Content-Type belongs to HttpContentHeaders, not request headers.
+                    if (!request.Headers.TryAddWithoutValidation(key, value))
+                    {
+                        request.Content?.Headers.TryAddWithoutValidation(key, value);
+                    }
                 }
-            }
-
-            if (body is not null)
-            {
-                request.Content = new ByteArrayContent(body);
             }
 
             if (timeout is { } span)
