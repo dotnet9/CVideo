@@ -1,11 +1,11 @@
 using AwAUI.UI;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
 
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.Views;
+namespace CVideo.Shell.Views;
 
 /// <summary>
 /// 壳层侧栏(数据驱动):图库卡 + 分区导航 + 底部状态。
