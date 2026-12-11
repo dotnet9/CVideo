@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace CView.Playback.Subtitles;
+namespace CVideo.Playback.Subtitles;
 
 /// <summary>
 /// 字幕文件装载:同目录外挂发现 + 编码兜底(BOM → 严格 UTF-8 → GB18030)。
