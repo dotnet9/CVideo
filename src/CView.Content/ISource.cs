@@ -1,4 +1,4 @@
-namespace CView.Content;
+namespace CVideo.Content;
 
 /// <summary>源能力位:界面据此决定一个源暴露哪些入口。</summary>
 [Flags]
