@@ -1,7 +1,7 @@
 using System.Text.Json;
-using CView.Playback.Ffmpeg;
+using CVideo.Playback.Ffmpeg;
 
-namespace CView.Playback.Probe;
+namespace CVideo.Playback.Probe;
 
 /// <summary>
 /// ffprobe 探针:读容器、视频/音频编码、HDR 与隔行标记,
