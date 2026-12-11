@@ -1,12 +1,12 @@
 using AwAUI.Graphics;
 
-using CView.Infrastructure.TV;
+using CVideo.Infrastructure.TV;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-using Lang = CView.Modules.Video.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Modules.Video.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Modules.Video.ViewModels;
+namespace CVideo.Modules.Video.ViewModels;
 
 /// <summary>频道墙卡片:一行频道数据 + 台标位图与节目单提示,由面板懒加载填充。</summary>
 public partial class TVChannelItemViewModel : ObservableObject
