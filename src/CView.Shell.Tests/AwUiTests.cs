@@ -1,8 +1,8 @@
 using AwAUI.Threading;
-using CView.Shell;
+using CVideo.Shell;
 using Xunit;
 
-namespace CView.Shell.Tests;
+namespace CVideo.Shell.Tests;
 
 /// <summary>UI 线程封装:无宿主退化为同步执行;有宿主经 IDispatcher 派发。</summary>
 public sealed class AwUiTests : IDisposable
