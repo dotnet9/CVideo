@@ -1,8 +1,8 @@
-using CView.Infrastructure.Messaging;
+using CVideo.Infrastructure.Messaging;
 using CodeWF.Toolkit.EventBus;
 using Xunit;
 
-namespace CView.Infrastructure.Tests.Messaging;
+namespace CVideo.Infrastructure.Tests.Messaging;
 
 /// <summary>总线订阅夹:登记、按委托实例解除、整包 Dispose(可重复)。</summary>
 public sealed class EventBusSubscriptionsTests
