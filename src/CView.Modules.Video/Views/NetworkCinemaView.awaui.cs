@@ -2,16 +2,16 @@ using AwAUI;
 using AwAUI.Graphics;
 using AwAUI.Platform;
 using AwAUI.UI;
-using CView.Modules.Video.ViewModels;
-using CView.Shell;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
-using CView.Shell.Views;
+using CVideo.Modules.Video.ViewModels;
+using CVideo.Shell;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
+using CVideo.Shell.Views;
 
-using Lang = CView.Modules.Video.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Modules.Video.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Modules.Video.Views;
+namespace CVideo.Modules.Video.Views;
 
 /// <summary>
 /// 网络影院海报卡(旧 NCCardView 内联迁移):跨源归并条目,挂载即拉海报,
