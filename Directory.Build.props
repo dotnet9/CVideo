@@ -7,16 +7,16 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Version>0.0.1</Version>
     <!-- 移动旗标转编译常量:Infrastructure 据此裁掉 AspNetCore 的 MCP Kestrel 宿主(移动端无运行时包) -->
-    <DefineConstants Condition="'$(CVIEW_MOBILE)' == 'true'">$(DefineConstants);CVIEW_MOBILE</DefineConstants>
-    <DefineConstants Condition="'$(CVIEW_IOS)' == 'true'">$(DefineConstants);CVIEW_IOS</DefineConstants>
+    <DefineConstants Condition="'$(CVIDEO_MOBILE)' == 'true'">$(DefineConstants);CVIDEO_MOBILE</DefineConstants>
+    <DefineConstants Condition="'$(CVIDEO_IOS)' == 'true'">$(DefineConstants);CVIDEO_IOS</DefineConstants>
     <!-- Android 构建 SDK/JDK 自动发现:环境变量优先,回落本机 3Libs 固定仓(免手动传参) -->
     <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == '' And '$(ANDROID_HOME)' != ''">$(ANDROID_HOME)</AndroidSdkDirectory>
     <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == '' And Exists('E:\github\3Libs\android-sdk')">E:\github\3Libs\android-sdk</AndroidSdkDirectory>
     <JavaSdkDirectory Condition="'$(JavaSdkDirectory)' == '' And '$(JAVA_HOME)' != ''">$(JAVA_HOME)</JavaSdkDirectory>
     <JavaSdkDirectory Condition="'$(JavaSdkDirectory)' == '' And Exists('E:\github\3Libs\jdk\jdk-21.0.13.1+2')">E:\github\3Libs\jdk\jdk-21.0.13.1+2</JavaSdkDirectory>
-    <CViewAndroidRids Condition="'$(CViewAndroidRids)' == ''">android-arm64;android-x64</CViewAndroidRids>
+    <CVideoAndroidRids Condition="'$(CVideoAndroidRids)' == ''">android-arm64;android-x64</CVideoAndroidRids>
     <!-- per-TFM 注入:android TFM 下 RID 集生效(restore 出 per-ABI targets);桌面不受影响 -->
-    <RuntimeIdentifiers Condition="'$(TargetFramework)' == 'net11.0-android'">$(CViewAndroidRids)</RuntimeIdentifiers>
+    <RuntimeIdentifiers Condition="'$(TargetFramework)' == 'net11.0-android'">$(CVideoAndroidRids)</RuntimeIdentifiers>
   </PropertyGroup>
 
 </Project>
