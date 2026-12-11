@@ -1,14 +1,14 @@
 using AwAUI.Graphics;
 using AwAUI.Platform;
 using AwAUI.UI;
-using CView.Modules.Video.ViewModels;
-using CView.Shell;
-using CView.Shell.Ui;
+using CVideo.Modules.Video.ViewModels;
+using CVideo.Shell;
+using CVideo.Shell.Ui;
 
-using Lang = CView.Modules.Video.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Modules.Video.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Modules.Video.Views;
+namespace CVideo.Modules.Video.Views;
 
 /// <summary>影院面板:海报墙浏览、详情侧栏与播放;详情静态文本声明式取自卡片,海报/背景图经懒加载管线回填。</summary>
 public partial class CinemaView
