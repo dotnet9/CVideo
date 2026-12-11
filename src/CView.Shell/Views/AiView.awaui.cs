@@ -1,15 +1,15 @@
 using AwAUI.Platform;
 using AwAUI.UI;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels.Ai;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels.Ai;
 
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.Views;
+namespace CVideo.Shell.Views;
 
 /// <summary>
-/// AI 助手面板:CView 版式对话流(右侧用户气泡 / 左侧助手行)+ 回车发送。
+/// AI 助手面板:CVideo 版式对话流(右侧用户气泡 / 左侧助手行)+ 回车发送。
 /// IsDock=true 时作为主窗口右侧浮舱(省略外层留白);独立页与浮舱共用本组件。
 /// 助手正文暂以纯文本渲染(富文本 Markdown 待 AwAUI Markdown 组件补齐)。
 /// </summary>
