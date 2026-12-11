@@ -1,4 +1,4 @@
-namespace CView.Playback.Ffmpeg;
+namespace CVideo.Playback.Ffmpeg;
 
 /// <summary>ffmpeg / ffprobe 可执行文件定位结果;找不到时为 null,调用方决定降级。</summary>
 public sealed record FfmpegPaths(string Ffmpeg, string Ffprobe)
