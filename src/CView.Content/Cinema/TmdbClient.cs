@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace CView.Content.Cinema;
+namespace CVideo.Content.Cinema;
 
 /// <summary>搜索结果条目。</summary>
 public sealed record TmdbSearchItem(
