@@ -1,9 +1,9 @@
 using System.Text.Json;
-using CView.Infrastructure.Intelligence;
+using CVideo.Infrastructure.Intelligence;
 using ModelContextProtocol.Protocol;
 using McpSdk = ModelContextProtocol.Server;
 
-#if !CVIEW_MOBILE && !CVIEW_IOS
+#if !CVIDEO_MOBILE && !CVIDEO_IOS
 using System.Net.Sockets;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -12,7 +12,7 @@ using Microsoft.Extensions.Hosting;
 using ModelContextProtocol.AspNetCore;
 #endif
 
-namespace CView.Infrastructure.Mcp;
+namespace CVideo.Infrastructure.Mcp;
 
 /// <summary>服务状态机:已停止 / 运行中 / 故障(原因在 StatusText);桌面与移动 stub 共用。</summary>
 public enum McpServerState
@@ -22,22 +22,22 @@ public enum McpServerState
     Faulted,
 }
 
-#if !CVIEW_MOBILE && !CVIEW_IOS
+#if !CVIDEO_MOBILE && !CVIDEO_IOS
 
 /// <summary>
-/// CView 的 MCP 服务端宿主:进程内 Kestrel 承载官方 SDK 的 Streamable HTTP 传输
+/// CVideo 的 MCP 服务端宿主:进程内 Kestrel 承载官方 SDK 的 Streamable HTTP 传输
 /// (会话握手、协议版本协商由 SDK 处理),Bearer 鉴权在路由前拦截;
-/// 工具与资源的业务实现在 <see cref="CViewMcpToolDispatcher" />。与 Vex 的 McpServerHost 同构。
+/// 工具与资源的业务实现在 <see cref="CVideoMcpToolDispatcher" />。与 Vex 的 McpServerHost 同构。
 /// </summary>
-public sealed class CViewMcpServerHost
+public sealed class CVideoMcpServerHost
 {
     private readonly Func<McpServerConfig> _configProvider;
-    private readonly ICViewMcpToolDispatcher _dispatcher;
+    private readonly ICVideoMcpToolDispatcher _dispatcher;
     private WebApplication? _app;
     private Task? _runTask;
     private CancellationTokenSource? _cts;
 
-    public CViewMcpServerHost(Func<McpServerConfig> configProvider, ICViewMcpToolDispatcher dispatcher)
+    public CVideoMcpServerHost(Func<McpServerConfig> configProvider, ICVideoMcpToolDispatcher dispatcher)
     {
         _configProvider = configProvider;
         _dispatcher = dispatcher;
@@ -90,9 +90,9 @@ public sealed class CViewMcpServerHost
                 {
                     o.ServerInfo = new Implementation
                     {
-                        Name = "cview",
-                        Title = "CView",
-                        Version = typeof(CViewMcpServerHost).Assembly.GetName().Version?.ToString(3) ?? "1.0",
+                        Name = "cvideo",
+                        Title = "CVideo",
+                        Version = typeof(CVideoMcpServerHost).Assembly.GetName().Version?.ToString(3) ?? "1.0",
                     };
                 })
                 .WithHttpTransport(o => o.SessionMode = HttpServerSessionMode.Stateful)
@@ -201,9 +201,9 @@ public sealed class CViewMcpServerHost
 /// 移动端 stub:与本尊同签名,不做网络监听(MCP Streamable HTTP 依赖 AspNetCore,
 /// 移动 RID 无运行时包;移动端状态恒为「已停止」,设置项保留但不生效)。
 /// </summary>
-public sealed class CViewMcpServerHost
+public sealed class CVideoMcpServerHost
 {
-    public CViewMcpServerHost(Func<McpServerConfig> configProvider, ICViewMcpToolDispatcher dispatcher)
+    public CVideoMcpServerHost(Func<McpServerConfig> configProvider, ICVideoMcpToolDispatcher dispatcher)
     {
         _ = configProvider;
         _ = dispatcher;
