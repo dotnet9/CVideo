@@ -23,6 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../CView.Shell/CView.Shell.csproj" />
+    <ProjectReference Include="../CVideo.Shell/CVideo.Shell.csproj" />
   </ItemGroup>
 </Project>
