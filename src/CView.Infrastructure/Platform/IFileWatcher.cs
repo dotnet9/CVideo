@@ -1,4 +1,4 @@
-namespace CView.Infrastructure.Platform;
+namespace CVideo.Infrastructure.Platform;
 
 /// <summary>
 /// 平台文件监听抽象:Windows FileSystemWatcher / Linux inotify / macOS FSEvents 各出一实现,
