@@ -1,9 +1,9 @@
 using System.Text.Json;
-using CView.Content.WebCatalog;
+using CVideo.Content.WebCatalog;
 
 using Xunit;
 
-namespace CView.Content.Tests;
+namespace CVideo.Content.Tests;
 
 /// <summary>MacCMS 采集站解析:两级分类(父作分组)、去重、无父级兜底一层;条目字段抽取;分集线路择优。</summary>
 public sealed class MacCmsParseTests
