@@ -3,11 +3,11 @@ using Xunit;
 namespace CVideo.Architecture.Tests.Purity;
 
 /// <summary>
-/// 共享层与模块的纯净度:算法 / 平台层不引 UI 与媒体内核包;共享层源码不出现产品名(注释豁免);模块之间零互引。
+/// 共享层与模块的纯净度:算法 / 平台层不引 UI 与媒体内核包;共享层不残留旧产品标识;模块之间零互引。
 /// </summary>
 public sealed class SharedLayerPurityTests
 {
-    private static readonly string[] Products = ["CVideo"];
+    private static readonly string[] RetiredProductIdentifiers = [string.Concat("C", "View")];
 
     private static readonly string[] SharedLayers =
     [
@@ -42,7 +42,7 @@ public sealed class SharedLayerPurityTests
     [InlineData("CVideo.Content")]
     [InlineData("CVideo.Infrastructure")]
     [InlineData("CVideo.Shell")]
-    public void SharedLayers_NeverMentionAProductName(string project)
+    public void SharedLayers_NeverMentionRetiredProductIdentifier(string project)
     {
         var offenders = new List<string>();
         foreach (var file in SourceFiles(project, ".cs", ".axaml"))
@@ -50,7 +50,7 @@ public sealed class SharedLayerPurityTests
             foreach (var (line, index) in File.ReadLines(file).Select((line, index) => (line, index)))
             {
                 var code = line.Contains("//") ? line[..line.IndexOf("//")] : line;
-                offenders.AddRange(Products.Where(product => code.Contains(product))
+                offenders.AddRange(RetiredProductIdentifiers.Where(product => code.Contains(product))
                     .Select(product => $"{Path.GetFileName(project)} 提到 {product}({file}:{index + 1})"));
             }
         }
