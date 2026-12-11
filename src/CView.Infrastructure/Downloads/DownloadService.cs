@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Net.Http;
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.Downloads;
+namespace CVideo.Infrastructure.Downloads;
 
 /// <summary>一条下载任务:标题、直链、落盘路径、进度与状态(queued/running/paused/completed/failed)。</summary>
 public sealed record DownloadItem(
