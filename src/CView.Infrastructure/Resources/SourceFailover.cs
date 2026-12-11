@@ -1,6 +1,6 @@
-using CView.Content.Resources;
+using CVideo.Content.Resources;
 
-namespace CView.Infrastructure.Resources;
+namespace CVideo.Infrastructure.Resources;
 
 /// <summary>
 /// 资源站点多源故障转移(纯逻辑,离线可测):
