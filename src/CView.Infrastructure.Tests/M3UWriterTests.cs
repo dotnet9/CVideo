@@ -1,8 +1,8 @@
-using CView.Infrastructure.Music;
+using CVideo.Infrastructure.Music;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>M3U 歌单导出:头行 + EXTINF 秒数与「艺术家 - 标题」,路径反斜杠归一。</summary>
 public sealed class M3UWriterTests
