@@ -1,11 +1,11 @@
 using System.Security.Cryptography;
 using System.Text;
 
-using CView.Infrastructure.Library;
+using CVideo.Infrastructure.Library;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>
 /// 工厂按库键惰性迁移(经 PrepareLibraryDataRoot 验证,不建数据库会话):
@@ -19,7 +19,7 @@ public sealed class LibrarySessionFactoryLegacyTests : IDisposable
 
     public LibrarySessionFactoryLegacyTests()
     {
-        _baseDir = Path.Combine(Path.GetTempPath(), "cview-factory-tests", Guid.NewGuid().ToString("N"));
+        _baseDir = Path.Combine(Path.GetTempPath(), "cvideo-factory-tests", Guid.NewGuid().ToString("N"));
         _photoRoot = Path.Combine(_baseDir, "photos");
         Directory.CreateDirectory(_photoRoot);
     }
