@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>一张图的 OCR 结果。</summary>
 public sealed record OcrTextResult(string AssetId, string Text, int LineCount, long DoneAt);
