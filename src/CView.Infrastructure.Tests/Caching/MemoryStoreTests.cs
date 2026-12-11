@@ -1,7 +1,7 @@
-using CView.Infrastructure.Caching;
+using CVideo.Infrastructure.Caching;
 using Xunit;
 
-namespace CView.Infrastructure.Tests.Caching;
+namespace CVideo.Infrastructure.Tests.Caching;
 
 /// <summary>进程内缓存(Microsoft.Extensions.Caching.Memory 门面):值往返、超容量收缩。纯托管无反射,AOT/跨平台安全。</summary>
 public sealed class MemoryStoreTests
