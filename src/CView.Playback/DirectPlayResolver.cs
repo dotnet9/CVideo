@@ -1,4 +1,4 @@
-namespace CView.Playback;
+namespace CVideo.Playback;
 
 /// <summary>
 /// 直连判定:什么组合可以不经 ffmpeg、直接交给系统播放器播。
