@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>下载进度:已收字节与总字节(总字节未知时为 -1)。</summary>
 public sealed record LocalLlmDownloadProgress(long Received, long Total);
