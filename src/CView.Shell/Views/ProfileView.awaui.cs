@@ -1,8 +1,8 @@
 using AwAUI.UI;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
 
-namespace CView.Shell.Views;
+namespace CVideo.Shell.Views;
 
 /// <summary>个人中心:本地观影者卡 + 真实入口宫格(历史/收藏/追剧/播放列表/下载/设置),导航都走壳层接缝。</summary>
 public partial class ProfileView
