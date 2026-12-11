@@ -1,8 +1,8 @@
 using AwAUI.UI;
-using CView.Modules.Video.ViewModels;
-using CView.Shell.Ui;
+using CVideo.Modules.Video.ViewModels;
+using CVideo.Shell.Ui;
 
-namespace CView.Modules.Video.Views;
+namespace CVideo.Modules.Video.Views;
 
 /// <summary>频道卡:台标懒加载,单击选中并开播;选中态由条目 VM 驱动。</summary>
 public partial class TvChannelCardView
