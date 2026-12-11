@@ -2,15 +2,15 @@ using AwAUI;
 using AwAUI.Media;
 using AwAUI.Platform;
 using AwAUI.UI;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
-using CView.Playback;
-using CView.Playback.AwMedia;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
+using CVideo.Playback;
+using CVideo.Playback.AwMedia;
 
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.Views;
+namespace CVideo.Shell.Views;
 
 /// <summary>
 /// 播放器内容:全幅 Video 组件(控制器=会话的 MediaController,后端按路由注入)+ 字幕 overlay +
@@ -165,7 +165,7 @@ public partial class PlayerWindowView
 
             // 网络源死链(VLC 也打不开)在这里可见化:顶部状态提示,不再黑屏无声。
             vm.StatusHint = Tr.R(Lang.Player.PlaybackFailedHint);
-            System.Diagnostics.Trace.WriteLine($"[CView] 播放失败({vm.Session.EngineName}):{message}");
+            System.Diagnostics.Trace.WriteLine($"[CVideo] 播放失败({vm.Session.EngineName}):{message}");
         });
     }
 
