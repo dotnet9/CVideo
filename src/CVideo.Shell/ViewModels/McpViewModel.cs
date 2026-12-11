@@ -20,12 +20,16 @@ public partial class McpViewModel : ObservableObject
     private readonly SettingsStore _settings;
     private readonly CVideoMcpServerHost _host;
     private readonly UiMcpConfirmationGate _gate;
+    private readonly int _defaultPort;
 
     /// <summary>已提交给宿主的配置(运行中请求的鉴权按这份走,与编辑中的输入解耦)。</summary>
-    private McpServerConfig _applied = new();
+    private McpServerConfig _applied;
 
-    public McpViewModel(SettingsStore settings, CVideoMcpServerHost host, UiMcpConfirmationGate gate)
+    public McpViewModel(SettingsStore settings, CVideoMcpServerHost host, UiMcpConfirmationGate gate, int defaultPort = 17910)
     {
+        _defaultPort = defaultPort;
+        _applied = new McpServerConfig(Port: defaultPort);
+        PortText = defaultPort.ToString();
         _settings = settings;
         _host = host;
         _gate = gate;
@@ -46,7 +50,7 @@ public partial class McpViewModel : ObservableObject
     public partial bool Enabled { get; set; }
 
     [ObservableProperty]
-    public partial string PortText { get; set; } = "17900";
+    public partial string PortText { get; set; } = "17910";
 
     [ObservableProperty]
     public partial string Token { get; set; } = string.Empty;
@@ -80,7 +84,7 @@ public partial class McpViewModel : ObservableObject
     {
         var app = _settings.Load();
         Enabled = app.McpEnabled;
-        PortText = (app.McpPort ?? 17900).ToString();
+        PortText = (app.McpPort ?? _defaultPort).ToString();
         // 老安装没有令牌:生成一枚先落盘,避免下次启动又换一枚让客户端配置失效。
         Token = app.McpToken ?? McpTokenGenerator.Generate();
         RequireConfirmation = app.McpRequireConfirmation;

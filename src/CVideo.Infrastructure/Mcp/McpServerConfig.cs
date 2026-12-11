@@ -4,12 +4,12 @@ namespace CVideo.Infrastructure.Mcp;
 
 /// <summary>
 /// MCP 服务端配置;持久化在设置文件里(McpEnabled/McpPort/McpToken/McpRequireConfirmation)。
-/// 默认端口 17900(Vex 占 17891,两者可同机共存)。
+/// 默认端口 17910(Vex 占 17891,两者可同机共存)。
 /// </summary>
 public sealed record McpServerConfig(
     bool Enabled = false,
     string Host = "127.0.0.1",
-    int Port = 17900,
+    int Port = 17910,
     string? Token = null,
     bool RequireConfirmation = true)
 {

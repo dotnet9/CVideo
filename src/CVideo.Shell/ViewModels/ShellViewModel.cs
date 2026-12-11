@@ -176,7 +176,7 @@ public partial class ShellViewModel : ObservableObject
             mcpAudit,
             ProductToolModules());
         var mcpHost = new CVideo.Infrastructure.Mcp.CVideoMcpServerHost(() => Mcp.CommittedConfig, mcpDispatcher);
-        Mcp = new McpViewModel(settings, mcpHost, mcpGate);
+        Mcp = new McpViewModel(settings, mcpHost, mcpGate, product.DefaultMcpPort);
         Appearance = new AppearancePreference(settings, product.DefaultAppearance);
         AiApprovalMode = CVideo.Infrastructure.Intelligence.AiPolicy.NormalizeApprovalMode(product.DefaultAiApproval);
         CurrentModule = product.DefaultModule;

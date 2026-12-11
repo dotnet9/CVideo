@@ -4,7 +4,7 @@
 用法：
   1. 在 CVideo 设置页 -> MCP 服务 中启用 MCP 服务；
   2. 配置环境变量（可选，均有默认值）：
-       CVIDEO_MCP_URL   默认 http://127.0.0.1:17900/mcp/
+       CVIDEO_MCP_URL   默认 http://127.0.0.1:17910/mcp/
        CVIDEO_MCP_TOKEN CVideo 生成的授权 Token（必填，否则服务端返回 401）
   3. 在 MCP 客户端中把本脚本注册为 stdio 服务器，例如（Claude Desktop / Cursor 等）：
        "command": "python",
