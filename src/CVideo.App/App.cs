@@ -2,14 +2,14 @@ using AwAUI;
 using AwAUI.Desktop;
 using AwAUI.Platform;
 using AwAUI.UI;
-using CView.Shell;
-using CView.Shell.Product;
-using CView.Shell.ViewModels;
-using CView.Infrastructure.Library;
-using CView.Infrastructure.Platform;
-using CView.Playback.AwMedia;
-using CView.Playback.Engine;
-using CView.Modules.Video.ViewModels;
+using CVideo.Shell;
+using CVideo.Shell.Product;
+using CVideo.Shell.ViewModels;
+using CVideo.Infrastructure.Library;
+using CVideo.Infrastructure.Platform;
+using CVideo.Playback.AwMedia;
+using CVideo.Playback.Engine;
+using CVideo.Modules.Video.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -25,7 +25,7 @@ public sealed class App : Application
     public static readonly ShellProduct Product =
         ShellProductFileLoader.Load(
             Path.Combine(AppContext.BaseDirectory, "product.json"),
-            CView.Core.Data.AppData.EnsureProductRoot("cvideo"),
+            CVideo.Core.Data.AppData.EnsureProductRoot("cvideo"),
             "cvideo");
 
     /// <summary>应用级宿主:服务注册集中在 <see cref="BuildHost" />,界面只取用。</summary>
@@ -78,7 +78,7 @@ public sealed class App : Application
         builder.Services.AddSingleton(new SettingsStore(settingsPath,
             Path.Combine(dataRoot, "settings.json"), Product.DefaultMcpPort));
         builder.Services.AddSingleton<ILibrarySessionFactory>(new LibrarySessionFactory(dataRoot,
-            CView.Core.Data.AppData.LegacyRoot()));
+            CVideo.Core.Data.AppData.LegacyRoot()));
         builder.Services.AddSingleton<Func<VideoPlayerSession>>(() => VideoPlayerSession.CreateShared());
         builder.Services.AddSingleton<VideoAppViewModel>(sp => ActivatorUtilities.CreateInstance<VideoAppViewModel>(
             sp, Product, sp.GetRequiredService<ILibrarySessionFactory>(),
