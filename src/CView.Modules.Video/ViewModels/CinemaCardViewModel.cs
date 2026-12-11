@@ -1,14 +1,14 @@
 using System.Collections.ObjectModel;
-using CView.Content.Cinema;
-using CView.Infrastructure.Cinema;
-using CView.Infrastructure.Playback;
+using CVideo.Content.Cinema;
+using CVideo.Infrastructure.Cinema;
+using CVideo.Infrastructure.Playback;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using Lang = CView.Modules.Video.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Modules.Video.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Modules.Video.ViewModels;
+namespace CVideo.Modules.Video.ViewModels;
 
 /// <summary>海报墙上的一张卡:电影=单片,剧集=整个系列聚合。</summary>
 public partial class CinemaCardViewModel : ObservableObject
