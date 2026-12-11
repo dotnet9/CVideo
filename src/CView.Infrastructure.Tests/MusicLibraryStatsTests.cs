@@ -1,8 +1,8 @@
-using CView.Infrastructure.Music;
+using CVideo.Infrastructure.Music;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>曲库统计(MusicDatabase.GetLibraryStats,音乐馆首页数据面):计数与字节聚合、空库零值。</summary>
 public sealed class MusicLibraryStatsTests : IDisposable
@@ -12,7 +12,7 @@ public sealed class MusicLibraryStatsTests : IDisposable
 
     public MusicLibraryStatsTests()
     {
-        _path = Path.Combine(Path.GetTempPath(), $"cview-stats-{Guid.NewGuid():N}.db");
+        _path = Path.Combine(Path.GetTempPath(), $"cvideo-stats-{Guid.NewGuid():N}.db");
         _db = new MusicDatabase(_path);
     }
 
