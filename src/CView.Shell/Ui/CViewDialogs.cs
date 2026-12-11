@@ -8,16 +8,16 @@ using Input = AwAUI.Shadcn.Input;
 using Checkbox = AwAUI.Shadcn.Checkbox;
 using AwAUI.UI;
 
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.Ui;
+namespace CVideo.Shell.Ui;
 
 /// <summary>
 /// 模态弹窗收口:确认/输入/MCP 写操作确认。桌面走 Owner+IsModal 系统模态,
 /// 无主窗口时返回默认值(极端时序,按取消算)。窗口承载 shadcn Dialog,结果经 TCS 回传。
 /// </summary>
-public static class CViewDialogs
+public static class CVideoDialogs
 {
     /// <summary>宿主主窗口(无运行宿主时 null,快照/测试场景)。</summary>
     public static Window? MainWindow =>
