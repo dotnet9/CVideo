@@ -1,8 +1,8 @@
-using CView.Infrastructure.Messaging;
+using CVideo.Infrastructure.Messaging;
 using CodeWF.Toolkit.EventBus;
 using Xunit;
 
-namespace CView.Infrastructure.Tests.Messaging;
+namespace CVideo.Infrastructure.Tests.Messaging;
 
 /// <summary>进程内事件总线(CodeWF.Toolkit.EventBus):独立实例与共享单例的发布订阅回路。事件类型是测试本地的,共享层不依赖任何产品模块。</summary>
 public sealed class EventBusTests
