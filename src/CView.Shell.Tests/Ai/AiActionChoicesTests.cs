@@ -1,7 +1,7 @@
-using CView.Shell.ViewModels.Ai.Input;
+using CVideo.Shell.ViewModels.Ai.Input;
 using Xunit;
 
-namespace CView.Shell.Tests.Ai;
+namespace CVideo.Shell.Tests.Ai;
 
 /// <summary>行动候选:回复里的「A. … / B. …」或「选项A: …」分叉抽成可点 chips。</summary>
 public sealed class AiActionChoicesTests
