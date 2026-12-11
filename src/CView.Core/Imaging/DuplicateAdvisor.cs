@@ -1,6 +1,6 @@
-using CView.Core.Media;
+using CVideo.Core.Media;
 
-namespace CView.Core.Imaging;
+namespace CVideo.Core.Imaging;
 
 /// <summary>
 /// 查重组的保留建议(纯逻辑,离线可测,对齐上游 pickBest 加权思路):
