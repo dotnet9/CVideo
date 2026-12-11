@@ -1,7 +1,7 @@
-using CView.Core.Imaging;
+using CVideo.Core.Imaging;
 using SkiaSharp;
 
-namespace CView.Infrastructure.Imaging;
+namespace CVideo.Infrastructure.Imaging;
 
 /// <summary>几何变换:顺时针 90° 步数(0..3)+ 水平/垂直镜像。</summary>
 public readonly record struct TransformOp(int RotateQuarter = 0, bool FlipH = false, bool FlipV = false)
