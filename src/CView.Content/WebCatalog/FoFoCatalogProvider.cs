@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace CView.Content.WebCatalog;
+namespace CVideo.Content.WebCatalog;
 
 /// <summary>
 /// FoFo 影院(fofo33 等镜像)适配器。
@@ -8,7 +8,7 @@ namespace CView.Content.WebCatalog;
 /// 列表/搜索卡片在 &lt;li&gt; 里,链接形如 /dianying/153021;
 /// 详情页有 var urlList = decryptDict({...}),线路名与集名用「字符 -1 位移」编码;
 /// 播放把 sid POST 到 /source/,接口直接返回 m3u8 地址。
-/// 注意:站点有 Cloudflare 验证,CView 无浏览器内核,验证页会明确报错提示。
+/// 注意:站点有 Cloudflare 验证,CVideo 无浏览器内核,验证页会明确报错提示。
 /// </summary>
 public sealed class FoFoCatalogProvider : IWebCatalogProvider
 {
