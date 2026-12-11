@@ -1,4 +1,4 @@
-namespace CView.Core.Imaging;
+namespace CVideo.Core.Imaging;
 
 /// <summary>单个色彩通道的分通道调整量:色相偏移(-1..1 = ∓30°)、饱和度、明度(-1..1)。值类型:default 即全零。</summary>
 public readonly record struct HslChannelShift(float Hue = 0f, float Saturation = 0f, float Lightness = 0f)
