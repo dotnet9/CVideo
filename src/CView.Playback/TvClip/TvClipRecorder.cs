@@ -1,6 +1,6 @@
-using CView.Playback.Ffmpeg;
+using CVideo.Playback.Ffmpeg;
 
-namespace CView.Playback.TvClip;
+namespace CVideo.Playback.TvClip;
 
 /// <summary>录制结果:目标文件与实际字节数。</summary>
 public sealed record TvClipResult(string TargetFile, long Bytes);
