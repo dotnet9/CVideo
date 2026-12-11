@@ -1,6 +1,6 @@
 using CodeWF.Toolkit.EventBus;
 
-namespace CView.Infrastructure.Messaging;
+namespace CVideo.Infrastructure.Messaging;
 
 /// <summary>
 /// 进程内事件总线单例(CodeWF.Toolkit.EventBus,同作者库):共享层与宿主间的解耦广播通道。
