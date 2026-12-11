@@ -1,9 +1,9 @@
-using CView.Core.Imaging;
+using CVideo.Core.Imaging;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 using SkiaSharp;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>
 /// YuNet 检测 + SFace 嵌入的端侧人脸管线:整图 → 人脸框与五点 → 112×112 对齐图 → 128 维向量。
