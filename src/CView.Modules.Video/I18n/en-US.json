@@ -1,9 +1,9 @@
 {
   "language": "en-US",
-  "description": "CView Video module English resources.",
+  "description": "CVideo Video module English resources.",
   "cultureName": "en-US",
   "Localization": {
-    "CView_Video": {
+    "CVideo_Video": {
       "Settings": {
         "Title": "Settings",
         "LibrarySection": "Media Library",
@@ -308,7 +308,7 @@
         "TvImportedCountFormat": "Imported {0} TV sources",
         "FailedCountSuffixFormat": " ({0} failed)",
         "TvCmsToResourceFormat": "{0} CMS API sources: import them on the Resources page",
-        "TvWebSkippedFormat": "Skipped {0} web-adapter sources (unsupported in CView)",
+        "TvWebSkippedFormat": "Skipped {0} web-adapter sources (unsupported in CVideo)",
         "TvExportedFormat": "Exported {0} playlists as a TV sources catalog",
         "TvEpgMissingHint": "This playlist has no EPG URL; fill in an XMLTV URL (e.g. epg.pw) on the left.",
         "TvDownloadingEpg": "Downloading schedule…",
