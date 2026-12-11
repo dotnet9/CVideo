@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- AwAUI 集成测试:无头宿主挂载真实视图,断言运行时元素树与 VM↔视图联动。
-       与 CView.Snaps(截图 + 报告)互补:这里走标准 xunit.v3,进 dotnet test 门禁。 -->
+       与 CVideo.Snaps(截图 + 报告)互补:这里走标准 xunit.v3,进 dotnet test 门禁。 -->
   <PropertyGroup>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -25,7 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\CView.Modules.Video\CView.Modules.Video.csproj" />
-    <ProjectReference Include="..\..\src\CView.Shell\CView.Shell.csproj" />
+    <ProjectReference Include="..\..\src\CVideo.Modules.Video\CVideo.Modules.Video.csproj" />
+    <ProjectReference Include="..\..\src\CVideo.Shell\CVideo.Shell.csproj" />
   </ItemGroup>
 </Project>
