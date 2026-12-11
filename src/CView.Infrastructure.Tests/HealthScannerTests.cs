@@ -1,11 +1,11 @@
-using CView.Core.Media;
-using CView.Infrastructure.Data;
-using CView.Infrastructure.Scanning;
+using CVideo.Core.Media;
+using CVideo.Infrastructure.Data;
+using CVideo.Infrastructure.Scanning;
 using SkiaSharp;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>
 /// 体检扫描器:同字节复制进重复组、亮度微移进相似组、平缓渐变判模糊、
@@ -13,7 +13,7 @@ namespace CView.Infrastructure.Tests;
 /// </summary>
 public sealed class HealthScannerTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "cview-health-tests", Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "cvideo-health-tests", Guid.NewGuid().ToString("N"));
     private readonly MetadataStore _store;
 
     public HealthScannerTests()
