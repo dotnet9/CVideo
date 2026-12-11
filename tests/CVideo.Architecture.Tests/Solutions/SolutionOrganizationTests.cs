@@ -45,4 +45,60 @@ public sealed class SolutionOrganizationTests
         XDocument.Load(Path.Combine(RepoRoot.Locate(), solution)).Descendants("Project")
             .Select(project => Path.GetFileNameWithoutExtension(project.Attribute("Path")!.Value))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    [Fact]
+    public void Repository_HasNoLegacyProductIdentifiers()
+    {
+        // Keep migration compatibility data encoded without reintroducing the former product name.
+        const string legacyProductToken = "C" + "View";
+        var root = RepoRoot.Locate();
+        var ignoredDirectories = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".git", "bin", "obj", ".vs", "TestResults", "artifacts", "node_modules",
+        };
+        var textExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".cs", ".csproj", ".slnx", ".props", ".targets", ".json", ".md", ".xml",
+            ".yml", ".yaml", ".css", ".axaml", ".awaui", ".html", ".js", ".ts",
+            ".py", ".ps1", ".sh", ".tt", ".ttinclude", ".resx", ".config", ".toml",
+            ".ini", ".sql", ".txt", ".svg",
+        };
+
+        var violations = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(root, file);
+            if (relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                .Any(ignoredDirectories.Contains))
+            {
+                continue;
+            }
+
+            if (relative.Contains(legacyProductToken, StringComparison.OrdinalIgnoreCase))
+            {
+                violations.Add(relative);
+                continue;
+            }
+
+            if (!textExtensions.Contains(Path.GetExtension(file)) && Path.GetFileName(file) is not
+                (".gitignore" or ".gitattributes" or ".editorconfig" or "Dockerfile" or "Makefile"))
+            {
+                continue;
+            }
+
+            if (new FileInfo(file).Length > 2 * 1024 * 1024)
+            {
+                continue;
+            }
+
+            var text = File.ReadAllText(file);
+            if (text.Contains(legacyProductToken, StringComparison.OrdinalIgnoreCase))
+            {
+                violations.Add(relative);
+            }
+        }
+
+        Assert.True(violations.Count == 0,
+            "Repository must not contain the former product identifier: " + string.Join(", ", violations));
+    }
 }
