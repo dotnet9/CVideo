@@ -1,8 +1,8 @@
 using AwAUI.UI;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
 
-namespace CView.Shell.Views;
+namespace CVideo.Shell.Views;
 
 /// <summary>观看历史页:真实播放记录陈列,重播/删除/清空都直接落到当前库的历史库。</summary>
 public partial class HistoryView
