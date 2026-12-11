@@ -1,4 +1,4 @@
-namespace CView.Shell.ViewModels.Ai.Input;
+namespace CVideo.Shell.ViewModels.Ai.Input;
 
 /// <summary>
 /// 行动候选:回复正文里出现「选项A/B/…」或「A) B)」分叉时,把候选抽成可点 chips,点按即以该选项文本继续对话。
