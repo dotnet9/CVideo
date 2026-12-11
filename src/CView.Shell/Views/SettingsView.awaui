@@ -1,6 +1,6 @@
 @using AwAUI.Shadcn
-@using Lang = CView.Shell.Localization.Language
-@using Tr = CView.Shell.Localization.Tr
+@using Lang = CVideo.Shell.Localization.Language
+@using Tr = CVideo.Shell.Localization.Tr
 
 @*
   设置页共享核心 = 四个分区按序摆开:外观 / AI 助理 / 本地语言模型 / MCP 服务,末尾一颗保存键。
@@ -15,7 +15,7 @@
             <text class="st-title">@Tr.R(Lang.Settings.Appearance)</text>
             <div class="st-row">
                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" @onclick="ToggleTheme" aria-label="Theme">
-                    <Svg Document="@(IsDark ? CView.Shell.Icons.CViewIcons.Moon : CView.Shell.Icons.CViewIcons.Sun)" Class="cview-icon" />
+                    <Svg Document="@(IsDark ? CVideo.Shell.Icons.CVideoIcons.Moon : CVideo.Shell.Icons.CVideoIcons.Sun)" Class="cvideo-icon" />
                 </Button>
                 <text class="st-hint">@Tr.R(Lang.Settings.AppearanceHint)</text>
             </div>
