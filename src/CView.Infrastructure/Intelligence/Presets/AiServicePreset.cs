@@ -1,4 +1,4 @@
-namespace CView.Infrastructure.Intelligence.Presets;
+namespace CVideo.Infrastructure.Intelligence.Presets;
 
 /// <summary>
 /// 一个 AI 服务预设(设置页「服务预设」的一档):选它 = 把接口地址与模型名填成这家服务的。
