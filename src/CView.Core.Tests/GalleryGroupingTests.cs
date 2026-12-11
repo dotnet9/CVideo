@@ -1,8 +1,8 @@
-using CView.Core.Media;
+using CVideo.Core.Media;
 
 using Xunit;
 
-namespace CView.Core.Tests;
+namespace CVideo.Core.Tests;
 
 /// <summary>
 /// 图库分组纯逻辑:场景 = 标签聚组(忽略大小写,张数倒序,空标签跳过);
