@@ -2,7 +2,7 @@
 
 中文名「包场」:整座影院只放给你一个人;slogan——**「整座影院,只放给你」**。品牌标识见 `brand/cvideo/`(白「C」取景弧家族,中心为播放键,绛紫 #6A48E8,由 `tools/make-product-icons` 生成)。
 
-本地优先的影视库:影院(本地影片扫描/文件名解析/剧集归组/TMDB 刮削/海报墙/NFO 导入导出/想看与追剧)、网络影院(CMS 源聚合/跨源归并/自动连播)、网络资源(苹果 CMS 站点聚合/演员页/关注)、网络电视(IPTV M3U 择线/XMLTV 节目单/多画面/时移/节目提醒/录制)、WebDAV/SMB/阿里云盘云播、AI 助手与 MCP 服务。C# + AwAUI + TKCode.Arc,目标桌面(Windows / Linux / macOS)与移动端(Android / iOS)。
+本地优先的影视库:影院(本地影片扫描/文件名解析/剧集归组/TMDB 刮削/海报墙/NFO 导入导出/想看与追剧)、网络影院(CMS 源聚合/跨源归并/自动连播)、网络资源(苹果 CMS 站点聚合/演员页/关注)、网络电视(IPTV M3U 择线/XMLTV 节目单/多画面/时移/节目提醒/录制)、WebDAV/SMB/阿里云盘云播、AI 助手与 MCP 服务。C# + AwAUI + TKCode.Arc,目标桌面(Windows / Linux / macOS)。
 
 > 本仓是独立的 CVideo 产品仓库。共享层(Core / Playback / Content / Infrastructure / Shell)随本仓分发,工程命名、资源、配置和用户数据均以 CVideo 为准,不依赖其他产品仓库。名字/标题/slogan/配色/模块/端口/推荐模型的唯一权威源是 `brand/cvideo/product.json`(运行时 `ShellProductFileLoader` 加载,用户目录 `product.cvideo.json` 可覆盖);Android/iOS 桌面名由 `tools/sync-product-manifests.ps1` 从 product.json 盖章,勿手改。数据目录 `%LOCALAPPDATA%\CVideo`(设置文件 `settings.cvideo.json`),MCP 端口 17910,AI 工具面 = 影院/资源/电视 31 件。
 
@@ -16,7 +16,7 @@
 | `CVideo.Infrastructure` | 影视/电视/资源 SQLite、AI 工具目录、MCP 调度、多源故障转移(含全部产品的领域服务,运行时按产品过滤) |
 | `CVideo.Shell` | 共享壳层:数据驱动侧栏、播放窗(双宿主/画中画/悬停缩略图)、AI 面板、设置核心、主题 |
 | `CVideo.Modules.Video` | 功能层:影院/网络影院/网络资源/网络电视模块视图 + 产品外壳 VM |
-| `CVideo.App` | 产品薄壳宿主(桌面 WinExe;Android/iOS 按开关多目标) |
+| `CVideo.App` | 产品薄壳宿主(桌面 WinExe) |
 | `CVideo.Checks / CVideo.Snaps` | 逻辑断言自测 / 无头界面快照 |
 
 > 工程边界契约(依赖矩阵/产品接缝)见 [docs/architecture.md](docs/architecture.md);`tests/CVideo.Architecture.Tests`(标准 xunit,`dotnet test` 的一部分)每次都验证矩阵、共享层纯净度与解决方案组织,越界引用直接红。
@@ -35,18 +35,6 @@ pwsh build.ps1                                   # 打包(-FetchFfmpeg 先补 ff
 ```
 
 全仓库视图是 `CVideo.slnx`(含跨工程守门工具 Checks / Snaps);单独开发包场打开 `CVideo.slnx`,只装这一个产品用得到的工程。解决方案的工程清单由 `tests/CVideo.Architecture.Tests` 按引用闭包守着:新增工程漏归直接红。
-
-### 移动端
-
-单工程多目标:桌面批(`net11.0`)与移动批(`net11.0-android` / `net11.0-ios`)按构建开关切换,窗口展示统一走 `AppDialogs`,移动端单视图生命周期挂 `ProductShellView`。
-
-```sh
-dotnet workload install android                  # 首次:Android 工作负载
-dotnet build src/CVideo.App -p:CVIDEO_MOBILE=true -f net11.0-android    # Windows 可构建
-dotnet workload install ios                      # iOS 工作负载(Windows 仅编译,打包须 macOS)
-```
-
-移动端现状:壳层与影视模块 UI 可起,MCP 服务端在移动端为同签名 stub(桌面提供完整 MCP);播放内核(libvlc 原生包、Arc.Video)、ffmpeg 管线尚未进移动批——相关入口运行时降级提示。
 
 ## 路线
 
