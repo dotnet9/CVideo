@@ -1,7 +1,7 @@
-using CView.Infrastructure.Intelligence;
-using CView.Infrastructure.Platform;
+using CVideo.Infrastructure.Intelligence;
+using CVideo.Infrastructure.Platform;
 
-namespace CView.Shell.ViewModels.Ai.Prompting;
+namespace CVideo.Shell.ViewModels.Ai.Prompting;
 
 /// <summary>
 /// 系统提示词拼装:设置里的角色提示词(≤800,在前)+ 身份 + 能力边界 + 工具规则。
