@@ -1,4 +1,4 @@
-@using CView.Shell.ViewModels
+@using CVideo.Shell.ViewModels
 
 @*
   顶部频道条(原型 8 频道):精选/电影/剧集/动漫/综艺/本地影院/网络影院/电视。
@@ -7,7 +7,7 @@
 *@
 
 <div class="cb-bar">
-    @foreach (var channel in Vm?.Channels ?? Array.Empty<CView.Shell.ViewModels.ShellChannel>())
+    @foreach (var channel in Vm?.Channels ?? Array.Empty<CVideo.Shell.ViewModels.ShellChannel>())
     {
         <Button @key="channel.Key"
                 Variant="@(channel.Key == Vm?.ActiveChannel ? ButtonVariant.Secondary : ButtonVariant.Ghost)"
