@@ -1,9 +1,9 @@
 using AwAUI.Graphics;
 using AwAUI.UI;
-using CView.Modules.Video.ViewModels;
-using CView.Shell.Ui;
+using CVideo.Modules.Video.ViewModels;
+using CVideo.Shell.Ui;
 
-namespace CView.Modules.Video.Views;
+namespace CVideo.Modules.Video.Views;
 
 /// <summary>
 /// 位图海报组件:VM 解码出的 <see cref="Bitmap" /> → <see cref="AwAUI.UI.ImageSource" />。
