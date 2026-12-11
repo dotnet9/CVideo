@@ -1,7 +1,7 @@
 using System.Text.Json;
-using CView.Content.Ai;
+using CVideo.Content.Ai;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>工具读写类别:Read 只读直通,Write 落库/播放/外部动作(按审批档询问)。</summary>
 public enum AiToolKind
@@ -17,7 +17,7 @@ public enum AiToolRisk
     High,
 }
 
-/// <summary>工具归属模块:分产品工具箱按此过滤(CViewer=图库 / CVideo=影院+资源+电视 / CMusic=音乐)。</summary>
+/// <summary>工具归属模块:分产品工具箱按此过滤(CVideoer=图库 / CVideo=影院+资源+电视 / CMusic=音乐)。</summary>
 public enum AiToolModule
 {
     Gallery,
@@ -101,7 +101,7 @@ public static class AiPolicy
 }
 
 /// <summary>
-/// CView 的 73 件 AI 工具目录,按上游五模块划分:
+/// CVideo 的 73 件 AI 工具目录,按上游五模块划分:
 /// 图库 36 + 影院 14 + 网络资源 10 + 网盘 6 + 电视 7。
 /// 核心档 24 / 扩展档 40 / 全量 73;高危 8 件集中在删除、凭据与外部端点。
 /// </summary>
