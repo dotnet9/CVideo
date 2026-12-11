@@ -1,8 +1,8 @@
-using CView.Content.Ai;
-using CView.Infrastructure.Intelligence;
-using CView.Shell.ViewModels.Ai.Presenting;
+using CVideo.Content.Ai;
+using CVideo.Infrastructure.Intelligence;
+using CVideo.Shell.ViewModels.Ai.Presenting;
 
-namespace CView.Shell.ViewModels.Ai.Cards;
+namespace CVideo.Shell.ViewModels.Ai.Cards;
 
 /// <summary>
 /// 挂起的待审批批:模型(或用户从结果卡的动作键上)发起的写操作,批准后整批执行;对话流里对应一张审批卡
