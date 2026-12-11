@@ -2,19 +2,19 @@ using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using AwAUI.Graphics;
 using AwAUI.Imaging;
-using CView.Content.Cinema;
-using CView.Infrastructure.Cinema;
-using CView.Infrastructure.Platform;
-using CView.Infrastructure.Playback;
-using CView.Playback.Engine;
-using CView.Shell;
+using CVideo.Content.Cinema;
+using CVideo.Infrastructure.Cinema;
+using CVideo.Infrastructure.Platform;
+using CVideo.Infrastructure.Playback;
+using CVideo.Playback.Engine;
+using CVideo.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using Lang = CView.Modules.Video.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Modules.Video.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Modules.Video.ViewModels;
+namespace CVideo.Modules.Video.ViewModels;
 
 /// <summary>影院面板:海报墙浏览(书架/海报/卡片/列表),电影与剧集分组,继续观看,筛选排序搜索与播放。</summary>
 public partial class CinemaViewModel : ObservableObject
@@ -103,7 +103,7 @@ public partial class CinemaViewModel : ObservableObject
     {
         // 产品根(包场 CVideo);根未知(Snaps/测试态)回落旧共享根,行为不变。
         var root = string.IsNullOrWhiteSpace(_dataRoot)
-            ? CView.Core.Data.AppData.LegacyRoot()
+            ? CVideo.Core.Data.AppData.LegacyRoot()
             : _dataRoot;
         var dir = Path.Combine(root, "posters");
         Directory.CreateDirectory(dir);
@@ -921,7 +921,7 @@ public partial class CinemaViewModel : ObservableObject
         {
             // 更新流:近 7 天入库的新片/新集。
             var nowMs = DateTimeOffset.Now.ToUnixTimeMilliseconds();
-            cards = cards.Where(c => CView.Infrastructure.Cinema.CinemaFollow.AddedWithinDays(c.Head.AddedAt, nowMs, 7));
+            cards = cards.Where(c => CVideo.Infrastructure.Cinema.CinemaFollow.AddedWithinDays(c.Head.AddedAt, nowMs, 7));
         }
 
         if (query.Length > 0)
