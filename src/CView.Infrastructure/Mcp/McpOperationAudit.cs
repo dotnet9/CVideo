@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace CView.Infrastructure.Mcp;
+namespace CVideo.Infrastructure.Mcp;
 
 /// <summary>一次 MCP 调用的审计记录(JSONL 落盘 + 内存环)。</summary>
 public sealed record McpOperationRecord(
@@ -17,7 +17,7 @@ public sealed record McpOperationRecord(
 
 /// <summary>
 /// MCP 操作审计:最近 100 条内存环 + JSONL 追加文件(超 1MB 轮转 .1.jsonl)。
-/// 外部 AI 客户端对图库的每次读写都留痕,cview_get_operation_audit 工具可回查。
+/// 外部 AI 客户端对图库的每次读写都留痕,cvideo_get_operation_audit 工具可回查。
 /// </summary>
 public sealed class McpOperationAuditService
 {
@@ -31,7 +31,7 @@ public sealed class McpOperationAuditService
     {
         _logFilePath = logFilePath ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "CView", "mcp-audit.jsonl");
+            "CVideo", "mcp-audit.jsonl");
     }
 
     public string LogFilePath => _logFilePath;
