@@ -155,8 +155,9 @@ public sealed class WebCatalogLiveSourceTests
             $"HLS 地址返回了非播放列表内容类型 {mediaType}: {playlistUri}");
 
         var playlist = await response.Content.ReadAsStringAsync();
-        Assert.StartsWith("#EXTM3U", playlist.TrimStart('\uFEFF', ' ', '\r', '\n', '\t'),
-            StringComparison.Ordinal);
+        var normalizedPlaylist = playlist.TrimStart('\uFEFF', ' ', '\r', '\n', '\t');
+        Assert.True(normalizedPlaylist.StartsWith("#EXTM3U", StringComparison.Ordinal),
+            $"HLS 响应没有 #EXTM3U 标记: {playlistUri}");
 
         var lines = playlist.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         var nextResource = lines.FirstOrDefault(line => !line.StartsWith('#'));
