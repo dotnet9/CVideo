@@ -1,8 +1,8 @@
-using CView.Core.Media;
+using CVideo.Core.Media;
 
 using Xunit;
 
-namespace CView.Core.Tests;
+namespace CVideo.Core.Tests;
 
 /// <summary>时间轴纯逻辑:月计数按年归组(倒序/合计);样张等距抽取(首尾必含、去撞、不足全取)。</summary>
 public sealed class TimelineGroupingTests
