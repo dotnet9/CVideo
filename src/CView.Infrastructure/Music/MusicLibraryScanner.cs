@@ -1,6 +1,6 @@
-using CView.Infrastructure.Data;
+using CVideo.Infrastructure.Data;
 
-namespace CView.Infrastructure.Music;
+namespace CVideo.Infrastructure.Music;
 
 /// <summary>扫描报告(与图库/影院扫描同款语义)。</summary>
 public sealed record MusicScanReport(int Upserted, int Pruned, int Skipped);
