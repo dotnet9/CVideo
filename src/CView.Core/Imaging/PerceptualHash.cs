@@ -1,4 +1,4 @@
-namespace CView.Core.Imaging;
+namespace CVideo.Core.Imaging;
 
 /// <summary>
 /// 差异哈希(dHash):相邻像素亮度比较生成 64 位指纹,
