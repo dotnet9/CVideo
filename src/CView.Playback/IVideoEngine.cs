@@ -1,4 +1,4 @@
-namespace CView.Playback;
+namespace CVideo.Playback;
 
 /// <summary>媒体轨道画像:决定「直连播放」还是「ffmpeg 管道转封装 / 转码」。</summary>
 public sealed record MediaTrackInfo(
