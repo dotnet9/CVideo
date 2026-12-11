@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 
-namespace CView.Content.Resources;
+namespace CVideo.Content.Resources;
 
 /// <summary>分类条目(ac=list 的 class)。</summary>
 public sealed record CmsCategory(int Id, string Name);
