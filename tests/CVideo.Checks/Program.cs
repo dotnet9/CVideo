@@ -1,31 +1,31 @@
-using CView.Core.Imaging;
-using CView.Core.Layout;
-using CView.Infrastructure.Backup;
-using CView.Content.Ai;
-using CView.Content.Cinema;
-using CView.Content.Resources;
-using CView.Content.Iptv;
-using CView.Core.Media;
-using CView.Core.Matching;
-using CView.Infrastructure.Cinema;
-using CView.Infrastructure.Data;
-using CView.Infrastructure.Imaging;
-using CView.Infrastructure.Intelligence;
-using CView.Infrastructure.Mcp;
-using CView.Infrastructure.Platform;
+using CVideo.Core.Imaging;
+using CVideo.Core.Layout;
+using CVideo.Infrastructure.Backup;
+using CVideo.Content.Ai;
+using CVideo.Content.Cinema;
+using CVideo.Content.Resources;
+using CVideo.Content.Iptv;
+using CVideo.Core.Media;
+using CVideo.Core.Matching;
+using CVideo.Infrastructure.Cinema;
+using CVideo.Infrastructure.Data;
+using CVideo.Infrastructure.Imaging;
+using CVideo.Infrastructure.Intelligence;
+using CVideo.Infrastructure.Mcp;
+using CVideo.Infrastructure.Platform;
 using ModelContextProtocol.Protocol;
 using System.Text.Json;
-using CView.Infrastructure.Interop;
-using CView.Infrastructure.Playback;
-using CView.Infrastructure.Resources;
-using CView.Infrastructure.Scanning;
-using CView.Infrastructure.TV;
-using CView.Playback;
-using CView.Playback.AwMedia;
-using CView.Playback.Ffmpeg;
-using CView.Playback.Probe;
-using CView.Playback.TvClip;
-using CView.Playback.Subtitles;
+using CVideo.Infrastructure.Interop;
+using CVideo.Infrastructure.Playback;
+using CVideo.Infrastructure.Resources;
+using CVideo.Infrastructure.Scanning;
+using CVideo.Infrastructure.TV;
+using CVideo.Playback;
+using CVideo.Playback.AwMedia;
+using CVideo.Playback.Ffmpeg;
+using CVideo.Playback.Probe;
+using CVideo.Playback.TvClip;
+using CVideo.Playback.Subtitles;
 using System.IO.Compression;
 using LibVLCSharp.Shared;
 using Microsoft.Data.Sqlite;
@@ -101,7 +101,7 @@ RunLocalizationChecks();
 
 if (failures.Count == 0)
 {
-    Console.WriteLine("CView.Checks:全部通过 ✓");
+    Console.WriteLine("CVideo.Checks:全部通过 ✓");
     return 0;
 }
 
@@ -110,7 +110,7 @@ foreach (var failure in failures)
     Console.WriteLine($"✗ {failure}");
 }
 
-Console.WriteLine($"CView.Checks:失败 {failures.Count} 项");
+Console.WriteLine($"CVideo.Checks:失败 {failures.Count} 项");
 return 1;
 
 void Expect(bool condition, string name)
@@ -143,7 +143,7 @@ static string? FindDirectoryUpward(string relativePath)
 void RunSettingsChecks()
 {
     // 设置存取:写读回环,损坏文件回退默认值。
-    var file = Path.Combine(Path.GetTempPath(), "cview-settings-" + Guid.NewGuid().ToString("N") + ".json");
+    var file = Path.Combine(Path.GetTempPath(), "cvideo-settings-" + Guid.NewGuid().ToString("N") + ".json");
     var store = new SettingsStore(file);
 
     Expect(store.Load().LastLibraryPath is null, "无文件时返回默认设置");
@@ -168,16 +168,16 @@ void RunSettingsChecks()
 void RunLocalizationChecks()
 {
     // i18n 往返:双库 JSON 装载 + zh/en 双向切换(设置页语言选择器的底层断言)。
-    CView.Shell.Localization.LangBootstrap.Initialize();
-    var shell = CView.Shell.Localization.Language.Settings.Save;
+    CVideo.Shell.Localization.LangBootstrap.Initialize();
+    var shell = CVideo.Shell.Localization.Language.Settings.Save;
     var mgr = CodeWF.Toolkit.Lang.I18nManager.Instance;
     Expect(mgr.GetResource(shell) == "保存设置", "Shell zh-CN 资源命中(默认)");
-    CView.Shell.Localization.LangBootstrap.SetCulture("en-US");
+    CVideo.Shell.Localization.LangBootstrap.SetCulture("en-US");
     Expect(mgr.GetResource(shell) == "Save Settings", "Shell en-US 切换命中");
-    Expect(mgr.GetResource(CView.Modules.Video.Localization.Language.Tv.Play) == "▶ Play",
+    Expect(mgr.GetResource(CVideo.Modules.Video.Localization.Language.Tv.Play) == "▶ Play",
         "Video en-US 资源命中");
-    CView.Shell.Localization.LangBootstrap.SetCulture("zh-CN");
-    Expect(mgr.GetResource(CView.Modules.Video.Localization.Language.Tv.Play) == "▶ 播放",
+    CVideo.Shell.Localization.LangBootstrap.SetCulture("zh-CN");
+    Expect(mgr.GetResource(CVideo.Modules.Video.Localization.Language.Tv.Play) == "▶ 播放",
         "Video 切回 zh-CN");
 }
 
@@ -190,18 +190,18 @@ void RunLocalLlmAdvisorChecks()
 
     // 家用机:RTX 4070 12G + 32G 内存 → 全档 GPU 加速,8B 顶格可跑。
     var home = new LocalLlmHardware(32L * 1024 * 1024 * 1024, "NVIDIA GeForce RTX 4070", 12L * 1024 * 1024 * 1024);
-    Expect(LocalLlmAdvisor.Fit(byId["cview-qwen3vl:8b"], home) == LocalLlmFitKind.GpuOk, "家用机 8B 走 GPU");
-    Expect(LocalLlmAdvisor.Fit(byId["cview-qwen2.5:1.5b"], home) == LocalLlmFitKind.GpuOk, "家用机 1.5B 走 GPU");
+    Expect(LocalLlmAdvisor.Fit(byId["cvideo-qwen3vl:8b"], home) == LocalLlmFitKind.GpuOk, "家用机 8B 走 GPU");
+    Expect(LocalLlmAdvisor.Fit(byId["cvideo-qwen2.5:1.5b"], home) == LocalLlmFitKind.GpuOk, "家用机 1.5B 走 GPU");
 
     // 笔记本:核显(无独立显存)+ 32G 内存 → 全档 CPU 可跑(偏慢)。
     var laptop = new LocalLlmHardware(32L * 1024 * 1024 * 1024, null, null);
-    Expect(LocalLlmAdvisor.Fit(byId["cview-qwen3vl:4b"], laptop) == LocalLlmFitKind.CpuOk, "笔记本 4B 走 CPU");
-    Expect(LocalLlmAdvisor.Fit(byId["cview-qwen2.5:1.5b"], laptop) == LocalLlmFitKind.CpuOk, "笔记本 1.5B 走 CPU");
+    Expect(LocalLlmAdvisor.Fit(byId["cvideo-qwen3vl:4b"], laptop) == LocalLlmFitKind.CpuOk, "笔记本 4B 走 CPU");
+    Expect(LocalLlmAdvisor.Fit(byId["cvideo-qwen2.5:1.5b"], laptop) == LocalLlmFitKind.CpuOk, "笔记本 1.5B 走 CPU");
 
     // 低配:8G 内存无独显 → 8B 资源不足,1.5B 可跑。
     var low = new LocalLlmHardware(8L * 1024 * 1024 * 1024, null, null);
-    Expect(LocalLlmAdvisor.Fit(byId["cview-qwen3vl:8b"], low) == LocalLlmFitKind.Insufficient, "低配 8B 资源不足");
-    Expect(LocalLlmAdvisor.Fit(byId["cview-qwen2.5:1.5b"], low) == LocalLlmFitKind.CpuOk, "低配 1.5B 可跑");
+    Expect(LocalLlmAdvisor.Fit(byId["cvideo-qwen3vl:8b"], low) == LocalLlmFitKind.Insufficient, "低配 8B 资源不足");
+    Expect(LocalLlmAdvisor.Fit(byId["cvideo-qwen2.5:1.5b"], low) == LocalLlmFitKind.CpuOk, "低配 1.5B 可跑");
 
     // 徽标文案三态。
     Expect(LocalLlmAdvisor.Badge(LocalLlmFitKind.GpuOk) == "GPU 加速", "GPU 徽标文案");
@@ -280,7 +280,7 @@ async Task RunPlaybackChecks()
         return;
     }
 
-    var work = Path.Combine(Path.GetTempPath(), "cview-playback-" + Guid.NewGuid().ToString("N"));
+    var work = Path.Combine(Path.GetTempPath(), "cvideo-playback-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(work);
     var clip = Path.Combine(work, "clip.mp4");
     var generated = await FfmpegRunner.RunAsync(paths,
@@ -355,9 +355,9 @@ async Task RunPlaybackRouteChecks()
         "SelectAsync 网络直播流落 Vlc");
 
     // 字幕 cue 取词:位置落段内、段间空隙、段外、空轨。
-    var track = new CView.Playback.Subtitles.SubtitleTrack(
-        [new CView.Playback.Subtitles.SubtitleCue(0, 1000, "第一句"),
-         new CView.Playback.Subtitles.SubtitleCue(2000, 3000, "第二句")], "srt");
+    var track = new CVideo.Playback.Subtitles.SubtitleTrack(
+        [new CVideo.Playback.Subtitles.SubtitleCue(0, 1000, "第一句"),
+         new CVideo.Playback.Subtitles.SubtitleCue(2000, 3000, "第二句")], "srt");
     Expect(MediaControllerSession.CueAt(track, 500) == "第一句", "cue 落段内");
     Expect(MediaControllerSession.CueAt(track, 1500) is null, "cue 段间空隙为空");
     Expect(MediaControllerSession.CueAt(track, 2500) == "第二句", "cue 落第二段");
@@ -375,7 +375,7 @@ async Task RunVlcChecks()
         return;
     }
 
-    var work = Path.Combine(Path.GetTempPath(), "cview-vlc-" + Guid.NewGuid().ToString("N"));
+    var work = Path.Combine(Path.GetTempPath(), "cvideo-vlc-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(work);
     var clip = Path.Combine(work, "tone.mp3");
     var generated = await FfmpegRunner.RunAsync(paths,
@@ -466,7 +466,7 @@ void RunSubtitleChecks()
     Expect(ass.Cues[1].Text.Contains('\n'), "ASS \\N 折成换行");
 
     // 外挂发现:同名优先、语言尾巴在后。
-    var sidecarDir = Path.Combine(Path.GetTempPath(), "cview-subs-" + Guid.NewGuid().ToString("N"));
+    var sidecarDir = Path.Combine(Path.GetTempPath(), "cvideo-subs-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(sidecarDir);
     var mediaFile = Path.Combine(sidecarDir, "Movie.mp4");
     File.WriteAllBytes(mediaFile, []);
@@ -599,9 +599,9 @@ void RunEpgChecks()
 void RunTVChecks()
 {
     // 电视库:导入 → 频道存取 → EPG 挂接 → 现在/接下来 → 级联删除。
-    var work = Path.Combine(Path.GetTempPath(), "cview-tv-" + Guid.NewGuid().ToString("N"));
+    var work = Path.Combine(Path.GetTempPath(), "cvideo-tv-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(work);
-    var db = new CView.Infrastructure.TV.TVDatabase(Path.Combine(work, "Television.db"));
+    var db = new CVideo.Infrastructure.TV.TVDatabase(Path.Combine(work, "Television.db"));
 
     var m3u = """
         #EXTM3U url-tvg="https://epg.example.com/xml"
@@ -666,16 +666,16 @@ void RunTVChecks()
     Expect(timeline.Count == 2 && timeline[0].Title == "新闻联播" && timeline[1].Title == "天气预报",
         "时间轴取覆盖窗口的全部节目");
     Expect(db.GetTimeline("no-such-channel", nowMs).Count == 0, "无节目频道时间轴为空");
-    Expect(CView.Content.Iptv.RegionClassifier.Classify("CCTV-1 综合", null) == "中国大陆",
+    Expect(CVideo.Content.Iptv.RegionClassifier.Classify("CCTV-1 综合", null) == "中国大陆",
         "央视归中国大陆");
-    Expect(CView.Content.Iptv.RegionClassifier.Classify("TVB 資訊台", null) == "香港", "TVB 归香港");
-    Expect(CView.Content.Iptv.RegionClassifier.Classify("广东体育", null) == "中国大陆", "省级归中国大陆");
-    Expect(CView.Content.Iptv.RegionClassifier.Classify("凤凰中文", null) == "香港", "凤凰归香港");
-    Expect(CView.Content.Iptv.RegionClassifier.Classify("NHK World", null) == "日本", "NHK 归日本");
-    Expect(CView.Content.Iptv.RegionClassifier.Classify("Sky Sports", null) == "英国", "Sky 归英国");
-    Expect(CView.Content.Iptv.RegionClassifier.Classify("некий канал", null) is null,
+    Expect(CVideo.Content.Iptv.RegionClassifier.Classify("TVB 資訊台", null) == "香港", "TVB 归香港");
+    Expect(CVideo.Content.Iptv.RegionClassifier.Classify("广东体育", null) == "中国大陆", "省级归中国大陆");
+    Expect(CVideo.Content.Iptv.RegionClassifier.Classify("凤凰中文", null) == "香港", "凤凰归香港");
+    Expect(CVideo.Content.Iptv.RegionClassifier.Classify("NHK World", null) == "日本", "NHK 归日本");
+    Expect(CVideo.Content.Iptv.RegionClassifier.Classify("Sky Sports", null) == "英国", "Sky 归英国");
+    Expect(CVideo.Content.Iptv.RegionClassifier.Classify("некий канал", null) is null,
         "未命中关键词落其他");
-    Expect(CView.Content.Iptv.RegionClassifier.Classify(null, "凤凰资讯") == "香港", "无分组时按频道名兜底");
+    Expect(CVideo.Content.Iptv.RegionClassifier.Classify(null, "凤凰资讯") == "香港", "无分组时按频道名兜底");
 
     db.DeletePlaylist(playlistId);
     Expect(db.GetPlaylists().Count == 0 && db.GetChannels(playlistId).Count == 0,
@@ -728,7 +728,7 @@ void RunTVChecks()
         create.ExecuteNonQuery();
     }
 
-    var upgraded = new CView.Infrastructure.TV.TVDatabase(oldTvPath);
+    var upgraded = new CVideo.Infrastructure.TV.TVDatabase(oldTvPath);
     var oldChannels = upgraded.GetChannels("p1");
     Expect(oldChannels.Count == 1 && !oldChannels[0].Favorite, "旧电视库自动补列升级,旧行不丢");
     upgraded.SetFavorite("c1", true);
@@ -904,7 +904,7 @@ void RunCinemaChecks()
     Expect(s5.Title == "琅琊榜" && s5.Season == 2 && s5.Episode == 10, "中文季+集解析");
 
     // 影院库:扫描入库(含剧集)→ 剧集归组 → 匹配写回 → 收藏。
-    var work = Path.Combine(Path.GetTempPath(), "cview-cinema-" + Guid.NewGuid().ToString("N"));
+    var work = Path.Combine(Path.GetTempPath(), "cvideo-cinema-" + Guid.NewGuid().ToString("N"));
     var movies = Path.Combine(work, "movies");
     Directory.CreateDirectory(Path.Combine(movies, "sub"));
     File.WriteAllBytes(Path.Combine(movies, "肖申克的救赎.1994.mkv"), "v"u8);
@@ -914,7 +914,7 @@ void RunCinemaChecks()
     File.WriteAllBytes(Path.Combine(movies, "诡秘之主.S01E03.2025.mkv"), "v"u8);
     File.WriteAllBytes(Path.Combine(movies, "notes.txt"), "忽略"u8);
 
-    var db = new CView.Infrastructure.Cinema.CinemaDatabase(Path.Combine(work, "Cinema.db"));
+    var db = new CVideo.Infrastructure.Cinema.CinemaDatabase(Path.Combine(work, "Cinema.db"));
     var inserted = db.ImportFolder(movies);
     Expect(inserted == 5, "递归扫描入库 5 个视频(文本文件忽略)");
 
@@ -996,7 +996,7 @@ void RunCinemaChecks()
         create.ExecuteNonQuery();
     }
 
-    var upgraded = new CView.Infrastructure.Cinema.CinemaDatabase(oldDbPath);
+    var upgraded = new CVideo.Infrastructure.Cinema.CinemaDatabase(oldDbPath);
     var migrated = upgraded.GetAll();
     Expect(migrated.Count == 1 && migrated[0].Kind == "movie" && !migrated[0].Favorite,
         "旧库自动补列升级,旧行不丢");
@@ -1066,9 +1066,9 @@ void RunResourceChecks()
         && detail.PlayGroups[0].Item2[1].Url == "https://v/2.m3u8", "分集标题与链接解析");
 
     // 站点源与稍后看:去重、时间倒序、上限裁剪。
-    var work = Path.Combine(Path.GetTempPath(), "cview-res-" + Guid.NewGuid().ToString("N"));
+    var work = Path.Combine(Path.GetTempPath(), "cvideo-res-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(work);
-    var db = new CView.Infrastructure.Resources.ResourceDatabase(Path.Combine(work, "Resources.db"));
+    var db = new CVideo.Infrastructure.Resources.ResourceDatabase(Path.Combine(work, "Resources.db"));
     var sourceId = db.AddSource("测试站", "https://example.com/api.php/provide/vod/");
     db.AddSource("另一个站", "https://other.example.com/vod/");
     Expect(db.GetSources().Count == 2, "站点源入库");
@@ -1115,14 +1115,14 @@ async Task RunNetworkCinemaChecks()
     Expect(Normalize("凡人修仙传 4K") == Normalize("凡人修仙传"), "画质词不参与归并");
     Expect(Normalize("斗罗大陆（2024）") == Normalize("斗罗大陆2024"), "标点剔除后可比");
     Expect(Normalize("庆余年 第二季 HD") == Normalize("庆余年第二季"), "大小写与空格无关");
-    Expect(CView.Infrastructure.NetworkCinema.NetworkCinemaDatabase.ParseEpisodeCount("更新至第12集") == 12,
+    Expect(CVideo.Infrastructure.NetworkCinema.NetworkCinemaDatabase.ParseEpisodeCount("更新至第12集") == 12,
         "remarks 提取集数");
-    Expect(CView.Infrastructure.NetworkCinema.NetworkCinemaDatabase.ParseEpisodeCount("HD") == 1,
+    Expect(CVideo.Infrastructure.NetworkCinema.NetworkCinemaDatabase.ParseEpisodeCount("HD") == 1,
         "无数字按 1 集");
 
-    var work = Path.Combine(Path.GetTempPath(), "cview-nc-" + Guid.NewGuid().ToString("N"));
+    var work = Path.Combine(Path.GetTempPath(), "cvideo-nc-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(work);
-    var db = new CView.Infrastructure.NetworkCinema.NetworkCinemaDatabase(Path.Combine(work, "NC.db"));
+    var db = new CVideo.Infrastructure.NetworkCinema.NetworkCinemaDatabase(Path.Combine(work, "NC.db"));
     db.Initialize();
 
     var now = DateTimeOffset.Now.ToUnixTimeMilliseconds();
@@ -1184,12 +1184,12 @@ async Task RunNetworkCinemaChecks()
 }
 
 static string Normalize(string title) =>
-    CView.Infrastructure.NetworkCinema.NetworkCinemaDatabase.NormalizeTitle(title);
+    CVideo.Infrastructure.NetworkCinema.NetworkCinemaDatabase.NormalizeTitle(title);
 
 void RunQueryChecks()
 {
     // 排序/筛选/关键词:纯数据库,不落真实文件。
-    var work = Path.Combine(Path.GetTempPath(), "cview-query-" + Guid.NewGuid().ToString("N"));
+    var work = Path.Combine(Path.GetTempPath(), "cvideo-query-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(work);
 
     // 先在工作目录造一个「旧版」Metadata.db(无 favorite/keywords 列)验证升列迁移。
@@ -1211,7 +1211,7 @@ void RunQueryChecks()
         command.ExecuteNonQuery();
     }
 
-    var db = new CView.Infrastructure.Data.MetadataStore(new GalleryDatabase(work));
+    var db = new CVideo.Infrastructure.Data.MetadataStore(new GalleryDatabase(work));
     db.Initialize();
 
     var t0 = 1_000_000L;
@@ -1223,38 +1223,38 @@ void RunQueryChecks()
     };
     db.UpsertAssets(records);
 
-    var titleAsc = db.QueryPage(new CView.Infrastructure.Data.AssetQuery(0, 10,
-        Sort: CView.Infrastructure.Data.PhotoSort.TitleAsc));
+    var titleAsc = db.QueryPage(new CVideo.Infrastructure.Data.AssetQuery(0, 10,
+        Sort: CVideo.Infrastructure.Data.PhotoSort.TitleAsc));
     Expect(titleAsc[0].FileName == "alpha.png" && titleAsc[2].FileName == "gamma.png",
         "名称 A-Z 排序正确");
 
-    var sizeDesc = db.QueryPage(new CView.Infrastructure.Data.AssetQuery(0, 10,
-        Sort: CView.Infrastructure.Data.PhotoSort.SizeDesc));
+    var sizeDesc = db.QueryPage(new CVideo.Infrastructure.Data.AssetQuery(0, 10,
+        Sort: CVideo.Infrastructure.Data.PhotoSort.SizeDesc));
     Expect(sizeDesc[0].FileName == "beta.mp4" && sizeDesc[0].FileSize == 500,
         "体积 大→小 排序正确");
 
-    var images = db.QueryPage(new CView.Infrastructure.Data.AssetQuery(0, 10,
+    var images = db.QueryPage(new CVideo.Infrastructure.Data.AssetQuery(0, 10,
         Kind: AssetKind.Image));
     Expect(images.Count == 3, "类型筛选含迁移旧图共 3 张");
 
     db.SetFavorite("gamma.png", true);
-    var favorites = db.QueryPage(new CView.Infrastructure.Data.AssetQuery(0, 10,
+    var favorites = db.QueryPage(new CVideo.Infrastructure.Data.AssetQuery(0, 10,
         Favorite: true));
     Expect(favorites.Count == 1 && favorites[0].FileName == "gamma.png", "收藏筛选");
 
     db.ToggleKeyword("alpha.png", "mountain");
-    var byKeyword = db.QueryPage(new CView.Infrastructure.Data.AssetQuery(0, 10,
+    var byKeyword = db.QueryPage(new CVideo.Infrastructure.Data.AssetQuery(0, 10,
         Keyword: "mountain"));
     Expect(byKeyword.Count == 1 && byKeyword[0].FileName == "alpha.png", "关键词命中");
 
-    var byFilename = db.QueryPage(new CView.Infrastructure.Data.AssetQuery(0, 10,
+    var byFilename = db.QueryPage(new CVideo.Infrastructure.Data.AssetQuery(0, 10,
         Keyword: "alph"));
     Expect(byFilename.Count == 1 && byFilename[0].FileName == "alpha.png", "文件名模糊命中");
 
     Expect(db.GetVisibleIndex("alpha.png",
-        CView.Infrastructure.Data.PhotoSort.TitleAsc) == 0, "当前排序下序号 0(查看器定位)");
+        CVideo.Infrastructure.Data.PhotoSort.TitleAsc) == 0, "当前排序下序号 0(查看器定位)");
     Expect(db.GetVisibleIndex("gamma.png",
-        CView.Infrastructure.Data.PhotoSort.TitleAsc) == 2, "当前排序下序号 2");
+        CVideo.Infrastructure.Data.PhotoSort.TitleAsc) == 2, "当前排序下序号 2");
 
     // 旧库迁移:同文件升列后,旧数据仍在、新功能可用。
     var old = db.QueryPage(0, 10);
@@ -1283,8 +1283,8 @@ void RunAiLoopChecks()
     }
 
     // 模型仓库:目录导入(取最大 onnx)→ 原子替换 → 卸载。
-    var modelHome = Path.Combine(Path.GetTempPath(), "cview-models-" + Guid.NewGuid().ToString("N"));
-    var store = new CView.Infrastructure.Intelligence.ModelStore(modelHome);
+    var modelHome = Path.Combine(Path.GetTempPath(), "cvideo-models-" + Guid.NewGuid().ToString("N"));
+    var store = new CVideo.Infrastructure.Intelligence.ModelStore(modelHome);
     Expect(!store.IsInstalled, "模型初始未安装");
 
     var source = Path.Combine(modelHome, "src");
@@ -1301,7 +1301,7 @@ void RunAiLoopChecks()
         "无 ONNX 目录导入安全返回 null");
 
     // 待识别照片查询:图片优先、视频排除、删除排除、分析过排除。
-    var root = Path.Combine(Path.GetTempPath(), "cview-ai-" + Guid.NewGuid().ToString("N"));
+    var root = Path.Combine(Path.GetTempPath(), "cvideo-ai-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(root);
     File.WriteAllBytes(Path.Combine(root, "p1.png"), EncodePng(8, 8));
     File.WriteAllBytes(Path.Combine(root, "p2.png"), EncodePng(9, 9));
@@ -1332,8 +1332,8 @@ void RunAiLoopChecks()
 void RunProgressChecks()
 {
     // 续看语义:5 秒内不续、接近片尾清零、中间可续、清单按时间倒序。
-    var dbPath = Path.Combine(Path.GetTempPath(), "cview-progress-" + Guid.NewGuid().ToString("N"));
-    var db = new CView.Infrastructure.Playback.PlaybackProgressStore(dbPath);
+    var dbPath = Path.Combine(Path.GetTempPath(), "cvideo-progress-" + Guid.NewGuid().ToString("N"));
+    var db = new CVideo.Infrastructure.Playback.PlaybackProgressStore(dbPath);
 
     Expect(db.GetResumable("a.mkv") is null, "无记录不续播");
 
@@ -1412,8 +1412,8 @@ void RunCatchupChecks()
 void RunLogoChecks()
 {
     // 台标缓存:路径稳定、写读一致、扩展名保留。
-    var work = Path.Combine(Path.GetTempPath(), "cview-logo-" + Guid.NewGuid().ToString("N"));
-    var cache = new CView.Infrastructure.TV.TvLogoCache(work);
+    var work = Path.Combine(Path.GetTempPath(), "cvideo-logo-" + Guid.NewGuid().ToString("N"));
+    var cache = new CVideo.Infrastructure.TV.TvLogoCache(work);
     var url = "https://logo.example.com/cctv1.png";
     var path = cache.PathFor(url);
     var path2 = cache.PathFor(url);
@@ -1426,10 +1426,10 @@ void RunLogoChecks()
     Expect(File.ReadAllBytes(path)[0] == 9, "Write 覆盖缓存内容");
 
     // FNV-1a 与参考实现同源:同串同哈希、异串异哈希。
-    Expect(CView.Infrastructure.TV.TvLogoCache.Fnv1a64("abc")
-        == CView.Infrastructure.TV.TvLogoCache.Fnv1a64("abc"), "哈希确定");
-    Expect(CView.Infrastructure.TV.TvLogoCache.Fnv1a64("abc")
-        != CView.Infrastructure.TV.TvLogoCache.Fnv1a64("abd"), "异串异哈希");
+    Expect(CVideo.Infrastructure.TV.TvLogoCache.Fnv1a64("abc")
+        == CVideo.Infrastructure.TV.TvLogoCache.Fnv1a64("abc"), "哈希确定");
+    Expect(CVideo.Infrastructure.TV.TvLogoCache.Fnv1a64("abc")
+        != CVideo.Infrastructure.TV.TvLogoCache.Fnv1a64("abd"), "异串异哈希");
 
     try
     {
@@ -1451,7 +1451,7 @@ async Task RunClipChecks()
         return;
     }
 
-    var work = Path.Combine(Path.GetTempPath(), "cview-clip-" + Guid.NewGuid().ToString("N"));
+    var work = Path.Combine(Path.GetTempPath(), "cvideo-clip-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(work);
     var source = Path.Combine(work, "src.mp4");
     var generated = await FfmpegRunner.RunAsync(paths,
@@ -1551,7 +1551,7 @@ void RunNfoChecks()
         && exportedEpisode!.Episode == 2, "导出分集 NFO 可回读");
 
     // —— 探测约定:同名 .nfo 优先,poster/fanart 本地海报 ——
-    var dir = Path.Combine(Path.GetTempPath(), "cview-nfo-" + Guid.NewGuid().ToString("N"));
+    var dir = Path.Combine(Path.GetTempPath(), "cvideo-nfo-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(dir);
     var video = Path.Combine(dir, "Movie A.mkv");
     File.WriteAllBytes(video, []);
@@ -1637,7 +1637,7 @@ void RunTvDeepChecks()
     Expect(MultiviewPolicy.Validate(null, 0, []) == "先选一个频道。", "空频道拒绝");
 
     // —— 节目提醒:幂等、到点窗口、触发标记、取消 ——
-    var dir = Path.Combine(Path.GetTempPath(), "cview-tvdeep-" + Guid.NewGuid().ToString("N"));
+    var dir = Path.Combine(Path.GetTempPath(), "cvideo-tvdeep-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(dir);
     var tv = new TVDatabase(Path.Combine(dir, "Television.db"));
     var now = DateTimeOffset.Now.ToUnixTimeMilliseconds();
@@ -1747,13 +1747,13 @@ void RunFailoverChecks()
         "主站挂了自动切备站拿到结果");
 
     // 追剧口径:在看 = 看过且未看完;更新流 = 近 N 天。
-    Expect(CView.Infrastructure.Cinema.CinemaFollow.IsFollowing(1, 10)
-        && !CView.Infrastructure.Cinema.CinemaFollow.IsFollowing(0, 10)
-        && !CView.Infrastructure.Cinema.CinemaFollow.IsFollowing(10, 10), "在看口径:看过≥1 且未看完");
+    Expect(CVideo.Infrastructure.Cinema.CinemaFollow.IsFollowing(1, 10)
+        && !CVideo.Infrastructure.Cinema.CinemaFollow.IsFollowing(0, 10)
+        && !CVideo.Infrastructure.Cinema.CinemaFollow.IsFollowing(10, 10), "在看口径:看过≥1 且未看完");
     var nowMs = DateTimeOffset.Now.ToUnixTimeMilliseconds();
-    Expect(CView.Infrastructure.Cinema.CinemaFollow.AddedWithinDays(nowMs - 100, nowMs, 7)
-        && !CView.Infrastructure.Cinema.CinemaFollow.AddedWithinDays(nowMs - 8 * CView.Infrastructure.Cinema.CinemaFollow.DayMs, nowMs, 7)
-        && !CView.Infrastructure.Cinema.CinemaFollow.AddedWithinDays(0, nowMs, 7), "更新流口径:近 7 天,旧行不算");
+    Expect(CVideo.Infrastructure.Cinema.CinemaFollow.AddedWithinDays(nowMs - 100, nowMs, 7)
+        && !CVideo.Infrastructure.Cinema.CinemaFollow.AddedWithinDays(nowMs - 8 * CVideo.Infrastructure.Cinema.CinemaFollow.DayMs, nowMs, 7)
+        && !CVideo.Infrastructure.Cinema.CinemaFollow.AddedWithinDays(0, nowMs, 7), "更新流口径:近 7 天,旧行不算");
 
     Console.WriteLine("  多源故障转移/追剧口径:断言全过");
 }
@@ -1806,7 +1806,7 @@ async Task RunAiChecks()
     Expect(broken.Content is null && !broken.HasToolCalls, "坏响应返回空结果不抛");
 
     // —— 工具集:77 件目录(含音乐 10 件),分档,高危 7 件,审批门禁纯逻辑 ——
-    var dir = Path.Combine(Path.GetTempPath(), "cview-ai-" + Guid.NewGuid().ToString("N"));
+    var dir = Path.Combine(Path.GetTempPath(), "cvideo-ai-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(dir);
     var gallery = new GalleryDatabase(dir);
     var store = new MetadataStore(gallery);
@@ -2084,7 +2084,7 @@ void RunSourcesInteropChecks()
     // 坏输入:坏 JSON / 缺 format / 格式标签不匹配 → 一律 null。
     Expect(SourcesFileCodec.Parse("{broken") is null, "坏 JSON 回退 null");
     Expect(SourcesFileCodec.Parse("{\"items\":[]}") is null, "缺 format 回退 null");
-    Expect(SourcesFileCodec.Parse("{\"format\":\"cview.export\",\"items\":[]}") is null, "格式标签不符回退 null");
+    Expect(SourcesFileCodec.Parse("{\"format\":\"cvideo.export\",\"items\":[]}") is null, "格式标签不符回退 null");
 
     // 第三方影视清单形态(根是裸数组)曾抛 InvalidOperationException 崩库,必须回退 null。
     Expect(SourcesFileCodec.Parse("""[{"name":"源A","url":"https://x.example.org/a.m3u"}]""") is null,
@@ -2170,18 +2170,18 @@ void RunLocalLlmChecks()
 
     // —— 兜底与随包清单:缺文件也能拿到可用档位;内置兜底单档;仓库清单 5 档 ——
     var resilient = LocalLlmCatalog.Load(Path.Combine(Path.GetTempPath(),
-        "cview-llm-missing-" + Guid.NewGuid().ToString("N") + ".json"));
+        "cvideo-llm-missing-" + Guid.NewGuid().ToString("N") + ".json"));
     Expect(resilient.Options.Count >= 1 && resilient.DefaultModelId is not null,
         "清单缺失也能返回可用档位(随包或内置)");
     var fallback = LocalLlmCatalog.Fallback();
     Expect(fallback.Options.Count == 1 && fallback.DefaultModelId == fallback.Options[0].Id,
         "内置兜底单档可用");
     var bundled = LocalLlmCatalog.Load();
-    Expect(bundled.Options.Count == 5 && bundled.DefaultModelId == "cview-qwen3vl:4b",
+    Expect(bundled.Options.Count == 5 && bundled.DefaultModelId == "cvideo-qwen3vl:4b",
         "随包清单 5 档,默认 Qwen3-VL 4B");
 
     // —— zip 解压:正常条目落位;Zip Slip 条目必须被拒 ——
-    var work = Path.Combine(Path.GetTempPath(), "cview-llm-zip-" + Guid.NewGuid().ToString("N"));
+    var work = Path.Combine(Path.GetTempPath(), "cvideo-llm-zip-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(Path.Combine(work, "src", "nested"));
     File.WriteAllText(Path.Combine(work, "src", "ollama.exe"), "bin");
     File.WriteAllText(Path.Combine(work, "src", "nested", "lib.dll"), "lib");
@@ -2221,7 +2221,7 @@ async Task RunMcpChecks()
     var httpConfig = McpClientConfigBuilder.BuildHttpConfig("http://127.0.0.1:17910/mcp/", "tok");
     using (var doc = System.Text.Json.JsonDocument.Parse(httpConfig))
     {
-        var server = doc.RootElement.GetProperty("mcpServers").GetProperty("cview");
+        var server = doc.RootElement.GetProperty("mcpServers").GetProperty("cvideo");
         Expect(server.GetProperty("url").GetString() == "http://127.0.0.1:17910/mcp/"
             && server.GetProperty("headers").GetProperty("Authorization").GetString() == "Bearer tok",
             "HTTP 客户端配置带 url 与 Bearer 头");
@@ -2230,15 +2230,15 @@ async Task RunMcpChecks()
     using (var doc = System.Text.Json.JsonDocument.Parse(
         McpClientConfigBuilder.BuildStdioConfig("http://127.0.0.1:17910/mcp/", "tok", @"C:\x\bridge.py")))
     {
-        var server = doc.RootElement.GetProperty("mcpServers").GetProperty("cview");
+        var server = doc.RootElement.GetProperty("mcpServers").GetProperty("cvideo");
         Expect(server.GetProperty("command").GetString() == "python"
             && server.GetProperty("args").EnumerateArray().Any(a => a.GetString() == @"C:\x\bridge.py")
-            && server.GetProperty("env").GetProperty("CVIEW_MCP_TOKEN").GetString() == "tok",
+            && server.GetProperty("env").GetProperty("CVIDEO_MCP_TOKEN").GetString() == "tok",
             "stdio 客户端配置带命令/参数/环境变量");
     }
 
     // —— 审计:内存环容量 + JSONL 落盘 ——
-    var auditPath = Path.Combine(Path.GetTempPath(), $"cview-mcp-audit-{Guid.NewGuid():N}.jsonl");
+    var auditPath = Path.Combine(Path.GetTempPath(), $"cvideo-mcp-audit-{Guid.NewGuid():N}.jsonl");
     var audit = new McpOperationAuditService(auditPath);
     for (var i = 0; i < 103; i++)
     {
@@ -2258,15 +2258,15 @@ async Task RunMcpChecks()
     // —— 目标摘要:取首个字符串参数(数组跳过),超长截断 ——
     var targetElement = System.Text.Json.JsonSerializer.SerializeToElement(
         new Dictionary<string, object?> { ["ids"] = new[] { "p1", "p2" }, ["note"] = "备注" });
-    Expect(CViewMcpToolDispatcher.DescribeTarget(targetElement) == "备注", "目标摘要取首个字符串参数");
+    Expect(CVideoMcpToolDispatcher.DescribeTarget(targetElement) == "备注", "目标摘要取首个字符串参数");
     var longTarget = System.Text.Json.JsonSerializer.SerializeToElement(
         new Dictionary<string, object?> { ["text"] = new string('长', 200) });
-    Expect(CViewMcpToolDispatcher.DescribeTarget(longTarget).Length == 81
-        && CViewMcpToolDispatcher.DescribeTarget(longTarget).EndsWith("…"),
+    Expect(CVideoMcpToolDispatcher.DescribeTarget(longTarget).Length == 81
+        && CVideoMcpToolDispatcher.DescribeTarget(longTarget).EndsWith("…"),
         "目标摘要超长截 80 字符加省略号");
 
     // —— 分发器:真库 + 真工具,确认门与审计闭环 ——
-    var dir = Path.Combine(Path.GetTempPath(), "cview-mcp-" + Guid.NewGuid().ToString("N"));
+    var dir = Path.Combine(Path.GetTempPath(), "cvideo-mcp-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(dir);
     var gallery = new GalleryDatabase(dir);
     var store = new MetadataStore(gallery);
@@ -2278,32 +2278,32 @@ async Task RunMcpChecks()
         Path.Combine(dir, "audit.jsonl"));
 
     // 图库未打开:管理工具可用,业务工具报错。
-    var closedDispatcher = new CViewMcpToolDispatcher(
+    var closedDispatcher = new CVideoMcpToolDispatcher(
         () => null, () => null, () => false, AllowAllConfirmationGate.Instance, dispatcherAudit);
-    var closedCall = await closedDispatcher.CallToolAsync("cview_get_app_status", null);
+    var closedCall = await closedDispatcher.CallToolAsync("cvideo_get_app_status", null);
     Expect(closedCall.IsError != true, "图库未开时状态工具可用");
     var closedBiz = await closedDispatcher.CallToolAsync("search_photos", null);
     var closedBizText = (closedBiz.Content[0] as TextContentBlock)?.Text ?? string.Empty;
     Expect(closedBiz.IsError == true && closedBizText.Contains("图库未打开"),
         "图库未开时业务工具明确报错");
 
-    var openDispatcher = new CViewMcpToolDispatcher(
+    var openDispatcher = new CVideoMcpToolDispatcher(
         () => aiTools, () => dir, () => false, AllowAllConfirmationGate.Instance, dispatcherAudit);
 
     // 工具清单:77 件助手工具 + 2 件管理工具,schema 可解析。
     var toolList = openDispatcher.ListTools();
     Expect(toolList.Tools.Count == 87, $"工具清单 87 件(实际 {toolList.Tools.Count})");
     Expect(toolList.Tools.Any(t => t.Name == "search_photos")
-        && toolList.Tools.Any(t => t.Name == "cview_get_operation_audit"),
+        && toolList.Tools.Any(t => t.Name == "cvideo_get_operation_audit"),
         "清单含助手工具与管理工具");
     var listSchemaOk = toolList.Tools.All(t => t.InputSchema.ValueKind == JsonValueKind.Object);
     Expect(listSchemaOk, "清单 schema 全部为 object");
 
     // 管理工具直调。
-    var statusCall = await openDispatcher.CallToolAsync("cview_get_app_status", null);
+    var statusCall = await openDispatcher.CallToolAsync("cvideo_get_app_status", null);
     using (var doc = System.Text.Json.JsonDocument.Parse((statusCall.Content[0] as TextContentBlock)!.Text))
     {
-        Expect(doc.RootElement.GetProperty("app").GetString() == "cview"
+        Expect(doc.RootElement.GetProperty("app").GetString() == "cvideo"
             && doc.RootElement.GetProperty("libraryOpen").GetBoolean()
             && doc.RootElement.GetProperty("toolCount").GetInt32() == 87,
             "状态工具返回库与工具信息");
@@ -2317,13 +2317,13 @@ async Task RunMcpChecks()
     // 未知工具与旧点分名归一。
     var unknown = await openDispatcher.CallToolAsync("no_such_tool", null);
     Expect(unknown.IsError == true, "未知工具报错不抛");
-    var dotted = await openDispatcher.CallToolAsync("cview.get.app.status", null);
+    var dotted = await openDispatcher.CallToolAsync("cvideo.get.app.status", null);
     Expect(dotted.IsError != true, "旧点分工具名归一后可调");
 
     // 写操作:确认开启 + 拒绝门 → 拒绝并审计;确认关闭 → 直通。
     var writeArgs = System.Text.Json.JsonSerializer.SerializeToElement(
         new Dictionary<string, object?> { ["name"] = "外部相簿" });
-    var denyingDispatcher = new CViewMcpToolDispatcher(
+    var denyingDispatcher = new CVideoMcpToolDispatcher(
         () => aiTools, () => dir, () => true, DenyAllConfirmationGate.Instance, dispatcherAudit);
     var denied = await denyingDispatcher.CallToolAsync("create_album", writeArgs);
     Expect(denied.IsError == true, "拒绝门挡下写操作");
@@ -2339,13 +2339,13 @@ async Task RunMcpChecks()
 
     // —— 资源:状态资源可读,未知 URI 拒绝 ——
     var resources = await openDispatcher.ListResourcesAsync();
-    Expect(resources.Resources.Any(r => r.Uri == "cview://library/status"), "资源清单含库状态");
-    var resourceText = openDispatcher.ReadResource("cview://library/status");
+    Expect(resources.Resources.Any(r => r.Uri == "cvideo://library/status"), "资源清单含库状态");
+    var resourceText = openDispatcher.ReadResource("cvideo://library/status");
     Expect(resourceText.Contents[0] is TextResourceContents { MimeType: "application/json" },
         "状态资源 JSON 形态");
     try
     {
-        openDispatcher.ReadResource("cview://other");
+        openDispatcher.ReadResource("cvideo://other");
         Expect(false, "未知资源应被拒绝");
     }
     catch (InvalidOperationException)
@@ -2355,8 +2355,8 @@ async Task RunMcpChecks()
 
     // —— 主机端到端:真 Kestrel + 真 SDK Streamable HTTP ——
     var port = FreePort();
-    var hostConfig = new McpServerConfig(true, "127.0.0.1", port, "cview_mcp_test_token_0123456789abcdef", true);
-    var host = new CViewMcpServerHost(() => hostConfig, openDispatcher);
+    var hostConfig = new McpServerConfig(true, "127.0.0.1", port, "cvideo_mcp_test_token_0123456789abcdef", true);
+    var host = new CVideoMcpServerHost(() => hostConfig, openDispatcher);
     await host.ApplySettingsAsync();
     Expect(host.IsRunning && host.StatusText.Contains($":{port}"), $"服务运行并监听 {port}");
 
@@ -2368,7 +2368,7 @@ async Task RunMcpChecks()
         ["clientInfo"] = new Dictionary<string, object?> { ["name"] = "Checks", ["version"] = "1.0" },
     });
     Expect(initStatus == 200 && session is { Length: > 0 }, "initialize 握手成功并分配会话");
-    Expect(initBody.Contains("cview") && initBody.Contains("serverInfo"), "握手回 serverInfo.name=cview");
+    Expect(initBody.Contains("cvideo") && initBody.Contains("serverInfo"), "握手回 serverInfo.name=cvideo");
 
     var (listStatus, listBody, _) = await McpPostAsync(http, hostConfig.Token!, "tools/list", null, session);
     using (var doc = System.Text.Json.JsonDocument.Parse(ExtractSseJson(listBody)))
@@ -2379,7 +2379,7 @@ async Task RunMcpChecks()
 
     var (callStatus, callBody, _) = await McpPostAsync(http, hostConfig.Token!, "tools/call", new Dictionary<string, object?>
     {
-        ["name"] = "cview_get_app_status",
+        ["name"] = "cvideo_get_app_status",
         ["arguments"] = new Dictionary<string, object?>(),
     }, session);
     using (var doc = System.Text.Json.JsonDocument.Parse(ExtractSseJson(callBody)))
@@ -2387,15 +2387,15 @@ async Task RunMcpChecks()
         Expect(callStatus == 200
             && !doc.RootElement.GetProperty("result").GetProperty("isError").GetBoolean()
             && doc.RootElement.GetProperty("result").GetProperty("content")[0].GetProperty("text")
-                .GetString()!.Contains("cview"),
+                .GetString()!.Contains("cvideo"),
             "tools/call 往返带出状态 JSON");
     }
 
     var (resListStatus, resListBody, _) = await McpPostAsync(http, hostConfig.Token!, "resources/list", null, session);
-    Expect(resListStatus == 200 && resListBody.Contains("cview://library/status"), "resources/list 含库状态");
+    Expect(resListStatus == 200 && resListBody.Contains("cvideo://library/status"), "resources/list 含库状态");
 
     var (resReadStatus, resReadBody, _) = await McpPostAsync(http, hostConfig.Token!, "resources/read",
-        new Dictionary<string, object?> { ["uri"] = "cview://library/status" }, session);
+        new Dictionary<string, object?> { ["uri"] = "cvideo://library/status" }, session);
     Expect(resReadStatus == 200 && resReadBody.Contains("libraryOpen"), "resources/read 回库状态 JSON");
 
     // 鉴权:错令牌 401;规范要求的缺双 Accept 头 406。
@@ -2414,7 +2414,7 @@ async Task RunMcpChecks()
     await host.StopAsync();
     Expect(!host.IsRunning, "停用后服务不再监听");
 
-    var disabledHost = new CViewMcpServerHost(
+    var disabledHost = new CVideoMcpServerHost(
         () => new McpServerConfig(false, "127.0.0.1", FreePort(), "tok_tok_tok_tok_tok_tok_tok", true),
         openDispatcher);
     await disabledHost.ApplySettingsAsync();
