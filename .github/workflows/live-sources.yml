@@ -18,4 +18,4 @@ jobs:
           dotnet-version: 11.0.x
 
       - name: Test real free video sources
-        run: dotnet test src/CView.Content.Tests/CView.Content.Tests.csproj -c Release --filter FullyQualifiedName~WebCatalogLiveSourceTests
+        run: dotnet test src/CVideo.Content.Tests/CVideo.Content.Tests.csproj -c Release --filter FullyQualifiedName~WebCatalogLiveSourceTests
