@@ -1,8 +1,8 @@
 using AwAUI.UI;
-using CView.Modules.Video.ViewModels;
-using CView.Shell.Ui;
+using CVideo.Modules.Video.ViewModels;
+using CVideo.Shell.Ui;
 
-namespace CView.Modules.Video.Views;
+namespace CVideo.Modules.Video.Views;
 
 /// <summary>CVideo 设置页:媒体库入口、模块开关、TMDB 刮削(共享设置核心嵌底部)。</summary>
 public partial class VideoSettingsView
