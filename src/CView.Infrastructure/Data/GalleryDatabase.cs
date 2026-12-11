@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.Data;
+namespace CVideo.Infrastructure.Data;
 
 /// <summary>
 /// 图库级数据库:一个图库 = 一个文件夹,主库与派生缓存分库,
