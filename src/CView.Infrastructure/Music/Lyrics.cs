@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace CView.Infrastructure.Music;
+namespace CVideo.Infrastructure.Music;
 
 /// <summary>
 /// 歌词查找与 LRC 解析:同目录同名 .lrc 优先(无需开音频),回落读音频内嵌歌词(TagLib
