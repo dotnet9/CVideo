@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>一条人脸记录:框(原图坐标)、嵌入向量、簇号、命名人物;crop 是对齐小图落盘路径。</summary>
 public sealed record FaceRecord(
