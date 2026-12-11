@@ -4,10 +4,8 @@ using Xunit;
 namespace CView.Architecture.Tests.Solutions;
 
 /// <summary>
-/// 解决方案组织:全仓库解决方案 CView.slnx 装着 src/ 与 tests/ 下的每一个工程;
-/// 单产品解决方案(CVideo.slnx)装着、且只装着
-/// 「自家产品的引用闭包 + 依赖自家模块的测试与测试支撑件 + 只引用共享层的单测」。
-/// 期望集从各 csproj 的 ProjectReference 现算:新增工程漏归、或把别家产品带进单产品解决方案,这里直接红。
+/// CVideo 独立仓库的解决方案只包含本产品引用闭包、对应测试与共享层测试。
+/// 期望集从各 csproj 的 ProjectReference 现算:新增工程漏归或引入无关工程时直接失败。
 /// </summary>
 public sealed class SolutionOrganizationTests
 {
@@ -23,21 +21,13 @@ public sealed class SolutionOrganizationTests
     private static readonly ProjectGraph Graph = ProjectGraph.Load(RepoRoot.Locate());
 
     [Fact]
-    public void FullSolution_ListsEveryProjectUnderSrcAndTests()
+    public void ProductSolution_ContainsExactlyItsOwnProjects()
     {
-        var listed = ProjectsOf("CView.slnx");
-
-        Assert.Equal(Graph.Projects.Keys.Order(StringComparer.OrdinalIgnoreCase), listed.Order(StringComparer.OrdinalIgnoreCase));
-    }
-
-    [Theory]
-    [InlineData("CVideo", "CView.Modules.Video")]
-    public void ProductSolution_ContainsExactlyItsOwnProjects(string product, string module)
-    {
+        const string product = "CVideo";
+        const string module = "CView.Modules.Video";
         var expected = new HashSet<string>(Graph.Reach(product + ".App"), StringComparer.OrdinalIgnoreCase);
         foreach (var (name, project) in Graph.Projects)
         {
-            // tests/ 下的 Checks / Snaps 是跨三产品的守门工具,只归全仓库解决方案。
             var isOwnTest = project.UnderSrc && Graph.Reach(name).Contains(module);
             var isSharedTest = project.UnderSrc && project.Name.EndsWith(".Tests", StringComparison.Ordinal)
                 && project.References.All(SharedLayers.Contains);

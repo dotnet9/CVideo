@@ -1,14 +1,9 @@
-using System.Text.Json;
 using CView.Shell.Product;
-
 using Xunit;
 
 namespace CVideo.App.Tests;
 
-/// <summary>
-/// 包场(CVideo)产品契约:brand/cvideo/product.json 是名字/端口/配色的唯一权威源;
-/// Android/iOS 桌面名必须与它一致(sync-product-manifests 盖章正确性的守护)。
-/// </summary>
+/// <summary>包场产品契约:brand/cvideo/product.json 是产品身份的唯一权威源。</summary>
 public sealed class ProductContractTests
 {
     [Fact]
@@ -29,9 +24,8 @@ public sealed class ProductContractTests
     }
 
     [Fact]
-    public void MobilePlatformSurface_IsRemovedWithAwauiMigration()
+    public void DesktopOnlyTarget_IsConfigured()
     {
-        // AwAUI 迁移移除了移动端支持面(net11.0-android/-ios TFM 与 Platforms 目录),桌面为唯一目标。
         var root = FindRepoRoot();
         var appDir = Path.Combine(root, "src", "CVideo.App");
         var csproj = File.ReadAllText(Path.Combine(appDir, "CVideo.App.csproj"));
@@ -45,7 +39,7 @@ public sealed class ProductContractTests
     internal static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CView.slnx")))
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CVideo.slnx")))
         {
             dir = dir.Parent!;
         }
