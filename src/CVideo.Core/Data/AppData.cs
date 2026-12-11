@@ -2,7 +2,7 @@ namespace CVideo.Core.Data;
 
 /// <summary>
 /// 产品用户数据根(%LocalAppData%/&lt;Brand&gt;):CVideo 独立存储,不与其他产品混写。
-/// 旧版全产品共用 %LocalAppData%\CVideo;首启把自家文件迁走:
+/// 旧版各产品共用的用户数据根目录;首启把本产品文件迁到独立目录:
 /// 产品专属文件(settings.&lt;id&gt;/product.&lt;id&gt;/审计/海报)移动,通用旧 settings.json 复制(旧根留给别家),
 /// Libraries 按库键由 LibrarySessionFactory 惰性复制(缩略图缓存除外,可重建)。
 /// 迁移全部幂等 best-effort:失败不阻塞启动,下次再试。
