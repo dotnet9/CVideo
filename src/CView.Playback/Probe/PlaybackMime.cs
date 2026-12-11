@@ -1,4 +1,4 @@
-namespace CView.Playback.Probe;
+namespace CVideo.Playback.Probe;
 
 /// <summary>
 /// 容器 / 编码 → MIME+codecs 串(HTML canPlayType 口径):
