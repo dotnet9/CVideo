@@ -1,6 +1,6 @@
 @using AwAUI.Shadcn
 @using AwAUI.Graphics
-@using CView.Modules.Video.ViewModels
+@using CVideo.Modules.Video.ViewModels
 
 @* 一张海报卡:0 书架 1 海报墙 2 卡片 3 迷你(继续观看);尺寸与文字层由代码按 Mode 调整。 *@
 <div class="cc-root" style="@RootStyle">
