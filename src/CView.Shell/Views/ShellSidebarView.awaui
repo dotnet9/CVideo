@@ -1,6 +1,6 @@
 @using AwAUI.Icons.Lucide
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Shell.Localization.Language
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Shell.Localization.Language
 
 <div class="sb-root">
     <div class="sb-scroll">
@@ -8,18 +8,18 @@
         {
             <div class="sb-libcard">
                 <div class="sb-librow">
-                    <Svg Document="@CView.Shell.Icons.CViewIcons.Get(LibraryIconKey)" Class="cview-icon sb-libicon" />
+                    <Svg Document="@CVideo.Shell.Icons.CVideoIcons.Get(LibraryIconKey)" Class="cvideo-icon sb-libicon" />
                     <text class="sb-libtitle">@(Vm.LibraryCardTitle)</text>
                     <text class="sb-libbadge">@Tr.R(Lang.Sidebar.LibraryWritable)</text>
                 </div>
                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="sb-libswitch" @onclick="ChooseLibrary">
-                    <Svg Document="@CView.Shell.Icons.CViewIcons.FolderOpen" Class="sb-libicon-sm" />
+                    <Svg Document="@CVideo.Shell.Icons.CVideoIcons.FolderOpen" Class="sb-libicon-sm" />
                     <text>@(Vm.ChooseLibraryLabel)</text>
                 </Button>
             </div>
         }
 
-        @foreach (var item in Vm?.NavItems ?? Array.Empty<CView.Shell.ViewModels.ShellNavItem>())
+        @foreach (var item in Vm?.NavItems ?? Array.Empty<CVideo.Shell.ViewModels.ShellNavItem>())
         {
             if (item.IsSection)
             {
@@ -35,7 +35,7 @@
                         Size="ButtonSize.Sm"
                         Class="@(item.IsSub ? "sb-row sb-sub" : "sb-row")"
                         @onclick="() => Activate(item.Module)">
-                    <Svg Document="@CView.Shell.Icons.CViewIcons.Get(IconKey(item.Icon))" Class="@(item.IsSub ? "sb-icon sb-icon-sm" : "sb-icon")" />
+                    <Svg Document="@CVideo.Shell.Icons.CVideoIcons.Get(IconKey(item.Icon))" Class="@(item.IsSub ? "sb-icon sb-icon-sm" : "sb-icon")" />
                     <text class="sb-label">@item.Label</text>
                 </Button>
             }
@@ -46,10 +46,10 @@
         <text class="sb-status">@(Vm?.StatusLine ?? string.Empty)</text>
         <div class="sb-footrow">
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" @onclick="ToggleTheme" aria-label="Theme">
-                <Svg Document="@(IsDark ? CView.Shell.Icons.CViewIcons.Sun : CView.Shell.Icons.CViewIcons.Moon)" Class="cview-icon" />
+                <Svg Document="@(IsDark ? CVideo.Shell.Icons.CVideoIcons.Sun : CVideo.Shell.Icons.CVideoIcons.Moon)" Class="cvideo-icon" />
             </Button>
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" @onclick="OpenSettings" aria-label="Settings">
-                <Svg Document="@LucideIcons.Settings" Class="cview-icon" />
+                <Svg Document="@LucideIcons.Settings" Class="cvideo-icon" />
             </Button>
         </div>
     </div>
