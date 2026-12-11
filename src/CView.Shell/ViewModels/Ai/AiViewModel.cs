@@ -1,21 +1,21 @@
 using System.Collections.ObjectModel;
 using System.Text.Json;
-using CView.Content.Ai;
-using CView.Infrastructure.Cinema;
-using CView.Infrastructure.Intelligence;
-using CView.Infrastructure.Data;
-using CView.Infrastructure.Platform;
-using CView.Infrastructure.TV;
-using CView.Shell.ViewModels.Ai.Cards;
-using CView.Shell.ViewModels.Ai.Input;
-using CView.Shell.ViewModels.Ai.Presenting;
-using CView.Shell.ViewModels.Ai.Prompting;
+using CVideo.Content.Ai;
+using CVideo.Infrastructure.Cinema;
+using CVideo.Infrastructure.Intelligence;
+using CVideo.Infrastructure.Data;
+using CVideo.Infrastructure.Platform;
+using CVideo.Infrastructure.TV;
+using CVideo.Shell.ViewModels.Ai.Cards;
+using CVideo.Shell.ViewModels.Ai.Input;
+using CVideo.Shell.ViewModels.Ai.Presenting;
+using CVideo.Shell.ViewModels.Ai.Prompting;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.ViewModels.Ai;
+namespace CVideo.Shell.ViewModels.Ai;
 
 /// <summary>
 /// AI 助手面板:OpenAI 兼容协议(DeepSeek/Kimi/GLM/Ollama 一套),工具调用代理循环,
