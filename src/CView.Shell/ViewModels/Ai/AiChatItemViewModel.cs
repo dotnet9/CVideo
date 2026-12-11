@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
-using CView.Shell.ViewModels.Ai.Cards;
+using CVideo.Shell.ViewModels.Ai.Cards;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.ViewModels.Ai;
+namespace CVideo.Shell.ViewModels.Ai;
 
 /// <summary>对话流里的一条展示项。</summary>
 public partial class AiChatItemViewModel : ObservableObject
@@ -85,7 +85,7 @@ public partial class AiChatItemViewModel : ObservableObject
     /// <summary>助手项:正文走 Markdown 渲染。</summary>
     public bool IsAssistant => Kind == "assistant";
 
-    /// <summary>用户消息:右侧强调色气泡(与 CView 对齐)。</summary>
+    /// <summary>用户消息:右侧强调色气泡(与 CVideo 对齐)。</summary>
     public bool IsUser => Kind == "user";
 
     /// <summary>非用户项:左侧助手/动作/审批布局。</summary>
