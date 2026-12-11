@@ -1,4 +1,4 @@
-namespace CView.Playback;
+namespace CVideo.Playback;
 
 /// <summary>
 /// 播放会话门面:界面层与具体内核(libvlc / Arc 系统直读)之间的统一播放面。
