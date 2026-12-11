@@ -7,13 +7,13 @@ using AwAUI.Shadcn;
 using Button = AwAUI.Shadcn.Button;
 using Checkbox = AwAUI.Shadcn.Checkbox;
 using AwAUI.UI;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
 
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.Views;
+namespace CVideo.Shell.Views;
 
 /// <summary>
 /// 欢迎窗工厂:打开图库或走建库向导(选模块与缩略图档位);图库就绪由宿主关闭。
