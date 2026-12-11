@@ -1,17 +1,17 @@
 using System.Text.Json;
-using CView.Content.Ai;
-using CView.Content.Resources;
-using CView.Infrastructure.Cinema;
-using CView.Infrastructure.Data;
-using CView.Infrastructure.Playback;
-using CView.Infrastructure.Resources;
-using CView.Infrastructure.Scanning;
-using CView.Infrastructure.TV;
+using CVideo.Content.Ai;
+using CVideo.Content.Resources;
+using CVideo.Infrastructure.Cinema;
+using CVideo.Infrastructure.Data;
+using CVideo.Infrastructure.Playback;
+using CVideo.Infrastructure.Resources;
+using CVideo.Infrastructure.Scanning;
+using CVideo.Infrastructure.TV;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>
-/// CView 的 AI 工具集(85 件,目录见 AiToolCatalog):图库 36 + 影院 14 + 网络资源 10 + 电视 7 + 音乐 17。
+/// CVideo 的 AI 工具集(85 件,目录见 AiToolCatalog):图库 36 + 影院 14 + 网络资源 10 + 电视 7 + 音乐 17。
 /// 只读直通;写操作按审批档先问用户再执行。派发结果一律是 JSON 字符串,回喂给模型形成执行轨迹。
 /// CMS 检索与长任务(体检/重扫)走异步;其余处理器同步直查各模块库。
 /// </summary>
@@ -195,8 +195,8 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
     private string SearchPhotos(JsonElement args)
     {
         var query = new AssetQuery(0, Math.Clamp(IntOpt(args, "limit") ?? 20, 1, 50),
-            Kind: Str(args, "kind") == "Video" ? CView.Core.Media.AssetKind.Video
-                : Str(args, "kind") == "Image" ? CView.Core.Media.AssetKind.Image
+            Kind: Str(args, "kind") == "Video" ? CVideo.Core.Media.AssetKind.Video
+                : Str(args, "kind") == "Image" ? CVideo.Core.Media.AssetKind.Image
                 : null,
             Favorite: BoolOpt(args, "favorite"),
             Keyword: Str(args, "keyword"),
@@ -225,8 +225,8 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
         var all = store.GetVisibleAssets();
         return Ok(new
         {
-            photos = all.Count(a => a.Kind == CView.Core.Media.AssetKind.Image),
-            videos = all.Count(a => a.Kind == CView.Core.Media.AssetKind.Video),
+            photos = all.Count(a => a.Kind == CVideo.Core.Media.AssetKind.Image),
+            videos = all.Count(a => a.Kind == CVideo.Core.Media.AssetKind.Video),
             favorites = all.Count(a => a.Favorite),
             albums = store.GetAlbums().Count,
             deleted = store.CountDeleted(),
@@ -272,7 +272,7 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
             .OrderByDescending(a => a.CapturedAt), IntOpt(args, "limit") ?? 20);
 
     private string ListVideos(JsonElement args) => AssetList(
-        store.GetVisibleAssets().Where(a => a.Kind == CView.Core.Media.AssetKind.Video)
+        store.GetVisibleAssets().Where(a => a.Kind == CVideo.Core.Media.AssetKind.Video)
             .OrderByDescending(a => a.CapturedAt), IntOpt(args, "limit") ?? 20);
 
     private string ListMonths() => Ok(new
@@ -442,8 +442,8 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
     private string GetStorageOverview()
     {
         var all = store.GetVisibleAssets();
-        var images = all.Where(a => a.Kind == CView.Core.Media.AssetKind.Image).ToList();
-        var videos = all.Where(a => a.Kind == CView.Core.Media.AssetKind.Video).ToList();
+        var images = all.Where(a => a.Kind == CVideo.Core.Media.AssetKind.Image).ToList();
+        var videos = all.Where(a => a.Kind == CVideo.Core.Media.AssetKind.Video).ToList();
         var largest = all.OrderByDescending(a => a.FileSize).FirstOrDefault();
         return Ok(new
         {
@@ -629,9 +629,9 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
             return Err("name 不能为空。");
         }
 
-        var kind = Str(args, "kind") == "Video" ? CView.Core.Media.AssetKind.Video
-            : Str(args, "kind") == "Image" ? CView.Core.Media.AssetKind.Image
-            : (CView.Core.Media.AssetKind?)null;
+        var kind = Str(args, "kind") == "Video" ? CVideo.Core.Media.AssetKind.Video
+            : Str(args, "kind") == "Image" ? CVideo.Core.Media.AssetKind.Image
+            : (CVideo.Core.Media.AssetKind?)null;
         var id = store.CreateSmartAlbum(name, kind, BoolOpt(args, "favorite"),
             NullIfEmpty(Str(args, "keyword")), NullIfEmpty(Str(args, "month")), PhotoSort.CapturedDesc);
         return Ok(new { id, name });
@@ -705,7 +705,7 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
 
         // 只匹配视频资产(图片不进播放器)。
         var photo = store.QueryPage(new AssetQuery(0, 1,
-            Kind: CView.Core.Media.AssetKind.Video,
+            Kind: CVideo.Core.Media.AssetKind.Video,
             Keyword: query)).FirstOrDefault();
         if (photo is not null)
         {
@@ -1910,10 +1910,10 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
 
     // —— 私有助手 ——
 
-    private string AssetList(IEnumerable<CView.Core.Media.AssetRecord> assets, int limit) =>
+    private string AssetList(IEnumerable<CVideo.Core.Media.AssetRecord> assets, int limit) =>
         Ok(AssetPayload(assets.Take(limit).ToList()));
 
-    private object AssetPayload(IReadOnlyList<CView.Core.Media.AssetRecord> assets) => new
+    private object AssetPayload(IReadOnlyList<CVideo.Core.Media.AssetRecord> assets) => new
     {
         returned = assets.Count,
         photos = assets.Select(a => new
