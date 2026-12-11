@@ -1,6 +1,6 @@
 using SkiaSharp;
 
-namespace CView.Infrastructure.Imaging;
+namespace CVideo.Infrastructure.Imaging;
 
 /// <summary>缩略图渲染:解码原图 → 等比缩到档位最长边 → JPEG 落盘字节。</summary>
 public static class ThumbnailRenderer
