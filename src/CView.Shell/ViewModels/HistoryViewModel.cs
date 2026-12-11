@@ -1,12 +1,12 @@
 using System.Collections.ObjectModel;
-using CView.Shell.Ui;
+using CVideo.Shell.Ui;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.ViewModels;
+namespace CVideo.Shell.ViewModels;
 
 /// <summary>观看历史页的一行:真实播放记录(本地文件/直播电视),可重播、单删、整页清空。</summary>
 public sealed partial class HistoryItemViewModel : ObservableObject
@@ -116,7 +116,7 @@ public sealed partial class HistoryViewModel : ObservableObject
     [RelayCommand]
     private async Task ClearAsync()
     {
-        var confirmed = await CViewDialogs.ConfirmAsync(
+        var confirmed = await CVideoDialogs.ConfirmAsync(
             Tr.R(Lang.History.ClearTitle),
             Tr.R(Lang.History.ClearMessage),
             Tr.R(Lang.Confirm.Ok),
