@@ -1,8 +1,8 @@
-using CView.Core.Media;
+using CVideo.Core.Media;
 
 using Xunit;
 
-namespace CView.Core.Tests;
+namespace CVideo.Core.Tests;
 
 /// <summary>扩展名 → 资产类型映射:图片/视频白名单,大小写不敏感,其余 null。</summary>
 public sealed class AssetKindTests
