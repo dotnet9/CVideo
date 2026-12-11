@@ -1,8 +1,8 @@
-using CView.Infrastructure.Intelligence;
+using CVideo.Infrastructure.Intelligence;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>
 /// 审批档归一与闸门:用户没填档时落到产品默认档(卡带 = 原型默认的「高危询问」);
