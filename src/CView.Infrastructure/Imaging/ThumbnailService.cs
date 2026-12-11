@@ -1,10 +1,10 @@
 using System.Security.Cryptography;
-using CView.Core.Layout;
-using CView.Core.Media;
-using CView.Infrastructure.Data;
+using CVideo.Core.Layout;
+using CVideo.Core.Media;
+using CVideo.Infrastructure.Data;
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.Imaging;
+namespace CVideo.Infrastructure.Imaging;
 
 /// <summary>
 /// 缩略图服务:按档位渲染并落盘缓存,命中与失效由派生缓存库记账。
