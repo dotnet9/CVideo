@@ -57,7 +57,7 @@ public sealed class I18nParityTests
     private static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CView.slnx")))
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CVideo.slnx")))
         {
             dir = dir.Parent!;
         }
