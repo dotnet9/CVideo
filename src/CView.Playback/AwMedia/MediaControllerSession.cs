@@ -1,7 +1,7 @@
 using AwAUI.Media;
-using CView.Playback.Subtitles;
+using CVideo.Playback.Subtitles;
 
-namespace CView.Playback.AwMedia;
+namespace CVideo.Playback.AwMedia;
 
 /// <summary>
 /// AwAUI.Media 播放会话:把 <see cref="MediaController"/> 命令面适配成 <see cref="IPlaybackSession"/>。
