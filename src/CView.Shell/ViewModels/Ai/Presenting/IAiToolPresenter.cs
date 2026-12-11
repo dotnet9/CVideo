@@ -1,4 +1,4 @@
-namespace CView.Shell.ViewModels.Ai.Presenting;
+namespace CVideo.Shell.ViewModels.Ai.Presenting;
 
 /// <summary>
 /// 模块给对话界面的「工具解说员」:把自家的工具调用讲成一句人话(审批卡上的「播放《…」)。
