@@ -1,4 +1,4 @@
-namespace CView.Core.Media;
+namespace CVideo.Core.Media;
 
 /// <summary>
 /// 图库分组(纯逻辑,离线可测):
