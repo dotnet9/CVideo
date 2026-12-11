@@ -1,7 +1,7 @@
 @using AwAUI.Icons.Lucide
-@using CView.Shell.ViewModels
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Shell.Localization.Language
+@using CVideo.Shell.ViewModels
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Shell.Localization.Language
 
 @*
   内容源管理页(原型 sources):统计卡 + 源表格(类型/内容源/状态/操作)+ 新增源内联表单 + 源配置建议。
@@ -51,7 +51,7 @@
             <div class="sr-form">
                 <text class="sr-formtitle">@Tr.R(Lang.Sources.NewFormTitle)</text>
                 <div class="sr-formkinds">
-                    @for (var i = 0; i < CView.Shell.ViewModels.SourcesViewModel.NewKindCodes.Length; i++)
+                    @for (var i = 0; i < CVideo.Shell.ViewModels.SourcesViewModel.NewKindCodes.Length; i++)
                     {
                         var index = i;
                         <Button @key="index"
