@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CView.Shell.ViewModels.Ai;
+namespace CVideo.Shell.ViewModels.Ai;
 
 /// <summary>欢迎页案例卡:中英双文案,按界面语言切换显示(英文缺省回落中文)。</summary>
 public sealed class WelcomeCaseViewModel : ObservableObject
