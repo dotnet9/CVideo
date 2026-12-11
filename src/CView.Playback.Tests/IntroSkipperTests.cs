@@ -1,8 +1,8 @@
-using CView.Playback.Ffmpeg;
+using CVideo.Playback.Ffmpeg;
 
 using Xunit;
 
-namespace CView.Playback.Tests;
+namespace CVideo.Playback.Tests;
 
 /// <summary>
 /// 片头片尾探测解析:片头 = 开头 10s 内起、结束 ∈ [15s, 900s] 的第一段静音;
