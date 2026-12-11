@@ -1,4 +1,4 @@
-namespace CView.Content.Iptv;
+namespace CVideo.Content.Iptv;
 
 /// <summary>一个地区分组:显示名 + 命中关键词(小写)。</summary>
 public sealed record RegionRule(string Region, IReadOnlyList<string> Keywords);
