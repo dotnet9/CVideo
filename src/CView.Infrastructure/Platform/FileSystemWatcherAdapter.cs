@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace CView.Infrastructure.Platform;
+namespace CVideo.Infrastructure.Platform;
 
 /// <summary>
 /// IFileWatcher 的 .NET 实现:包装 System.IO.FileSystemWatcher(inotify/FSEvents 各端原生),
