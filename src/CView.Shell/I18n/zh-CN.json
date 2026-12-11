@@ -1,9 +1,9 @@
 {
   "language": "zh-CN",
-  "description": "CView Shell 简体中文资源。",
+  "description": "CVideo Shell 简体中文资源。",
   "cultureName": "zh-CN",
   "Localization": {
-    "CView_Shell": {
+    "CVideo_Shell": {
       "Nav": {
         "Gallery": "图库",
         "Cinema": "影院",
