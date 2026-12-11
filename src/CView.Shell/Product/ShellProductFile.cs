@@ -1,9 +1,9 @@
 using System.Text.Json;
-using CView.Shell.ViewModels;
-using CView.Shell.ViewModels;
+using CVideo.Shell.ViewModels;
+using CVideo.Shell.ViewModels;
 using System.Text.Json.Serialization;
 
-namespace CView.Shell.Product;
+namespace CVideo.Shell.Product;
 
 /// <summary>
 /// 产品配置文件(product.json):品牌/模块集/端口/配色/推荐模型全部外置,
@@ -75,7 +75,7 @@ public static class ShellProductFileLoader
     /// 加载产品配置:优先用户数据目录(用户可编辑),缺文件时从应用内置默认复制过去。
     /// </summary>
     /// <param name="embeddedJsonPath">应用输出目录里的 product.json 路径(随包分发)。</param>
-    /// <param name="userDataDir">用户数据目录(%LOCALAPPDATA%\CView)。</param>
+    /// <param name="userDataDir">用户数据目录(%LOCALAPPDATA%\CVideo)。</param>
     /// <param name="productId">产品 Id(用于用户目录文件名)。</param>
     public static ShellProduct Load(string embeddedJsonPath, string userDataDir, string productId)
     {
