@@ -1,4 +1,4 @@
-namespace CView.Shell.ViewModels.Ai.Input;
+namespace CVideo.Shell.ViewModels.Ai.Input;
 
 /// <summary>
 /// 输入历史(最多 50 条):↑ 逐条翻向更早,↓ 翻回更新;
