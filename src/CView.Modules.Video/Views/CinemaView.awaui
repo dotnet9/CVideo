@@ -1,9 +1,9 @@
 @using AwAUI.Shadcn
 @using AwAUI.Graphics
 @using AwAUI.Controls.Primitives
-@using CView.Modules.Video.ViewModels
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Modules.Video.Localization.Language
+@using CVideo.Modules.Video.ViewModels
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Modules.Video.Localization.Language
 
 @* 影院面板:顶栏(扫描/TMDB/视图/排序/筛选/搜索) + 分类与类型芯片 + 继续观看 + 海报墙(或列表) + 详情侧栏。 *@
 <div class="cv-root">
@@ -53,7 +53,7 @@
 
     @* 分类导航 + 类型芯片:胶囊托盘(圆角 20 + 发丝描边) *@
     <div class="cv-chipbar">
-        @foreach (var chip in Vm?.CategoryChips ?? Enumerable.Empty<CView.Modules.Video.ViewModels.CinemaChipViewModel>())
+        @foreach (var chip in Vm?.CategoryChips ?? Enumerable.Empty<CVideo.Modules.Video.ViewModels.CinemaChipViewModel>())
         {
             <Button @key="chip"
                     Variant="@(chip.IsSelected ? ButtonVariant.Default : ButtonVariant.Ghost)"
@@ -63,7 +63,7 @@
             </Button>
         }
         <div class="cv-vsep"></div>
-        @foreach (var chip in Vm?.GenreChips ?? Enumerable.Empty<CView.Modules.Video.ViewModels.CinemaChipViewModel>())
+        @foreach (var chip in Vm?.GenreChips ?? Enumerable.Empty<CVideo.Modules.Video.ViewModels.CinemaChipViewModel>())
         {
             <Button @key="chip"
                     Variant="@(chip.IsSelected ? ButtonVariant.Default : ButtonVariant.Ghost)"
