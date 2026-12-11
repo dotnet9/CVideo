@@ -1,7 +1,7 @@
 
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.Music;
+namespace CVideo.Infrastructure.Music;
 
 /// <summary>一首本地曲目(标签来自 TagLibSharp;file_path 为库内相对路径,与图库同约定)。</summary>
 public sealed record MusicTrack(
