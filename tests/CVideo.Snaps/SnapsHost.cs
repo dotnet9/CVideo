@@ -1,12 +1,12 @@
 using AwAUI.UI;
-using CView.Modules.Video.ViewModels;
-using CView.Modules.Video.Views;
-using CView.Shell.Product;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
-using CView.Shell.Views;
+using CVideo.Modules.Video.ViewModels;
+using CVideo.Modules.Video.Views;
+using CVideo.Shell.Product;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
+using CVideo.Shell.Views;
 
-namespace CView.Snaps;
+namespace CVideo.Snaps;
 
 /// <summary>Snaps 用的 ShellProduct:与产品宿主同一份 product.json,数据根落在临时目录。</summary>
 public static class SnapsProduct
@@ -16,13 +16,13 @@ public static class SnapsProduct
             FindRepoRoot() is { } root
                 ? Path.Combine(root, "brand", "cvideo", "product.json")
                 : "product.json",
-            Path.Combine(Path.GetTempPath(), "cview-snaps-lib", "product-root"),
+            Path.Combine(Path.GetTempPath(), "cvideo-snaps-lib", "product-root"),
             "cvideo");
 
     internal static string? FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CView.slnx")))
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CVideo.slnx")))
         {
             dir = dir.Parent;
         }
