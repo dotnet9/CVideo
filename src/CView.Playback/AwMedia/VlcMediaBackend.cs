@@ -3,10 +3,10 @@ using AwAUI.Graphics;
 using AwAUI.Media;
 using AwAUI.Platform;
 using AwAUI.Win32;
-using CView.Playback.Engine;
+using CVideo.Playback.Engine;
 using LibVLCSharp.Shared;
 
-namespace CView.Playback.AwMedia;
+namespace CVideo.Playback.AwMedia;
 
 /// <summary>
 /// libvlc 的 AwAUI.Media 后端:与 Win32MediaBackend 同款「子 HWND + NativeViewHandle」模式,
