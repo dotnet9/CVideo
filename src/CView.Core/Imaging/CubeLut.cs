@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace CView.Core.Imaging;
+namespace CVideo.Core.Imaging;
 
 /// <summary>
 /// .cube 3D LUT(纯逻辑,离线可测):解析 LUT_3D_SIZE 网格与 RGB 行,
