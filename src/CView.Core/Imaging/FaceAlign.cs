@@ -1,4 +1,4 @@
-namespace CView.Core.Imaging;
+namespace CVideo.Core.Imaging;
 
 /// <summary>
 /// 五点相似变换对齐(纯逻辑,离线可测):把检测出的五个关键点
