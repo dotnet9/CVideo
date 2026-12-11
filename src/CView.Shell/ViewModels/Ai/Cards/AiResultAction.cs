@@ -1,4 +1,4 @@
-namespace CView.Shell.ViewModels.Ai.Cards;
+namespace CVideo.Shell.ViewModels.Ai.Cards;
 
 /// <summary>
 /// 结果行上的动作:其实是一次工具调用请求(工具名 + 参数),走与模型发起的调用同一道审批闸门——
