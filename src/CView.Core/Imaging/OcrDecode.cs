@@ -1,4 +1,4 @@
-namespace CView.Core.Imaging;
+namespace CVideo.Core.Imaging;
 
 /// <summary>一行识别结果:文本 + 平均置信度 + 原图上的外接矩形。</summary>
 public sealed record OcrLine(string Text, double Confidence, int X, int Y, int Width, int Height);
