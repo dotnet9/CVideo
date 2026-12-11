@@ -1,4 +1,4 @@
-namespace CView.Core.Media;
+namespace CVideo.Core.Media;
 
 /// <summary>
 /// 时间轴总览纯逻辑(离线可测):月计数按年归组(年合计=各月和,年内月份倒序,年份倒序);
