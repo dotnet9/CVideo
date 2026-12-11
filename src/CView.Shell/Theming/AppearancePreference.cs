@@ -1,8 +1,8 @@
-using CView.Infrastructure.Platform;
+using CVideo.Infrastructure.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CView.Shell.Theming;
+namespace CVideo.Shell.Theming;
 
 /// <summary>
 /// 深浅外观偏好:设置文件里存 light / dark,没存过用产品默认;启动时套到宿主主题,之后无论哪个入口
