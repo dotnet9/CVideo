@@ -1,7 +1,7 @@
 @using AwAUI.Shadcn
-@using CView.Modules.Video.ViewModels
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Modules.Video.Localization.Language
+@using CVideo.Modules.Video.ViewModels
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Modules.Video.Localization.Language
 
 @*
   首页(原型 home):hero 轮播(真实库条目,6 秒轮换,可点指示点)+ 快速进入条 + 四格统计 +
