@@ -140,7 +140,7 @@ public static class LocalLlmCatalog
         var dir = new DirectoryInfo(start);
         for (var i = 0; i < 8 && dir is not null; i++, dir = dir.Parent)
         {
-            if (File.Exists(Path.Combine(dir.FullName, "CView.slnx")))
+            if (File.Exists(Path.Combine(dir.FullName, "CVideo.slnx")))
             {
                 return dir.FullName;
             }
