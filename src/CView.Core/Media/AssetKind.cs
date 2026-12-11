@@ -1,4 +1,4 @@
-namespace CView.Core.Media;
+namespace CVideo.Core.Media;
 
 /// <summary>资产类型:照片与视频是两类一等公民,后续按需细分(实况、截屏等)。</summary>
 public enum AssetKind
