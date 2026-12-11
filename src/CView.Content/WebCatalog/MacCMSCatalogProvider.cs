@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace CView.Content.WebCatalog;
+namespace CVideo.Content.WebCatalog;
 
 /// <summary>
 /// 苹果CMS(MacCMS V10)通用适配器。
