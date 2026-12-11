@@ -1,9 +1,9 @@
-using CView.Core.Imaging;
-using CView.Core.Media;
-using CView.Infrastructure.Data;
+using CVideo.Core.Imaging;
+using CVideo.Core.Media;
+using CVideo.Infrastructure.Data;
 using SkiaSharp;
 
-namespace CView.Infrastructure.Scanning;
+namespace CVideo.Infrastructure.Scanning;
 
 /// <summary>体检阈值(可按图库体量覆盖)。</summary>
 public sealed record HealthOptions(
