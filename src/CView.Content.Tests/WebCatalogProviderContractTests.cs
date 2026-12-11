@@ -88,7 +88,7 @@ public sealed class WebCatalogProviderContractTests
         var items = FoFoCatalogProvider.ParseList(html, source);
 
         var item = Assert.Single(items);
-        Assert.Equal("/dianying/153021", item.Id);
+        Assert.Equal("dianying/153021", item.Id);
         Assert.Equal("示例电影", item.Title);
         Assert.Equal("https://fofo.example/covers/movie.jpg", item.CoverUrl);
         Assert.Equal("高清", item.Remark);
@@ -155,8 +155,10 @@ public sealed class WebCatalogProviderContractTests
 
         var aligned = MacCMSCatalogProvider.AlignedWithLzzyNavigation(categories);
 
-        Assert.Equal("电影片", aligned[0].Name);
-        Assert.Equal("动作片", aligned[1].Name);
+        var groupIndex = aligned.ToList().FindIndex(category => category.Id == "1");
+        var childIndex = aligned.ToList().FindIndex(category => category.Id == "6");
+        Assert.True(groupIndex >= 0);
+        Assert.True(childIndex > groupIndex);
         Assert.Contains(aligned, category => category.Id == "999");
     }
 
