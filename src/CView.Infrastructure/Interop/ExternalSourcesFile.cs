@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 
-namespace CView.Infrastructure.Interop;
+namespace CVideo.Infrastructure.Interop;
 
 /// <summary>一条外部资源清单条目(字段全集,按 scope 取用;缺字段为 null)。</summary>
 public sealed record ExternalSourceItem(
@@ -20,7 +20,7 @@ public sealed record ExternalSourcesFile(
     IReadOnlyList<ExternalSourceItem> Items)
 {
     /// <summary>清单格式标签;取值沿用上游导出文件,保证两边文件互通(仓库中唯一字面量)。</summary>
-    public const string WireFormatTag = "cview.sources";
+    public const string WireFormatTag = "cvideo.sources";
 
     public const string ScopeResource = "catalogResource";
     public const string ScopeCinema = "networkCinema";
@@ -28,8 +28,8 @@ public sealed record ExternalSourcesFile(
 }
 
 /// <summary>
-/// 外部资源清单 JSON 的解析与生成(纯逻辑,离线可测),让 CView 与上游资源清单互通:
-/// 电视条目是 M3U+EPG 地址(CView 直接可导),CMS 接口源进资源模块,
+/// 外部资源清单 JSON 的解析与生成(纯逻辑,离线可测),让 CVideo 与上游资源清单互通:
+/// 电视条目是 M3U+EPG 地址(CVideo 直接可导),CMS 接口源进资源模块,
 /// 受支持的网页适配器源(fofo/ikanpp/iyf)进网络影院;其余(图集站/AV 站)跳过并回报。
 /// </summary>
 public static class SourcesFileCodec
@@ -142,13 +142,13 @@ public static class SourcesFileCodec
         return Encoding.UTF8.GetString(stream.ToArray());
     }
 
-    /// <summary>是否苹果 CMS 接口源(CView 资源模块可驱动的唯一形态)。</summary>
+    /// <summary>是否苹果 CMS 接口源(CVideo 资源模块可驱动的唯一形态)。</summary>
     public static bool IsCmsApiSource(ExternalSourceItem item) =>
         (item.BaseUrl?.Contains("api.php", StringComparison.OrdinalIgnoreCase) ?? false)
         || (item.Kind?.Contains("cms", StringComparison.OrdinalIgnoreCase) ?? false);
 
     /// <summary>
-    /// 是否 IPTV 源(M3U 地址 + 可选 EPG,CView 电视模块直接可导)。
+    /// 是否 IPTV 源(M3U 地址 + 可选 EPG,CVideo 电视模块直接可导)。
     /// 按字段形态判,不赌 kind 词表:urlString 存在且非 CMS 接口,带 EPG / .m3u 后缀 / iptv 类 kind 即认。
     /// </summary>
     public static bool IsIptvSource(ExternalSourceItem item)
