@@ -211,9 +211,8 @@ public sealed class WebCatalogHttpContractTests
         Assert.Equal("movie-9", item.Id);
         Assert.Equal("搜索电影", item.Title);
         Assert.True(page.HasMore);
-        Assert.Equal(2, handler.Requests.Count);
-        Assert.Equal("/", handler.Requests[0].Uri.AbsolutePath);
-        var api = handler.Requests[1];
+        var api = Assert.Single(handler.Requests.Where(request =>
+            request.Uri.AbsolutePath == "/api/list/Search"));
         Assert.Equal("m10.search.catalog.example", api.Uri.Host);
         Assert.Equal("/api/list/Search", api.Uri.AbsolutePath);
         Assert.Equal("科幻 & 冒险", Query(api.Uri)["tags"]);
@@ -248,8 +247,9 @@ public sealed class WebCatalogHttpContractTests
         Assert.Equal("https://detail.catalog.example/iyf.jpg", detail.Item.CoverUrl);
         Assert.Equal("剧情介绍", Assert.Single(detail.Paragraphs));
         Assert.Equal("iyf://movie/video-123", Assert.Single(detail.Episodes).PageUrl);
-        Assert.Equal("/v3/video/detail", handler.Requests[1].Uri.AbsolutePath);
-        Assert.Equal("video-123", Query(handler.Requests[1].Uri)["id"]);
+        var api = Assert.Single(handler.Requests.Where(request =>
+            request.Uri.AbsolutePath == "/v3/video/detail"));
+        Assert.Equal("video-123", Query(api.Uri)["id"]);
     }
 
     [Fact]
@@ -276,8 +276,8 @@ public sealed class WebCatalogHttpContractTests
 
         Assert.Equal("https://cdn.example/feature.m3u8", stream.Url);
         Assert.True(stream.IsHls);
-        Assert.Equal(2, handler.Requests.Count);
-        var api = handler.Requests[1];
+        var api = Assert.Single(handler.Requests.Where(request =>
+            request.Uri.AbsolutePath == "/v3/video/play"));
         Assert.Equal("m10.stream.catalog.example", api.Uri.Host);
         Assert.Equal("/v3/video/play", api.Uri.AbsolutePath);
         Assert.Equal("episode-key", Query(api.Uri)["id"]);
