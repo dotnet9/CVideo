@@ -15,13 +15,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CView.Shell\CView.Shell.csproj" />
+    <ProjectReference Include="..\CVideo.Shell\CVideo.Shell.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- 语言 JSON 随包输出到 I18n/(Tr 基础设施按产品根读取) -->
     <Content Include="I18n\*.json" CopyToOutputDirectory="PreserveNewest"
-             Link="I18n\CView.Modules.Video\%(Filename)%(Extension)" />
+             Link="I18n\CVideo.Modules.Video\%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>
