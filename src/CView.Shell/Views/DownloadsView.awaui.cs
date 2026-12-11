@@ -1,8 +1,8 @@
 using AwAUI.UI;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
 
-namespace CView.Shell.Views;
+namespace CVideo.Shell.Views;
 
 /// <summary>下载任务页:任务行随 DownloadService 事件自动刷新;加任务/暂停/继续/移除都走真实队列。</summary>
 public partial class DownloadsView
