@@ -1,8 +1,8 @@
-using CView.Content.Iptv;
+using CVideo.Content.Iptv;
 
 using Xunit;
 
-namespace CView.Content.Tests;
+namespace CVideo.Content.Tests;
 
 /// <summary>电视频道地区归组:group-title 关键词命中,频道名兜底,未命中 null(调用方落「其他」)。</summary>
 public sealed class RegionClassifierTests
