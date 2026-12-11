@@ -1,14 +1,14 @@
 using System.Security.Cryptography;
 using System.Text;
-using CView.Infrastructure.Cinema;
-using CView.Infrastructure.Data;
-using CView.Infrastructure.Imaging;
-using CView.Infrastructure.Playback;
-using CView.Infrastructure.Resources;
-using CView.Infrastructure.Scanning;
-using CView.Infrastructure.TV;
+using CVideo.Infrastructure.Cinema;
+using CVideo.Infrastructure.Data;
+using CVideo.Infrastructure.Imaging;
+using CVideo.Infrastructure.Playback;
+using CVideo.Infrastructure.Resources;
+using CVideo.Infrastructure.Scanning;
+using CVideo.Infrastructure.TV;
 
-namespace CView.Infrastructure.Library;
+namespace CVideo.Infrastructure.Library;
 
 /// <summary>一次打开的图库会话:照片根目录 + 旁挂数据(元数据/缩略图/扫描/电视/影院)。</summary>
 public interface ILibrarySession
@@ -143,7 +143,7 @@ public sealed class LibrarySessionFactory(string baseDataRoot, string? legacyRoo
 
         try
         {
-            CView.Core.Data.AppData.CopyTree(legacyKey, dataRoot, "Thumbnails");
+            CVideo.Core.Data.AppData.CopyTree(legacyKey, dataRoot, "Thumbnails");
         }
         catch (IOException)
         {
