@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace CView.Architecture.Tests;
+namespace CVideo.Architecture.Tests;
 
 /// <summary>仓库里的工程图:src/ 与 tests/ 下每个 csproj 的直接引用,从 ProjectReference 现读。</summary>
 public sealed class ProjectGraph
