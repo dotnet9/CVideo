@@ -1,11 +1,11 @@
 using AwAUI.Shadcn;
 using AwAUI.UI;
 
-namespace CView.Shell;
+namespace CVideo.Shell;
 
 /// <summary>
 /// 应用级 AwAUI 装配(shadcn/ui 组件栈 + 品牌种子色),与平台无关;
-/// 各产品宿主的 Program 接 AwAppBuilder,界面快照工具(CView.Snaps)接 HeadlessPlatform。
+/// 各产品宿主的 Program 接 AwAppBuilder,界面快照工具(CVideo.Snaps)接 HeadlessPlatform。
 /// </summary>
 public static class ShellProgram
 {
