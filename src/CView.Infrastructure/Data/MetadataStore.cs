@@ -1,7 +1,7 @@
-using CView.Core.Media;
+using CVideo.Core.Media;
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.Data;
+namespace CVideo.Infrastructure.Data;
 
 /// <summary>一条智能相簿规则:可整体还原为查询条件。</summary>
 public sealed record SmartAlbum(
