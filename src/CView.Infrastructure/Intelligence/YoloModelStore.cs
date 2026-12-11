@@ -1,7 +1,7 @@
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>
-/// YOLO 模型仓库:单个检测 ONNX 放 ~/.cview/models/yolo/model.onnx,
+/// YOLO 模型仓库:单个检测 ONNX 放 ~/.cvideo/models/yolo/model.onnx,
 /// 从本地目录离线导入(取最大的 .onnx;v8n/v11n 约 6MB)。
 /// </summary>
 public sealed class YoloModelStore
@@ -12,7 +12,7 @@ public sealed class YoloModelStore
     {
         _modelDir = modelDir ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".cview", "models", "yolo");
+            ".cvideo", "models", "yolo");
     }
 
     public string ModelPath => Path.Combine(_modelDir, "model.onnx");
