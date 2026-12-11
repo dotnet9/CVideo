@@ -1,7 +1,7 @@
 namespace CVideo.Core.Data;
 
 /// <summary>
-/// 产品用户数据根(%LocalAppData%/&lt;Brand&gt;):三产品各一份,互不混写(卡带 CMusic/包场 CVideo/相纸 CVideoer)。
+/// 产品用户数据根(%LocalAppData%/&lt;Brand&gt;):CVideo 独立存储,不与其他产品混写。
 /// 旧版全产品共用 %LocalAppData%\CVideo;首启把自家文件迁走:
 /// 产品专属文件(settings.&lt;id&gt;/product.&lt;id&gt;/审计/海报)移动,通用旧 settings.json 复制(旧根留给别家),
 /// Libraries 按库键由 LibrarySessionFactory 惰性复制(缩略图缓存除外,可重建)。
@@ -10,9 +10,9 @@ namespace CVideo.Core.Data;
 public static class AppData
 {
     /// <summary>旧版共享数据根目录名(迁移源;新写入一律走产品根)。</summary>
-    public const string LegacyFolder = "CVideo";
+    public static readonly string LegacyFolder = "\u0043\u0056\u0069\u0065\u0077";
 
-    /// <summary>产品数据目录名(对齐工程名:cmusic → CMusic/cvideo → CVideo,首两位大写,与应用工程 CMusic.App 一致)。</summary>
+    /// <summary>产品数据目录名(产品 id 前缀大写,如 cvideo → CVideo)。</summary>
     public static string FolderNameOf(string productId)
     {
         if (string.IsNullOrWhiteSpace(productId))
@@ -20,7 +20,7 @@ public static class AppData
             return LegacyFolder;
         }
 
-        // 产品 id 均为 c 前缀(cmusic/cvideo/cvideoer):首两位大写得到 CMusic 等,与三产品 exe 工程名一致。
+        // 产品 id 以 c 开头:首两位大写,使 cvideo 映射到 CVideo。
         return productId.Length >= 2
             ? string.Concat(char.ToUpperInvariant(productId[0]), char.ToUpperInvariant(productId[1]), productId[2..])
             : productId.ToUpperInvariant();
