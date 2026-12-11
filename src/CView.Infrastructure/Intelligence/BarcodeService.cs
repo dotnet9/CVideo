@@ -2,7 +2,7 @@ using SkiaSharp;
 using ZXing;
 using ZXing.Common;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>一条码:内容与符号制式(QR_CODE/CODE_128/EAN_13…)。</summary>
 public sealed record BarcodeHit(string Text, string Format);
