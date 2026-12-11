@@ -1,9 +1,9 @@
-using CView.Core.Imaging;
-using CView.Core.Media;
+using CVideo.Core.Imaging;
+using CVideo.Core.Media;
 
 using Xunit;
 
-namespace CView.Core.Tests;
+namespace CVideo.Core.Tests;
 
 /// <summary>
 /// 保留建议:收藏 &gt; 评分 &gt; 像素+文件 &gt; 先入库;模糊副本剔除(全模糊回退);
