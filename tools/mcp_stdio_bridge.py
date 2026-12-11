@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""CView MCP stdio 桥接：让标准 MCP 客户端（stdio 传输）连接 CView 的本机 HTTP MCP 服务。
+"""CVideo MCP stdio 桥接：让标准 MCP 客户端（stdio 传输）连接 CVideo 的本机 HTTP MCP 服务。
 
 用法：
-  1. 在 CView 设置页 -> MCP 服务 中启用 MCP 服务；
+  1. 在 CVideo 设置页 -> MCP 服务 中启用 MCP 服务；
   2. 配置环境变量（可选，均有默认值）：
-       CVIEW_MCP_URL   默认 http://127.0.0.1:17900/mcp/
-       CVIEW_MCP_TOKEN CView 生成的授权 Token（必填，否则服务端返回 401）
+       CVIDEO_MCP_URL   默认 http://127.0.0.1:17900/mcp/
+       CVIDEO_MCP_TOKEN CVideo 生成的授权 Token（必填，否则服务端返回 401）
   3. 在 MCP 客户端中把本脚本注册为 stdio 服务器，例如（Claude Desktop / Cursor 等）：
        "command": "python",
        "args": ["<应用目录>/Vendor/mcp/mcp_stdio_bridge.py"],
-       "env": { "CVIEW_MCP_TOKEN": "<你的 Token>" }
+       "env": { "CVIDEO_MCP_TOKEN": "<你的 Token>" }
 
-协议说明：CView 的 MCP 端点是 MCP Streamable HTTP（官方 C# SDK，会话由服务端分配）。
-本桥从 stdin 逐行读取 JSON-RPC（单请求或批量数组），转发到 CView，再把响应按行写回
+协议说明：CVideo 的 MCP 端点是 MCP Streamable HTTP（官方 C# SDK，会话由服务端分配）。
+本桥从 stdin 逐行读取 JSON-RPC（单请求或批量数组），转发到 CVideo，再把响应按行写回
 stdout；通知类消息（无 id）不产生响应。initialize 之后本桥携带服务端分配的
 Mcp-Session-Id 与协商出的 MCP-Protocol-Version 继续通信。
 """
@@ -22,8 +22,8 @@ import sys
 import urllib.error
 import urllib.request
 
-URL = os.environ.get("CVIEW_MCP_URL", "http://127.0.0.1:17900/mcp/")
-TOKEN = os.environ.get("CVIEW_MCP_TOKEN", "")
+URL = os.environ.get("CVIDEO_MCP_URL", "http://127.0.0.1:17900/mcp/")
+TOKEN = os.environ.get("CVIDEO_MCP_TOKEN", "")
 
 SESSION = {"id": None, "protocol": None}
 
@@ -102,7 +102,7 @@ def safe_call(payload):
     if not isinstance(payload, dict):
         return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "invalid request"}}
     if "id" not in payload or payload.get("method", "").startswith("notifications/"):
-        post_quiet(payload)  # 通知也要转发给 CView（如 notifications/initialized）
+        post_quiet(payload)  # 通知也要转发给 CVideo（如 notifications/initialized）
         return None
     try:
         return post(payload)
@@ -125,7 +125,7 @@ def post_quiet(payload):
 def main():
     if not TOKEN:
         print(json.dumps({"jsonrpc": "2.0", "id": None, "error": {
-            "code": -32002, "message": "CVIEW_MCP_TOKEN is not set"}}), flush=True)
+            "code": -32002, "message": "CVIDEO_MCP_TOKEN is not set"}}), flush=True)
     for line in sys.stdin:
         handle(line)
 
