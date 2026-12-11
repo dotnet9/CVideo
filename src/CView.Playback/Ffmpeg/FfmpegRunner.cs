@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace CView.Playback.Ffmpeg;
+namespace CVideo.Playback.Ffmpeg;
 
 /// <summary>ffmpeg / ffprobe 进程一次运行的产出。</summary>
 public sealed record FfmpegResult(int ExitCode, string StdOut, string StdError)
