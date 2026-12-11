@@ -29,6 +29,9 @@ jobs:
       - name: Full automated tests
         run: dotnet test CVideo.slnx -c Release --no-build
 
+      - name: Architecture tests
+        run: dotnet test tests/CVideo.Architecture.Tests/CVideo.Architecture.Tests.csproj -c Release
+
       - name: Logic checks
         run: dotnet run --project tests/CVideo.Checks -c Release
 
