@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Headers;
-using CView.Content.WebCatalog;
+using CVideo.Content.WebCatalog;
 using Xunit;
 using Xunit.Sdk;
 
-namespace CView.Content.Tests;
+namespace CVideo.Content.Tests;
 
 /// <summary>
 /// 真实免费源端到端契约测试。默认跳过，显式设置 CVIDEO_LIVE_SOURCE_TESTS=1 后执行。
