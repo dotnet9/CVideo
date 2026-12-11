@@ -19,9 +19,8 @@ public sealed class AppDataTests : IDisposable
     }
 
     [Theory]
-    [InlineData("cmusic", "CMusic")]
     [InlineData("cvideo", "CVideo")]
-    [InlineData("cvideoer", "CVideoer")]
+    [InlineData("cphoto", "CPhoto")]
     [InlineData("", "CVideo")]
     public void FolderNameOf_PascalCasesProductId(string productId, string expected)
     {
@@ -41,7 +40,7 @@ public sealed class AppDataTests : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(poster)!);
         File.WriteAllText(poster, "jpg");
 
-        var root = AppData.EnsureProductRoot("cmusic", _baseDir);
+        var root = AppData.EnsureProductRoot("cvideo", _baseDir);
 
         // 产品专属:移动(旧根不留)。
         Assert.True(File.Exists(Path.Combine(root, "settings.cmusic.json")));
@@ -73,8 +72,8 @@ public sealed class AppDataTests : IDisposable
     [Fact]
     public void EnsureProductRoot_IsIdempotent_WhenLegacyMissing()
     {
-        var first = AppData.EnsureProductRoot("cmusic", _baseDir);
-        var second = AppData.EnsureProductRoot("cmusic", _baseDir);
+        var first = AppData.EnsureProductRoot("cvideo", _baseDir);
+        var second = AppData.EnsureProductRoot("cvideo", _baseDir);
 
         Assert.Equal(first, second);
         Assert.True(Directory.Exists(first));
