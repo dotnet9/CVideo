@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml;
 
-namespace CView.Content.Iptv;
+namespace CVideo.Content.Iptv;
 
 /// <summary>XMLTV 里的一个频道:id 与它的全部 display-name(供台名匹配)。</summary>
 public sealed record EpgChannel(string Id, IReadOnlyList<string> Names);
