@@ -1,6 +1,6 @@
-using CView.Shell.ViewModels.Ai.Cards;
+using CVideo.Shell.ViewModels.Ai.Cards;
 
-namespace CView.Shell.ViewModels.Ai.Presenting;
+namespace CVideo.Shell.ViewModels.Ai.Presenting;
 
 /// <summary>登记在册的结果讲解员合成一个口:逐个问,第一个讲出卡的说了算。</summary>
 public sealed class AiResultPresenters(IReadOnlyList<IAiResultPresenter> presenters)
