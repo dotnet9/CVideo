@@ -1,8 +1,8 @@
 using System.Text.Json;
-using CView.Content.Iptv;
+using CVideo.Content.Iptv;
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.TV;
+namespace CVideo.Infrastructure.TV;
 
 /// <summary>已导入的播放列表;EpgUrl 来自 M3U 头部声明。</summary>
 public sealed record TVPlaylist(string Id, string Name, string Source, string? EpgUrl, int ChannelCount);
