@@ -1,6 +1,6 @@
-@using CView.Shell.Views
-@using CView.Modules.Video.Views
-@using CView.Modules.Video.ViewModels
+@using CVideo.Shell.Views
+@using CVideo.Modules.Video.Views
+@using CVideo.Modules.Video.ViewModels
 
 <div class="ps-root" @onkeydown="OnShellKey">
     <TitleBarView Vm="Vm" />
