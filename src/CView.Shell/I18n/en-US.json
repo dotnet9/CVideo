@@ -1,9 +1,9 @@
 {
   "language": "en-US",
-  "description": "CView Shell English resources.",
+  "description": "CVideo Shell English resources.",
   "cultureName": "en-US",
   "Localization": {
-    "CView_Shell": {
+    "CVideo_Shell": {
       "Nav": {
         "Gallery": "Gallery",
         "Cinema": "Cinema",
