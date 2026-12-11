@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 
-namespace CView.Infrastructure.Playback;
+namespace CVideo.Infrastructure.Playback;
 
 /// <summary>一条播放历史:标题、类别(local = 本地文件 / live = 直播电视)、来源键(路径或直播地址)与最近观看信息。</summary>
 public sealed record PlaybackHistoryEntry(
