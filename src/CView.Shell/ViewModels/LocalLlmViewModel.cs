@@ -1,12 +1,12 @@
 
-using CView.Infrastructure.Intelligence;
-using CView.Infrastructure.Platform;
+using CVideo.Infrastructure.Intelligence;
+using CVideo.Infrastructure.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.ViewModels;
+namespace CVideo.Shell.ViewModels;
 
 /// <summary>
 /// 设置页「本地语言模型」卡片的状态:包装 <see cref="LocalLlmRuntime" />,
