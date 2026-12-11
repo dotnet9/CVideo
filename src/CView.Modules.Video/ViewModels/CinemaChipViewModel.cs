@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CView.Modules.Video.ViewModels;
+namespace CVideo.Modules.Video.ViewModels;
 
 /// <summary>筛选芯片:影院分类/类型与电视分组共用,选中态由面板维护;Value 为筛选用的原始值。</summary>
 public partial class CinemaChipViewModel : ObservableObject
