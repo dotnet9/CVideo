@@ -184,8 +184,7 @@ void RunLocalizationChecks()
 void RunLocalLlmAdvisorChecks()
 {
     // 从真清单取档位:1.5B(1.1GB)/3B-VL(2.8GB)/4B-VL(3.3GB)/8B-VL(6.2GB)。
-    var catalog = LocalLlmCatalog.Load(File.ReadAllText(
-        FindRepoFile("Resources", "Models", "local-llm.json")));
+    var catalog = LocalLlmCatalog.Load(FindRepoFile("Resources", "Models", "local-llm.json"));
     var byId = catalog.Options.ToDictionary(o => o.Id);
     Expect(byId.Count >= 5, $"清单档位齐全(实际 {byId.Count})");
 
