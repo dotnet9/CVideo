@@ -1,4 +1,4 @@
-namespace CView.Content.WebCatalog;
+namespace CVideo.Content.WebCatalog;
 
 /// <summary>一个网页影视源(站点地址/请求头/分类骨架)。</summary>
 public sealed record WCSource(
