@@ -1,20 +1,20 @@
 using System.Collections.ObjectModel;
-using CView.Content.WebCatalog;
+using CVideo.Content.WebCatalog;
 using AwAUI.Graphics;
 using AwAUI.Imaging;
-using CView.Content.Resources;
-using CView.Infrastructure.Interop;
-using CView.Infrastructure.Resources;
-using CView.Playback.Engine;
-using CView.Shell.ViewModels;
-using CView.Shell;
+using CVideo.Content.Resources;
+using CVideo.Infrastructure.Interop;
+using CVideo.Infrastructure.Resources;
+using CVideo.Playback.Engine;
+using CVideo.Shell.ViewModels;
+using CVideo.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using Lang = CView.Modules.Video.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Modules.Video.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Modules.Video.ViewModels;
+namespace CVideo.Modules.Video.ViewModels;
 
 /// <summary>海报墙卡片:站点条目摘要 + 海报懒加载。</summary>
 public partial class ResourceCardViewModel : ObservableObject
@@ -118,10 +118,10 @@ public partial class ResourceViewModel : ObservableObject
     private readonly SemaphoreSlim _posterGate = new(4, 4);
 
     /// <summary>网页影视源库(清单导入的 fofo/ikanpp/iyf 落这里,网络影院浏览);可为 null(测试)。</summary>
-    private readonly CView.Infrastructure.NetworkCinema.NetworkCinemaDatabase? _webCatalogDatabase;
+    private readonly CVideo.Infrastructure.NetworkCinema.NetworkCinemaDatabase? _webCatalogDatabase;
 
     public ResourceViewModel(ResourceDatabase database, Func<VideoPlayerSession> playerFactory,
-        CView.Infrastructure.NetworkCinema.NetworkCinemaDatabase? webCatalogDatabase = null)
+        CVideo.Infrastructure.NetworkCinema.NetworkCinemaDatabase? webCatalogDatabase = null)
     {
         _db = database;
         PlayerFactory = playerFactory;
@@ -551,7 +551,7 @@ public partial class ResourceViewModel : ObservableObject
     }
 
     /// <summary>下载队列(壳层注入;CMS 站点分集是直链可离线)。</summary>
-    public CView.Infrastructure.Downloads.DownloadService? Downloads { get; set; }
+    public CVideo.Infrastructure.Downloads.DownloadService? Downloads { get; set; }
 
     /// <summary>内嵌播放层入口(壳层注入):模块自建会话后送进主窗播放,不再弹独立窗。</summary>
     public Action<PlayerViewModel>? OpenPlayer { get; set; }
@@ -635,13 +635,13 @@ public partial class ResourceViewModel : ObservableObject
 
                     break;
                 case SourcesImportTarget.WebCatalog when _webCatalogDatabase is not null
-                    && item.BaseUrl is not null && CView.Content.WebCatalog.WebCatalogProviders.IsSupportedKind(item.Kind):
+                    && item.BaseUrl is not null && CVideo.Content.WebCatalog.WebCatalogProviders.IsSupportedKind(item.Kind):
                     var root = item.BaseUrl.Trim().TrimEnd('/');
                     _webCatalogDatabase.AddWebSource(
                         item.Kind!.ToLowerInvariant(),
                         item.Name ?? root,
                         root,
-                        CView.Content.WebCatalog.WebCatalogSupport.DefaultUserAgent,
+                        CVideo.Content.WebCatalog.WebCatalogSupport.DefaultUserAgent,
                         root + "/");
                     break;
             }
