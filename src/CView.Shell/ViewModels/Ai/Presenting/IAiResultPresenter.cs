@@ -1,6 +1,6 @@
-using CView.Shell.ViewModels.Ai.Cards;
+using CVideo.Shell.ViewModels.Ai.Cards;
 
-namespace CView.Shell.ViewModels.Ai.Presenting;
+namespace CVideo.Shell.ViewModels.Ai.Presenting;
 
 /// <summary>
 /// 模块给对话界面的「结果讲解员」:把自家只读工具的返回 JSON 讲成一张结果卡(若干行,可带动作)。
