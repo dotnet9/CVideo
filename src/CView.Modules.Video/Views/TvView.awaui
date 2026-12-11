@@ -1,7 +1,7 @@
 @using AwAUI.Shadcn
 @using AwAUI.Media
-@using Lang = CView.Modules.Video.Localization.Language
-@using Tr = CView.Shell.Localization.Tr
+@using Lang = CVideo.Modules.Video.Localization.Language
+@using Tr = CVideo.Shell.Localization.Tr
 
 @*
   电视直播面板:左侧播放列表管理(M3U 导入/刷新/删除 + 源清单导入导出),
