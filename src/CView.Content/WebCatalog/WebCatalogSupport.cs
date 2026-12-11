@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace CView.Content.WebCatalog;
+namespace CVideo.Content.WebCatalog;
 
 /// <summary>
 /// 网页影视源适配器契约:分类 / 列表(首页或分类页) / 搜索 / 详情 / 播放地址 / 封面字节。
@@ -53,7 +53,7 @@ public static class WebCatalogSupport
         return baseText.TrimEnd('/');
     }
 
-    /// <summary>源的实际根地址(镜像缓存优先;CView 侧暂只回落到 baseURL)。</summary>
+    /// <summary>源的实际根地址(镜像缓存优先;CVideo 侧暂只回落到 baseURL)。</summary>
     public static string Root(WCSource source) => source.Root;
 
     /// <summary>封面请求头:防盗链与登录态与页面保持一致。</summary>
