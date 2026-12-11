@@ -1,4 +1,4 @@
-namespace CView.Core.Media;
+namespace CVideo.Core.Media;
 
 /// <summary>
 /// 图库资产记录:与 SQLite 的 assets 表一一对应。
