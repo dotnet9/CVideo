@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace CView.Infrastructure.Music;
+namespace CVideo.Infrastructure.Music;
 
 /// <summary>歌单导出(纯逻辑,离线可测):标准 #EXTM3U——#EXTINF:秒,艺术家 - 标题,本地路径原样(正斜杠归一)。</summary>
 public static class M3UWriter
