@@ -1,7 +1,7 @@
 using System.Globalization;
 using CodeWF.Toolkit.Lang;
 
-namespace CView.Shell.Localization;
+namespace CVideo.Shell.Localization;
 
 /// <summary>
 /// 运行时翻译助手:VM/代码侧按当前 culture 取资源字符串(XAML 侧走 codewf:I18n 标记扩展)。
