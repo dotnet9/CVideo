@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace CView.Playback.Ffmpeg;
+namespace CVideo.Playback.Ffmpeg;
 
 /// <summary>片头片尾探测结果(秒):片尾可能为 null(未见结尾静音);探测不到整体返回 null。</summary>
 public sealed record IntroSkipResult(double? IntroEnd, double? OutroStart);
