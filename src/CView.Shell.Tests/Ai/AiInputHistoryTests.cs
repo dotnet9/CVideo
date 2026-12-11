@@ -1,7 +1,7 @@
-using CView.Shell.ViewModels.Ai.Input;
+using CVideo.Shell.ViewModels.Ai.Input;
 using Xunit;
 
-namespace CView.Shell.Tests.Ai;
+namespace CVideo.Shell.Tests.Ai;
 
 /// <summary>输入历史翻查(↑ 往早、↓ 往新;首次 ↑ 存草稿,翻出尽头还草稿)。</summary>
 public sealed class AiInputHistoryTests
