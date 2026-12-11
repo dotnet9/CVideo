@@ -143,9 +143,11 @@ public sealed class WebCatalogHttpContractTests
     [Fact]
     public async Task IYF_Search_UsesSignedSearchEndpointAndParsesResults()
     {
+        var source = new WCSource("iyf", "IYF", "https://search.catalog.example",
+            Source.UserAgent, "https://search.catalog.example/");
         var handler = new RecordingHandler(request =>
         {
-            if (request.Uri.Host == "catalog.example")
+            if (request.Uri.Host == "search.catalog.example")
                 return Response(HttpStatusCode.OK, "<html></html>");
             return Response(HttpStatusCode.OK, """
                 {"data":{"info":[{"maxpage":2,"recordcount":48,"result":[
@@ -157,7 +159,7 @@ public sealed class WebCatalogHttpContractTests
         using var scope = CatalogHttp.UseClientForTesting(client);
         var provider = new IYFCatalogProvider();
 
-        var page = await provider.SearchAsync(Source, "科幻 & 冒险", 1);
+        var page = await provider.SearchAsync(source, "科幻 & 冒险", 1);
 
         var item = Assert.Single(page.Items);
         Assert.Equal("movie-9", item.Id);
@@ -166,22 +168,24 @@ public sealed class WebCatalogHttpContractTests
         Assert.Equal(2, handler.Requests.Count);
         Assert.Equal("/", handler.Requests[0].Uri.AbsolutePath);
         var api = handler.Requests[1];
-        Assert.Equal("m10.catalog.example", api.Uri.Host);
+        Assert.Equal("m10.search.catalog.example", api.Uri.Host);
         Assert.Equal("/api/list/Search", api.Uri.AbsolutePath);
         Assert.Equal("科幻 & 冒险", Query(api.Uri)["tags"]);
         Assert.Equal("1", Query(api.Uri)["page"]);
         Assert.True(Query(api.Uri).ContainsKey("vv"));
         Assert.True(Query(api.Uri).ContainsKey("pub"));
         Assert.Equal(Source.UserAgent, api.Headers["User-Agent"]);
-        Assert.Equal(Source.Referer, api.Headers["Referer"]);
+        Assert.Equal(source.Referer, api.Headers["Referer"]);
     }
 
     [Fact]
     public async Task IYF_Stream_ChoosesFeatureHlsOverShortAdvertisement()
     {
+        var source = new WCSource("iyf", "IYF", "https://stream.catalog.example",
+            Source.UserAgent, "https://stream.catalog.example/");
         var handler = new RecordingHandler(request =>
         {
-            if (request.Uri.Host == "catalog.example")
+            if (request.Uri.Host == "stream.catalog.example")
                 return Response(HttpStatusCode.OK, "<html></html>");
             return Response(HttpStatusCode.OK, """
                 {"data":{"info":[{"flvPathList":[
@@ -194,13 +198,13 @@ public sealed class WebCatalogHttpContractTests
         using var scope = CatalogHttp.UseClientForTesting(client);
         var provider = new IYFCatalogProvider();
 
-        var stream = await provider.StreamAsync(Source, new WCEpisode(1, "iyf://ep/episode-key", "第1集"));
+        var stream = await provider.StreamAsync(source, new WCEpisode(1, "iyf://ep/episode-key", "第1集"));
 
         Assert.Equal("https://cdn.example/feature.m3u8", stream.Url);
         Assert.True(stream.IsHls);
         Assert.Equal(2, handler.Requests.Count);
         var api = handler.Requests[1];
-        Assert.Equal("m10.catalog.example", api.Uri.Host);
+        Assert.Equal("m10.stream.catalog.example", api.Uri.Host);
         Assert.Equal("/v3/video/play", api.Uri.AbsolutePath);
         Assert.Equal("episode-key", Query(api.Uri)["id"]);
         Assert.Equal("0", Query(api.Uri)["a"]);
