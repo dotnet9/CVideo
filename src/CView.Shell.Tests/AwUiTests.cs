@@ -10,6 +10,7 @@ public sealed class AwUiTests : IDisposable
     private sealed class FakeDispatcher : IDispatcher
     {
         public List<Action> Posted { get; } = [];
+        public ManualResetEventSlim PostedSignal { get; } = new(false);
         public bool CheckedAccess { get; private set; }
 
         public bool CheckAccess()
@@ -18,7 +19,15 @@ public sealed class AwUiTests : IDisposable
             return false; // 始终模拟"当前不在 UI 线程"
         }
 
-        public void Post(Action action) => Posted.Add(action);
+        public void Post(Action action)
+        {
+            lock (Posted)
+            {
+                Posted.Add(action);
+            }
+
+            PostedSignal.Set();
+        }
     }
 
     public void Dispose() => AwUi.SetDispatcher(null);
@@ -65,8 +74,8 @@ public sealed class AwUiTests : IDisposable
         var dispatcher = new FakeDispatcher();
         AwUi.SetDispatcher(dispatcher);
         var pending = Task.Run(() => AwUi.Invoke(() => "value"));
-        Thread.Sleep(50); // 后台线程已 Post,等待补跑
-        Assert.True(dispatcher.Posted.Count > 0, "Invoke 未把求值投给派发器");
+        Assert.True(dispatcher.PostedSignal.Wait(TimeSpan.FromSeconds(5)),
+            "Invoke 未把求值投给派发器");
         foreach (var action in dispatcher.Posted.ToList())
         {
             action();
@@ -84,7 +93,8 @@ public sealed class AwUiTests : IDisposable
         using var timer = AwUi.Schedule(TimeSpan.FromMilliseconds(30), () => fired = true);
         GC.KeepAlive(timer); // 句柄不被回收,定时器才保证触发
 
-        await Task.Delay(200);
+        Assert.True(dispatcher.PostedSignal.Wait(TimeSpan.FromSeconds(5)),
+            "定时回调没有投递到 UI 派发器");
         // 语义:定时器到点把回调投给 UI 派发器;是否执行由 UI 泵决定。
         var queued = Assert.Single(dispatcher.Posted);
         Assert.False(fired);
