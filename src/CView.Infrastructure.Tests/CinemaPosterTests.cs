@@ -1,9 +1,9 @@
-using CView.Content.Cinema;
-using CView.Infrastructure.Cinema;
+using CVideo.Content.Cinema;
+using CVideo.Infrastructure.Cinema;
 
 using Xunit;
 
-namespace CView.Infrastructure.Tests;
+namespace CVideo.Infrastructure.Tests;
 
 /// <summary>
 /// 海报手动挑选锁定(M50):override 入库 + artwork_locked 置位;
@@ -11,7 +11,7 @@ namespace CView.Infrastructure.Tests;
 /// </summary>
 public sealed class CinemaPosterTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "cview-poster-tests", Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "cvideo-poster-tests", Guid.NewGuid().ToString("N"));
     private readonly CinemaDatabase _db;
 
     public CinemaPosterTests()
