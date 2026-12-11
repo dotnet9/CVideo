@@ -29,6 +29,9 @@ jobs:
       - name: Full automated tests
         run: dotnet test CVideo.slnx -c Release --no-build
 
+      - name: UI integration tests
+        run: dotnet test tests/CVideo.Awaui.Integration.Tests/CVideo.Awaui.Integration.Tests.csproj -c Release
+
       - name: Architecture tests
         run: dotnet test tests/CVideo.Architecture.Tests/CVideo.Architecture.Tests.csproj -c Release
 

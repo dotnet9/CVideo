@@ -34,7 +34,7 @@ dotnet run --project tests/CVideo.Snaps           # 界面快照
 pwsh build.ps1                                   # 打包(-FetchFfmpeg 先补 ffmpeg)
 ```
 
-全仓库视图是 `CVideo.slnx`(含跨工程守门工具 Checks / Snaps);单独开发包场打开 `CVideo.slnx`,只装这一个产品用得到的工程。解决方案的工程清单由 `tests/CVideo.Architecture.Tests` 按引用闭包守着:新增工程漏归直接红。
+`CVideo.slnx` 是产品解决方案,包含应用依赖闭包与对应单测。架构测试、UI 集成测试、逻辑检查和界面快照工具分别位于 `tests/` 下,由 CI 独立运行或按需启动。工程清单由 `tests/CVideo.Architecture.Tests` 按引用闭包守着:新增工程漏归直接红。
 
 ## 路线
 

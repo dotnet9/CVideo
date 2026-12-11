@@ -1,8 +1,7 @@
 <Solution>
 
-  <!-- 包场(CVideo)单产品解决方案:只装这一个产品用得到的工程,单独打开时干净。
-       全仓库视图(含跨工程的守门工具 Checks / Snaps)在 CVideo.slnx。
-       工程清单由 CVideo.Architecture.Tests 按各 csproj 的引用闭包守着(dotnet test 的一部分):新增工程记得归进来。 -->
+  <!-- CVideo 产品解决方案:只包含产品依赖闭包与对应单测。架构测试、逻辑检查和界面快照工具单独运行。
+       工程清单由 CVideo.Architecture.Tests 按各 csproj 的引用闭包守着:新增工程记得归进来。 -->
   <Folder Name="/Solution Items/">
     <File Path=".gitignore" />
     <File Path="Directory.Build.props" />
