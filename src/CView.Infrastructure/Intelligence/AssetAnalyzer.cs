@@ -1,8 +1,8 @@
-using CView.Core.Matching;
-using CView.Core.Media;
-using CView.Infrastructure.Data;
+using CVideo.Core.Matching;
+using CVideo.Core.Media;
+using CVideo.Infrastructure.Data;
 
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>
 /// 端侧识别管道:未分析的照片 → SigLIP2 嵌入 → 零样本中文标签排名
