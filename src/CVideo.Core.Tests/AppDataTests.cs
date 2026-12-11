@@ -21,10 +21,15 @@ public sealed class AppDataTests : IDisposable
     [Theory]
     [InlineData("cvideo", "CVideo")]
     [InlineData("cphoto", "CPhoto")]
-    [InlineData("", "CVideo")]
     public void FolderNameOf_PascalCasesProductId(string productId, string expected)
     {
         Assert.Equal(expected, AppData.FolderNameOf(productId));
+    }
+
+    [Fact]
+    public void FolderNameOf_EmptyProductId_UsesLegacyRootName()
+    {
+        Assert.Equal(AppData.LegacyFolder, AppData.FolderNameOf(string.Empty));
     }
 
     [Fact]
