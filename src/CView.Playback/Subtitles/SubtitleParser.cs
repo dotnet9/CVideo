@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace CView.Playback.Subtitles;
+namespace CVideo.Playback.Subtitles;
 
 /// <summary>单条字幕:起止毫秒与已清洗文本(去掉标记标签、换行转空格保留语义)。</summary>
 public sealed record SubtitleCue(long StartMs, long EndMs, string Text);
