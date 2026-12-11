@@ -1,9 +1,9 @@
 @using AwAUI.Shadcn
 @using AwAUI.Graphics
 @using AwAUI.Controls.Primitives
-@using CView.Modules.Video.ViewModels
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Modules.Video.Localization.Language
+@using CVideo.Modules.Video.ViewModels
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Modules.Video.Localization.Language
 
 @* 网络资源面板:左站点管理(增删/导入导出/关注) + 右分类/海报墙/搜索翻页/详情分集播放。 *@
 <div class="rv-root">
@@ -13,7 +13,7 @@
         <text class="rv-sitestitle">@Tr.R(Lang.Resource.SitesTitle)</text>
 
         <div class="rv-sourcesscroll">
-            @foreach (var source in Vm?.Sources ?? Enumerable.Empty<CView.Infrastructure.Resources.ResourceSource>())
+            @foreach (var source in Vm?.Sources ?? Enumerable.Empty<CVideo.Infrastructure.Resources.ResourceSource>())
             {
                 <DropdownMenu @key="source">
                     <DropdownMenuTrigger AsChild="true">
@@ -128,7 +128,7 @@
         <div class="rv-body">
                 <div class="rv-scroll">
                     <div class="rv-wall">
-                        @foreach (var card in Vm?.Cards ?? Enumerable.Empty<CView.Modules.Video.ViewModels.ResourceCardViewModel>())
+                        @foreach (var card in Vm?.Cards ?? Enumerable.Empty<CVideo.Modules.Video.ViewModels.ResourceCardViewModel>())
                         {
                             <ResourceCard @key="card" Card="@card" />
                         }
@@ -219,7 +219,7 @@
                                                     Class="rv-epdl"
                                                     @onclick="() => detail.DownloadEpisode(episode)"
                                                     aria-label="@Tr.R(Lang.Resource.DownloadEpisode)">
-                                                <Svg Document="@CViewIcons.Download" Class="cview-icon" />
+                                                <Svg Document="@CVideoIcons.Download" Class="cvideo-icon" />
                                             </Button>
                                         </div>
                                     }
