@@ -1,7 +1,7 @@
 @using AwAUI.Icons.Lucide
 @using AwAUI.Media
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Shell.Localization.Language
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Shell.Localization.Language
 
 <div class="pw-root" tabindex="0" @onkeydown="OnKey" @onpointerup="OnPointerUp" @ref="_rootRef">
     <Video Controller="@_controller.Value" Backend="@_backend.Value" Class="pw-video" />
@@ -17,7 +17,7 @@
     {
         <div class="pw-pipctl">
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => _vm.ToggleCommand.Execute(null)" aria-label="PlayPause">
-                <Svg Document="@(_vm.IsPlaying ? CView.Shell.Icons.CViewIcons.Pause : CView.Shell.Icons.CViewIcons.Play)" Class="cview-icon" />
+                <Svg Document="@(_vm.IsPlaying ? CVideo.Shell.Icons.CVideoIcons.Pause : CVideo.Shell.Icons.CVideoIcons.Play)" Class="cvideo-icon" />
             </Button>
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.TogglePipCommand.Execute(null)">
                 <text>@Tr.R(Lang.Player.PipExit)</text>
@@ -84,20 +84,20 @@
                     </Button>
                 }
                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => _vm.ToggleMuteCommand.Execute(null)" aria-label="Mute">
-                    <Svg Document="@(_vm.IsMuted ? CView.Shell.Icons.CViewIcons.VolumeX : _vm.Volume < 0.5 ? CView.Shell.Icons.CViewIcons.Volume1 : CView.Shell.Icons.CViewIcons.Volume2)" Class="cview-icon" />
+                    <Svg Document="@(_vm.IsMuted ? CVideo.Shell.Icons.CVideoIcons.VolumeX : _vm.Volume < 0.5 ? CVideo.Shell.Icons.CVideoIcons.Volume1 : CVideo.Shell.Icons.CVideoIcons.Volume2)" Class="cvideo-icon" />
                 </Button>
                 <Slider Min="0" Max="1" Step="0.05" Value="@_vm.Volume" OnValueChange="OnVolumeChange" Class="pw-volume" />
                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => _vm.SeekByCommand.Execute(-10)" aria-label="Back10">
-                    <Svg Document="@CView.Shell.Icons.CViewIcons.SkipBack" Class="cview-icon" />
+                    <Svg Document="@CVideo.Shell.Icons.CVideoIcons.SkipBack" Class="cvideo-icon" />
                 </Button>
                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => _vm.ToggleCommand.Execute(null)" aria-label="PlayPause">
-                    <Svg Document="@(_vm.IsPlaying ? CView.Shell.Icons.CViewIcons.Pause : CView.Shell.Icons.CViewIcons.Play)" Class="cview-icon-lg" />
+                    <Svg Document="@(_vm.IsPlaying ? CVideo.Shell.Icons.CVideoIcons.Pause : CVideo.Shell.Icons.CVideoIcons.Play)" Class="cvideo-icon-lg" />
                 </Button>
                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => _vm.SeekByCommand.Execute(10)" aria-label="Fwd10">
-                    <Svg Document="@CView.Shell.Icons.CViewIcons.SkipForward" Class="cview-icon" />
+                    <Svg Document="@CVideo.Shell.Icons.CVideoIcons.SkipForward" Class="cvideo-icon" />
                 </Button>
                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => _vm.StopCommand.Execute(null)" aria-label="Stop">
-                    <Svg Document="@CView.Shell.Icons.CViewIcons.Square" Class="cview-icon" />
+                    <Svg Document="@CVideo.Shell.Icons.CVideoIcons.Square" Class="cvideo-icon" />
                 </Button>
                 @if (_vm.ShowEq)
                 {
