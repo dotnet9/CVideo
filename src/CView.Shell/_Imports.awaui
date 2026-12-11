@@ -1,5 +1,5 @@
 @using AwAUI.Shadcn
-@using CView.Shell.Icons
+@using CVideo.Shell.Icons
 
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Shell.Localization.Language
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Shell.Localization.Language
