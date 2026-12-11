@@ -3,24 +3,24 @@ using System.Collections.ObjectModel;
 using System.Text.Json;
 using AwAUI.Graphics;
 using AwAUI.Imaging;
-using CView.Content.Cinema;
-using CView.Content.Resources;
-using CView.Content.WebCatalog;
-using CView.Infrastructure.Library;
-using CView.Infrastructure.NetworkCinema;
-using CView.Infrastructure.Playback;
-using CView.Infrastructure.Platform;
-using CView.Infrastructure.Resources;
-using CView.Playback.Engine;
-using CView.Shell.ViewModels;
-using CView.Shell;
+using CVideo.Content.Cinema;
+using CVideo.Content.Resources;
+using CVideo.Content.WebCatalog;
+using CVideo.Infrastructure.Library;
+using CVideo.Infrastructure.NetworkCinema;
+using CVideo.Infrastructure.Playback;
+using CVideo.Infrastructure.Platform;
+using CVideo.Infrastructure.Resources;
+using CVideo.Playback.Engine;
+using CVideo.Shell.ViewModels;
+using CVideo.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using Lang = CView.Modules.Video.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Modules.Video.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Modules.Video.ViewModels;
+namespace CVideo.Modules.Video.ViewModels;
 
 /// <summary>网络影院海报墙上的一张卡:跨源归并条目,海报懒加载。</summary>
 public sealed partial class NCItemViewModel(NCItem item, NetworkCinemaViewModel host) : ObservableObject
@@ -314,7 +314,7 @@ public partial class NetworkCinemaViewModel : ObservableObject
 
     /// <summary>单源单分类拉前 2 页摘要;返回(新增, 归并)。</summary>
     private async Task<(int Inserted, int Merged)> PullCategoryAsync(CmsClient client,
-        CView.Infrastructure.Resources.ResourceSource source, string category, int categoryId, long nowMs)
+        CVideo.Infrastructure.Resources.ResourceSource source, string category, int categoryId, long nowMs)
     {
         var inserted = 0;
         var merged = 0;
@@ -689,7 +689,7 @@ public partial class NetworkCinemaViewModel : ObservableObject
         }.Where(s => !string.IsNullOrEmpty(s)));
 
     /// <summary>下载队列(壳层注入;CMS 分集是直链可离线,网页源分集是页面链不提供)。</summary>
-    public CView.Infrastructure.Downloads.DownloadService? Downloads { get; set; }
+    public CVideo.Infrastructure.Downloads.DownloadService? Downloads { get; set; }
 
     /// <summary>内嵌播放层入口(壳层注入):模块自建会话后送进主窗播放,不再弹独立窗。</summary>
     public Action<PlayerViewModel>? OpenPlayer { get; set; }
@@ -919,7 +919,7 @@ public partial class NetworkCinemaViewModel : ObservableObject
     public bool HasWebCards => WebCards.Count > 0;
 
     private readonly List<(WCSource Source, IWebCatalogProvider Provider)> _webCatalogs = [];
-    private List<CView.Infrastructure.NetworkCinema.NetworkCinemaDatabase.WebSource> _webSourceRows = [];
+    private List<CVideo.Infrastructure.NetworkCinema.NetworkCinemaDatabase.WebSource> _webSourceRows = [];
     private WCSource? _selectedWebSource;
     private IWebCatalogProvider? _selectedWebProvider;
     private WCCategory? _selectedWebCategory;
@@ -948,7 +948,7 @@ public partial class NetworkCinemaViewModel : ObservableObject
         _webCatalogs.Clear();
         foreach (var row in _webSourceRows)
         {
-            if (CView.Content.WebCatalog.WebCatalogProviders.Create(row.Kind) is not { } provider)
+            if (CVideo.Content.WebCatalog.WebCatalogProviders.Create(row.Kind) is not { } provider)
             {
                 continue;
             }
