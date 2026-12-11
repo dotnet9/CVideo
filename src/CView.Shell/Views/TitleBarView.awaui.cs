@@ -1,12 +1,12 @@
 using AwAUI.Platform;
 using AwAUI.UI;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
 
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.Views;
+namespace CVideo.Shell.Views;
 
 /// <summary>
 /// 自绘标题栏(无边框窗口 chrome):品牌 + 标题栏搜索 + AI/主题钮 + 窗口钮。
@@ -126,7 +126,7 @@ public partial class TitleBarView
         }
 
         var version = $"v{System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3)}";
-        _ = CViewDialogs.InfoAsync(
+        _ = CVideoDialogs.InfoAsync(
             Tr.F(Lang.About.WindowTitle, Vm.Title),
             $"{Vm.Product.Brand} {Vm.Product.ChineseName} · {Vm.Product.WindowTitle}\n{Vm.Product.WelcomeTagline}\n{version}",
             Tr.R(Lang.Confirm.Ok));
