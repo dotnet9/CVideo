@@ -3,22 +3,22 @@ using System.Collections.Concurrent;
 using AwAUI.Graphics;
 using AwAUI.Media;
 using AwAUI.Imaging;
-using CView.Content.Iptv;
-using CView.Infrastructure.Interop;
-using CView.Infrastructure.TV;
-using CView.Playback;
-using CView.Playback.AwMedia;
-using CView.Playback.Engine;
-using CView.Playback.Ffmpeg;
-using CView.Playback.TvClip;
-using CView.Shell;
+using CVideo.Content.Iptv;
+using CVideo.Infrastructure.Interop;
+using CVideo.Infrastructure.TV;
+using CVideo.Playback;
+using CVideo.Playback.AwMedia;
+using CVideo.Playback.Engine;
+using CVideo.Playback.Ffmpeg;
+using CVideo.Playback.TvClip;
+using CVideo.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using Lang = CView.Modules.Video.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Modules.Video.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Modules.Video.ViewModels;
+namespace CVideo.Modules.Video.ViewModels;
 
 /// <summary>电视直播面板:分组频道墙、收藏/最近、数字键切台、节目单与回看、30 秒片段录制。</summary>
 public partial class TVViewModel : ObservableObject
@@ -252,10 +252,10 @@ public partial class TVViewModel : ObservableObject
         if (DimensionIndex == 1)
         {
             // 地区维度:按 group-title + 频道名关键词归进地区组。
-            foreach (var region in CView.Content.Iptv.RegionClassifier.Regions)
+            foreach (var region in CVideo.Content.Iptv.RegionClassifier.Regions)
             {
                 var count = channels.Count(c =>
-                    CView.Content.Iptv.RegionClassifier.Classify(c.GroupTitle, c.Name) == region);
+                    CVideo.Content.Iptv.RegionClassifier.Classify(c.GroupTitle, c.Name) == region);
                 if (count > 0)
                 {
                     GroupChips.Add(new CinemaChipViewModel($"{region} {count}", false,
@@ -263,7 +263,7 @@ public partial class TVViewModel : ObservableObject
                 }
             }
 
-            var others = channels.Count(c => CView.Content.Iptv.RegionClassifier.Classify(c.GroupTitle, c.Name) is null);
+            var others = channels.Count(c => CVideo.Content.Iptv.RegionClassifier.Classify(c.GroupTitle, c.Name) is null);
             if (others > 0)
             {
                 GroupChips.Add(new CinemaChipViewModel(Tr.F(Lang.Vm.TvRegionOthersFormat, others), false,
@@ -391,8 +391,8 @@ public partial class TVViewModel : ObservableObject
             {
                 var region = group.Value[2..];
                 items = region == "其他"
-                    ? items.Where(i => CView.Content.Iptv.RegionClassifier.Classify(i.GroupTitle, i.Name) is null)
-                    : items.Where(i => CView.Content.Iptv.RegionClassifier.Classify(i.GroupTitle, i.Name) == region);
+                    ? items.Where(i => CVideo.Content.Iptv.RegionClassifier.Classify(i.GroupTitle, i.Name) is null)
+                    : items.Where(i => CVideo.Content.Iptv.RegionClassifier.Classify(i.GroupTitle, i.Name) == region);
             }
             else
             {
@@ -823,7 +823,7 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
     {
         if (_playLive is not null)
         {
-            var alternates = CView.Infrastructure.TV.TVLinePicker.PickLines(
+            var alternates = CVideo.Infrastructure.TV.TVLinePicker.PickLines(
                 _db.GetAllChannels().Select(c => (c.Name, c.PlaylistId, c.Url)).ToList(),
                 name, url, string.Empty);
             _playLive(name, url, alternates);
@@ -1077,9 +1077,9 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
             return;
         }
 
-        var url = CView.Content.Iptv.CatchupBuilder.Build(
+        var url = CVideo.Content.Iptv.CatchupBuilder.Build(
             channel.CatchUpSource, channel.Url,
-            new CView.Content.Iptv.CatchupWindow(program.StartMs, program.EndMs));
+            new CVideo.Content.Iptv.CatchupWindow(program.StartMs, program.EndMs));
         if (url is null)
         {
             StatusLine = Tr.R(Lang.Vm.TvCatchupParseFailed);
