@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Caching.Memory;
 
-namespace CView.Infrastructure.Caching;
+namespace CVideo.Infrastructure.Caching;
 
 /// <summary>
 /// 容量受限的进程内缓存(<see cref="MemoryCache"/> 之上的薄门面):
