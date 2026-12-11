@@ -1,8 +1,8 @@
 using AwAUI.UI;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
 
-namespace CView.Shell.Views;
+namespace CVideo.Shell.Views;
 
 /// <summary>顶部频道条:数据驱动(Channels + ActiveChannel),点击走频道导航接缝(NavigateToChannelAsync)。</summary>
 public partial class ChannelBarView
