@@ -1,4 +1,4 @@
-namespace CView.Infrastructure.Intelligence.Presets;
+namespace CVideo.Infrastructure.Intelligence.Presets;
 
 /// <summary>
 /// AI 服务预设目录(原型:DeepSeek · Kimi · GLM · Ollama):
