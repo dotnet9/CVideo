@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace CView.Content.Cinema;
+namespace CVideo.Content.Cinema;
 
 /// <summary>从文件名解析出的影片信息;剧集带季集号,电影两项为空。</summary>
 public sealed record ParsedMovie(string Title, int? Year, int? Season = null, int? Episode = null)
