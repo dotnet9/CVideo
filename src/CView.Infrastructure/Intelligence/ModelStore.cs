@@ -1,7 +1,7 @@
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>
-/// 本地模型仓库:SigLIP2 ONNX 放用户目录 ~/.cview/models/siglip2,不随图库迁移;
+/// 本地模型仓库:SigLIP2 ONNX 放用户目录 ~/.cvideo/models/siglip2,不随图库迁移;
 /// 从本地目录离线导入(网络下载由用户自备),原子替换,失败不动旧模型。
 /// </summary>
 public sealed class ModelStore
@@ -12,7 +12,7 @@ public sealed class ModelStore
     {
         _modelDir = modelDir ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".cview", "models", "siglip2");
+            ".cvideo", "models", "siglip2");
     }
 
     /// <summary>ONNX 模型落位路径;未安装时文件不存在。</summary>
