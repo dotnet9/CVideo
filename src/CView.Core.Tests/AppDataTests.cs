@@ -1,8 +1,8 @@
-using CView.Core.Data;
+using CVideo.Core.Data;
 
 using Xunit;
 
-namespace CView.Core.Tests;
+namespace CVideo.Core.Tests;
 
 /// <summary>
 /// 产品数据根拆分迁移:产品专属文件移动、通用旧 settings.json 复制、海报目录只跟包场走;
@@ -14,15 +14,15 @@ public sealed class AppDataTests : IDisposable
 
     public AppDataTests()
     {
-        _baseDir = Path.Combine(Path.GetTempPath(), "cview-appdata-tests", Guid.NewGuid().ToString("N"));
+        _baseDir = Path.Combine(Path.GetTempPath(), "cvideo-appdata-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_baseDir);
     }
 
     [Theory]
     [InlineData("cmusic", "CMusic")]
     [InlineData("cvideo", "CVideo")]
-    [InlineData("cviewer", "CViewer")]
-    [InlineData("", "CView")]
+    [InlineData("cvideoer", "CVideoer")]
+    [InlineData("", "CVideo")]
     public void FolderNameOf_PascalCasesProductId(string productId, string expected)
     {
         Assert.Equal(expected, AppData.FolderNameOf(productId));
