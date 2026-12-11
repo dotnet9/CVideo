@@ -1,8 +1,8 @@
-using CView.Playback.Subtitles;
+using CVideo.Playback.Subtitles;
 using LibVLCSharp.Shared;
 using LibVLCSharp.Shared.Structures;
 
-namespace CView.Playback.Engine;
+namespace CVideo.Playback.Engine;
 
 /// <summary>
 /// libvlc 播放会话:一个 LibVLC 核心全应用共享,每个播放窗口持有一个 MediaPlayer。
