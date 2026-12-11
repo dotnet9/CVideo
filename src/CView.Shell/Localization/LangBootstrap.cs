@@ -2,7 +2,7 @@ using System.Globalization;
 using CodeWF.Toolkit.Lang;
 using CodeWF.Toolkit.Lang.Json;
 
-namespace CView.Shell.Localization;
+namespace CVideo.Shell.Localization;
 
 /// <summary>
 /// i18n 引导:应用启动时注册 JSON 语言插件并设定默认 culture;
