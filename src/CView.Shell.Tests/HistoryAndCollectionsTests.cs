@@ -1,10 +1,10 @@
-using CView.Infrastructure.Library;
-using CView.Infrastructure.Platform;
-using CView.Shell.Product;
-using CView.Shell.ViewModels;
+using CVideo.Infrastructure.Library;
+using CVideo.Infrastructure.Platform;
+using CVideo.Shell.Product;
+using CVideo.Shell.ViewModels;
 using Xunit;
 
-namespace CView.Shell.Tests;
+namespace CVideo.Shell.Tests;
 
 /// <summary>
 /// 观看历史与收藏/追剧聚合:历史库按来源键去重、进度同步、清空;聚合页只收各库真实标记。
@@ -18,7 +18,7 @@ public sealed class HistoryAndCollectionsTests : IDisposable
 
     public HistoryAndCollectionsTests()
     {
-        _root = Path.Combine(Path.GetTempPath(), $"cview-hist-{Guid.NewGuid():N}");
+        _root = Path.Combine(Path.GetTempPath(), $"cvideo-hist-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_root);
         _settings = new SettingsStore(Path.Combine(_root, "settings.cvideo.json"));
         _product = ShellProductFileLoader.FromJson("""
