@@ -1,4 +1,4 @@
-using CView.Shell.Product;
+using CVideo.Shell.Product;
 using Xunit;
 
 namespace CVideo.App.Tests;
@@ -30,7 +30,7 @@ public sealed class ProductContractTests
         var appDir = Path.Combine(root, "src", "CVideo.App");
         var csproj = File.ReadAllText(Path.Combine(appDir, "CVideo.App.csproj"));
 
-        Assert.DoesNotContain("CVIEW_MOBILE", csproj);
+        Assert.DoesNotContain("CVIDEO_MOBILE", csproj);
         Assert.DoesNotContain("net11.0-android", csproj);
         Assert.DoesNotContain("net11.0-ios", csproj);
         Assert.False(Directory.Exists(Path.Combine(appDir, "Platforms")), "Platforms 目录应已随迁移删除");
