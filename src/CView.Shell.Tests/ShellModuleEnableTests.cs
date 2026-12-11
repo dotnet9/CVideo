@@ -1,10 +1,10 @@
-using CView.Infrastructure.Platform;
-using CView.Shell.Product;
-using CView.Shell.ViewModels;
+using CVideo.Infrastructure.Platform;
+using CVideo.Shell.Product;
+using CVideo.Shell.ViewModels;
 
 using Xunit;
 
-namespace CView.Shell.Tests;
+namespace CVideo.Shell.Tests;
 
 /// <summary>产品恒开模块:旧版本/跨产品迁移的脏设置(不含恒开键)不得关掉产品本体模块。</summary>
 public sealed class ShellModuleEnableTests : IDisposable
@@ -14,7 +14,7 @@ public sealed class ShellModuleEnableTests : IDisposable
 
     public ShellModuleEnableTests()
     {
-        _dir = Path.Combine(Path.GetTempPath(), $"cview-shellmod-{Guid.NewGuid():N}");
+        _dir = Path.Combine(Path.GetTempPath(), $"cvideo-shellmod-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_dir);
         _settings = new SettingsStore(Path.Combine(_dir, "settings.cmusic.json"));
     }
