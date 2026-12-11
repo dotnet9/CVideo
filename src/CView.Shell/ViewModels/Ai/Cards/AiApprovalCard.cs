@@ -1,10 +1,10 @@
-using CView.Content.Ai;
-using CView.Infrastructure.Intelligence;
-using CView.Shell.ViewModels.Ai.Presenting;
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using CVideo.Content.Ai;
+using CVideo.Infrastructure.Intelligence;
+using CVideo.Shell.ViewModels.Ai.Presenting;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.ViewModels.Ai.Cards;
+namespace CVideo.Shell.ViewModels.Ai.Cards;
 
 /// <summary>
 /// 审批卡:待批准的写操作(一条或多条)讲成一张卡——主体文本走通用措辞,
