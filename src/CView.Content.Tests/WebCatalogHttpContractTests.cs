@@ -177,6 +177,39 @@ public sealed class WebCatalogHttpContractTests
     }
 
     [Fact]
+    public async Task IYF_Stream_ChoosesFeatureHlsOverShortAdvertisement()
+    {
+        var handler = new RecordingHandler(request =>
+        {
+            if (request.Uri.Host == "catalog.example")
+                return Response(HttpStatusCode.OK, "<html></html>");
+            return Response(HttpStatusCode.OK, """
+                {"data":{"info":[{"flvPathList":[
+                  {"result":"https://ads.example/spot.mp4","duration":20,"isHls":false},
+                  {"result":"https://cdn.example/feature.m3u8","duration":0,"isHls":true}
+                ]}]}}
+                """);
+        });
+        using var client = new HttpClient(handler);
+        using var scope = CatalogHttp.UseClientForTesting(client);
+        var provider = new IYFCatalogProvider();
+
+        var stream = await provider.StreamAsync(Source, new WCEpisode(1, "iyf://ep/episode-key", "第1集"));
+
+        Assert.Equal("https://cdn.example/feature.m3u8", stream.Url);
+        Assert.True(stream.IsHls);
+        Assert.Equal(2, handler.Requests.Count);
+        var api = handler.Requests[1];
+        Assert.Equal("m10.catalog.example", api.Uri.Host);
+        Assert.Equal("/v3/video/play", api.Uri.AbsolutePath);
+        Assert.Equal("episode-key", Query(api.Uri)["id"]);
+        Assert.Equal("0", Query(api.Uri)["a"]);
+        Assert.Equal("1", Query(api.Uri)["usersign"]);
+        Assert.True(Query(api.Uri).ContainsKey("vv"));
+        Assert.True(Query(api.Uri).ContainsKey("pub"));
+    }
+
+    [Fact]
     public async Task MacCms_CategoriesListAndDetail_UseExpectedApiParameters()
     {
         var handler = new RecordingHandler(request =>
@@ -209,6 +242,9 @@ public sealed class WebCatalogHttpContractTests
         var detail = await provider.DetailAsync(source, "88");
         Assert.Equal("CMS电影", detail.Item.Title);
         Assert.Equal("https://cdn.example/a.m3u8", Assert.Single(detail.Episodes).PageUrl);
+        var stream = await provider.StreamAsync(source, detail.Episodes[0]);
+        Assert.Equal("https://cdn.example/a.m3u8", stream.Url);
+        Assert.True(stream.IsHls);
 
         Assert.Equal(3, handler.Requests.Count);
         Assert.Equal("list", Query(handler.Requests[0].Uri)["ac"]);
