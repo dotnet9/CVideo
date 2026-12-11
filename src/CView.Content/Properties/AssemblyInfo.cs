@@ -1,3 +1,3 @@
 using System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("CView.Content.Tests")]
+[assembly: InternalsVisibleTo("CVideo.Content.Tests")]
