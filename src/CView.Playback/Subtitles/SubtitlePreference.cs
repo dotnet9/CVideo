@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace CView.Playback.Subtitles;
+namespace CVideo.Playback.Subtitles;
 
 /// <summary>
 /// 字幕中文偏好自动选轨(纯逻辑,离线可测):轨名打分取最高——
