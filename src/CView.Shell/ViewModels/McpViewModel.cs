@@ -1,30 +1,30 @@
 using System.Net.Http;
 using System.Text;
 
-using CView.Infrastructure.Mcp;
-using CView.Shell.Ui;
-using CView.Infrastructure.Platform;
+using CVideo.Infrastructure.Mcp;
+using CVideo.Shell.Ui;
+using CVideo.Infrastructure.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.ViewModels;
+namespace CVideo.Shell.ViewModels;
 
 /// <summary>
-/// 设置页「MCP 服务」卡片:把 CView 的助手工具暴露给外部 AI 客户端(Claude Desktop / Cursor)。
+/// 设置页「MCP 服务」卡片:把 CVideo 的助手工具暴露给外部 AI 客户端(Claude Desktop / Cursor)。
 /// 开关 + 端口 + 令牌 + 确认策略,保存即重启服务;附测试连接与可复制的客户端配置。
 /// </summary>
 public partial class McpViewModel : ObservableObject
 {
     private readonly SettingsStore _settings;
-    private readonly CViewMcpServerHost _host;
+    private readonly CVideoMcpServerHost _host;
     private readonly UiMcpConfirmationGate _gate;
 
     /// <summary>已提交给宿主的配置(运行中请求的鉴权按这份走,与编辑中的输入解耦)。</summary>
     private McpServerConfig _applied = new();
 
-    public McpViewModel(SettingsStore settings, CViewMcpServerHost host, UiMcpConfirmationGate gate)
+    public McpViewModel(SettingsStore settings, CVideoMcpServerHost host, UiMcpConfirmationGate gate)
     {
         _settings = settings;
         _host = host;
@@ -37,7 +37,7 @@ public partial class McpViewModel : ObservableObject
         });
     }
 
-    public CViewMcpServerHost Host => _host;
+    public CVideoMcpServerHost Host => _host;
 
     /// <summary>已提交的运行配置(宿主与分发器经这条读取,与编辑中的输入解耦)。</summary>
     public McpServerConfig CommittedConfig => _applied;
@@ -150,7 +150,7 @@ public partial class McpViewModel : ObservableObject
             request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
                 "Bearer", _applied.Token ?? string.Empty);
             request.Content = new StringContent(
-                """{"jsonrpc":"2.0","id":"probe","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"cview-probe","version":"1.0"}}}""",
+                """{"jsonrpc":"2.0","id":"probe","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"cvideo-probe","version":"1.0"}}}""",
                 Encoding.UTF8,
                 "application/json");
             using var response = await http.SendAsync(request).ConfigureAwait(true);
@@ -211,7 +211,7 @@ public sealed class UiMcpConfirmationGate : IMcpConfirmationGate
         }
 
         var (allowed, remember) = await AwUi.InvokeAsync(() =>
-            CViewDialogs.ConfirmMcpWriteAsync(tool, target)).ConfigureAwait(true);
+            CVideoDialogs.ConfirmMcpWriteAsync(tool, target)).ConfigureAwait(true);
         if (remember)
         {
             _ = (allowed ? _allowed : _denied).Add(tool);
