@@ -1,7 +1,7 @@
 @using AwAUI.Icons.Lucide
-@using CView.Shell.ViewModels
-@using Tr = CView.Shell.Localization.Tr
-@using Lang = CView.Shell.Localization.Language
+@using CVideo.Shell.ViewModels
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Shell.Localization.Language
 
 @*
   个人中心(原型 profile):本地观影者卡 + 六宫格入口。
@@ -12,7 +12,7 @@
     <div class="pf-scroll">
         <div class="pf-user">
             <div class="pf-avatar">
-                <Svg Document="@CViewIcons.User" Class="pf-avataricon" />
+                <Svg Document="@CVideoIcons.User" Class="pf-avataricon" />
             </div>
             <div class="pf-usercopy">
                 <text class="pf-username">@Tr.R(Lang.Profile.UserName)</text>
@@ -25,31 +25,31 @@
 
         <div class="pf-tiles">
             <div class="pf-tile" @onclick="GoHistory" role="button">
-                <Svg Document="@CViewIcons.History" Class="pf-tileicon" />
+                <Svg Document="@CVideoIcons.History" Class="pf-tileicon" />
                 <text class="pf-tiletitle">@Tr.R(Lang.Profile.TileHistory)</text>
                 <text class="pf-tilesub">@Tr.R(Lang.Profile.TileHistorySub)</text>
                 <text class="pf-tilego">@Tr.R(Lang.Profile.TileGo)</text>
             </div>
             <div class="pf-tile" @onclick="GoFavorites" role="button">
-                <Svg Document="@CViewIcons.Heart" Class="pf-tileicon" />
+                <Svg Document="@CVideoIcons.Heart" Class="pf-tileicon" />
                 <text class="pf-tiletitle">@Tr.R(Lang.Profile.TileFavorites)</text>
                 <text class="pf-tilesub">@Tr.R(Lang.Profile.TileFavoritesSub)</text>
                 <text class="pf-tilego">@Tr.R(Lang.Profile.TileGo)</text>
             </div>
             <div class="pf-tile" @onclick="GoFollowing" role="button">
-                <Svg Document="@CViewIcons.Bookmark" Class="pf-tileicon" />
+                <Svg Document="@CVideoIcons.Bookmark" Class="pf-tileicon" />
                 <text class="pf-tiletitle">@Tr.R(Lang.Profile.TileFollowing)</text>
                 <text class="pf-tilesub">@Tr.R(Lang.Profile.TileFollowingSub)</text>
                 <text class="pf-tilego">@Tr.R(Lang.Profile.TileGo)</text>
             </div>
             <div class="pf-tile" @onclick="GoPlaylist" role="button">
-                <Svg Document="@CViewIcons.ListVideo" Class="pf-tileicon" />
+                <Svg Document="@CVideoIcons.ListVideo" Class="pf-tileicon" />
                 <text class="pf-tiletitle">@Tr.R(Lang.Profile.TilePlaylist)</text>
                 <text class="pf-tilesub">@Tr.R(Lang.Profile.TilePlaylistSub)</text>
                 <text class="pf-tilego">@Tr.R(Lang.Profile.TileGo)</text>
             </div>
             <div class="pf-tile" @onclick="GoDownloads" role="button">
-                <Svg Document="@CViewIcons.Download" Class="pf-tileicon" />
+                <Svg Document="@CVideoIcons.Download" Class="pf-tileicon" />
                 <text class="pf-tiletitle">@Tr.R(Lang.Profile.TileDownloads)</text>
                 <text class="pf-tilesub">@Tr.R(Lang.Profile.TileDownloadsSub)</text>
                 <text class="pf-tilego">@Tr.R(Lang.Profile.TileGo)</text>
