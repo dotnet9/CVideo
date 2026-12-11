@@ -1,8 +1,8 @@
-using CView.Core.Media;
+using CVideo.Core.Media;
 
 using Xunit;
 
-namespace CView.Core.Tests;
+namespace CVideo.Core.Tests;
 
 /// <summary>
 /// 自然语言日期解析:固定「now」断言跨年/跨月边界与左闭右开区间;
