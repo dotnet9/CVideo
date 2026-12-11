@@ -3,8 +3,8 @@ using AwAUI.Desktop;
 using AwAUI.Media.Desktop;
 using AwAUI.Platform;
 using AwAUI.UI;
-using CView.Playback;
-using CView.Playback.AwMedia;
+using CVideo.Playback;
+using CVideo.Playback.AwMedia;
 
 // 播放双内核实播冒烟:一个真窗口并排两个 <Video>(左=MF 直读,右=libvlc 子 HWND),
 // 同一路本地 mp4 同时起播,10 秒内断言两路都 Playing 且进度 > 500ms。
