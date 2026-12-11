@@ -1,4 +1,4 @@
-namespace CView.Shell.ViewModels.Ai.Presenting;
+namespace CVideo.Shell.ViewModels.Ai.Presenting;
 
 /// <summary>登记在册的解说员合成一个口:逐个问,第一个认领的说了算。</summary>
 public sealed class AiToolPresenters(IReadOnlyList<IAiToolPresenter> presenters)
