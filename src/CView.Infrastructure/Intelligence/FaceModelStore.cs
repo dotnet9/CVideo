@@ -1,7 +1,7 @@
-namespace CView.Infrastructure.Intelligence;
+namespace CVideo.Infrastructure.Intelligence;
 
 /// <summary>
-/// 人脸模型仓库:YuNet(检测)+ SFace(识别嵌入)两个 ONNX 放 ~/.cview/models/face;
+/// 人脸模型仓库:YuNet(检测)+ SFace(识别嵌入)两个 ONNX 放 ~/.cvideo/models/face;
 /// 从本地目录离线导入,按体积区分(检测模型小、识别模型大,体量差一个数量级以上)。
 /// </summary>
 public sealed class FaceModelStore
@@ -12,7 +12,7 @@ public sealed class FaceModelStore
     {
         _modelDir = modelDir ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".cview", "models", "face");
+            ".cvideo", "models", "face");
     }
 
     public string DetModelPath => Path.Combine(_modelDir, "det.onnx");
