@@ -1,8 +1,8 @@
-using CView.Playback;
+using CVideo.Playback;
 
 using Xunit;
 
-namespace CView.Playback.Tests;
+namespace CVideo.Playback.Tests;
 
 /// <summary>
 /// 选路矩阵(纯逻辑,canPlay 注入):直播一律 Vlc;Arc 后端未就绪一律 Vlc;
