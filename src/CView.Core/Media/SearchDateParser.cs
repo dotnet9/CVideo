@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace CView.Core.Media;
+namespace CVideo.Core.Media;
 
 /// <summary>搜索命中的拍摄时间范围(左闭右开,Unix 秒)与展示标签。</summary>
 public sealed record DateRange(long FromUnix, long ToUnix, string Label);
