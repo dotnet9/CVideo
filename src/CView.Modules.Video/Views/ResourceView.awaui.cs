@@ -2,15 +2,15 @@ using AwAUI;
 using AwAUI.Graphics;
 using AwAUI.Platform;
 using AwAUI.UI;
-using CView.Modules.Video.ViewModels;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
-using CView.Shell.Views;
+using CVideo.Modules.Video.ViewModels;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
+using CVideo.Shell.Views;
 
-using Lang = CView.Modules.Video.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Modules.Video.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Modules.Video.Views;
+namespace CVideo.Modules.Video.Views;
 
 /// <summary>
 /// 站点海报卡(旧 ResourceCardView 内联迁移):挂载即拉海报,按卡片 VM 自己的重渲染,单击进详情。
@@ -187,7 +187,7 @@ public partial class ResourceView
     // —— 左栏:站点管理 ——
 
     /// <summary>点选资源站点行。</summary>
-    void SelectSource(CView.Infrastructure.Resources.ResourceSource source)
+    void SelectSource(CVideo.Infrastructure.Resources.ResourceSource source)
     {
         if (_vm is { } vm)
         {
@@ -196,7 +196,7 @@ public partial class ResourceView
     }
 
     /// <summary>站点行菜单删除:先选中再删(与底部删除按钮同一路径)。</summary>
-    void DeleteSource(CView.Infrastructure.Resources.ResourceSource source)
+    void DeleteSource(CVideo.Infrastructure.Resources.ResourceSource source)
     {
         if (_vm is not { } vm)
         {
@@ -267,7 +267,7 @@ public partial class ResourceView
         var file = await storage.SaveFileAsync(new FilePickerOptions
         {
             Title = Tr.R(Lang.Resource.ExportPickerTitle),
-            SuggestedFileName = "cview-catalogResource.sources.json",
+            SuggestedFileName = "cvideo-catalogResource.sources.json",
         });
         if (file?.Path is { Length: > 0 } path)
         {
