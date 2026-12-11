@@ -1,8 +1,8 @@
 using System.Text.Json;
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.ViewModels.Ai;
+namespace CVideo.Shell.ViewModels.Ai;
 
 /// <summary>
 /// 工具回执讲成一句给人看的话:成功取 payload 压成一行(轨迹与对话流以它为准),
