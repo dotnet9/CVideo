@@ -1,8 +1,8 @@
-using CView.Content.Ai;
-using CView.Shell.ViewModels.Ai.Cards;
-using CView.Shell.ViewModels.Ai.Presenting;
+using CVideo.Content.Ai;
+using CVideo.Shell.ViewModels.Ai.Cards;
+using CVideo.Shell.ViewModels.Ai.Presenting;
 
-namespace CView.Shell.ViewModels.Ai;
+namespace CVideo.Shell.ViewModels.Ai;
 
 /// <summary>
 /// 助手的产品化选项(都可缺省):模型客户端(测试注入脚本化应答)、模块的工具解说员与结果讲解员、开场白。
