@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace CView.Infrastructure.TV;
+namespace CVideo.Infrastructure.TV;
 
 /// <summary>
 /// 台标缓存:按 URL 的 FNV-1a 短哈希落盘到图库旁挂目录,跨启动稳定。
