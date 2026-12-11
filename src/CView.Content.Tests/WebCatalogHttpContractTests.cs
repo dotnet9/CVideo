@@ -178,6 +178,9 @@ public sealed class WebCatalogHttpContractTests
         Assert.Equal("剧情简介", Assert.Single(detail.Paragraphs));
         Assert.Equal("https://catalog.example/detail.jpg", detail.Item.CoverUrl);
         Assert.Equal("https://cdn.example/ik.m3u8", Assert.Single(detail.Episodes).PageUrl);
+        var stream = await provider.StreamAsync(Source, detail.Episodes[0]);
+        Assert.Equal("https://cdn.example/ik.m3u8", stream.Url);
+        Assert.True(stream.IsHls);
         Assert.Equal("/title/ik-55", handler.Requests[0].Uri.AbsolutePath);
         Assert.Equal("/api/lines", handler.Requests[1].Uri.AbsolutePath);
         Assert.Equal("ik-55", Query(handler.Requests[1].Uri)["title"]);
@@ -219,6 +222,34 @@ public sealed class WebCatalogHttpContractTests
         Assert.True(Query(api.Uri).ContainsKey("pub"));
         Assert.Equal(Source.UserAgent, api.Headers["User-Agent"]);
         Assert.Equal(source.Referer, api.Headers["Referer"]);
+    }
+
+    [Fact]
+    public async Task IYF_Detail_ResolvesMetadataAndCreatesPlayableEpisodeReference()
+    {
+        var source = new WCSource("iyf", "IYF", "https://detail.catalog.example",
+            Source.UserAgent, "https://detail.catalog.example/");
+        var handler = new RecordingHandler(request =>
+        {
+            if (request.Uri.Host == "detail.catalog.example")
+                return Response(HttpStatusCode.OK, "<html></html>");
+            return Response(HttpStatusCode.OK, """
+                {"data":{"info":[{"title":"IYF详情","cid":"0,1,3","isSerial":false,
+                "imgPath":"/iyf.jpg","contxt":"剧情介绍"}]}}
+                """);
+        });
+        using var client = new HttpClient(handler);
+        using var scope = CatalogHttp.UseClientForTesting(client);
+        var provider = new IYFCatalogProvider();
+
+        var detail = await provider.DetailAsync(source, "video-123");
+
+        Assert.Equal("IYF详情", detail.Item.Title);
+        Assert.Equal("https://detail.catalog.example/iyf.jpg", detail.Item.CoverUrl);
+        Assert.Equal("剧情介绍", Assert.Single(detail.Paragraphs));
+        Assert.Equal("iyf://movie/video-123", Assert.Single(detail.Episodes).PageUrl);
+        Assert.Equal("/v3/video/detail", handler.Requests[1].Uri.AbsolutePath);
+        Assert.Equal("video-123", Query(handler.Requests[1].Uri)["id"]);
     }
 
     [Fact]
