@@ -1,8 +1,8 @@
-using CView.Core.Media;
-using CView.Infrastructure.Data;
+using CVideo.Core.Media;
+using CVideo.Infrastructure.Data;
 using SkiaSharp;
 
-namespace CView.Infrastructure.Scanning;
+namespace CVideo.Infrastructure.Scanning;
 
 /// <summary>扫描结果对账单。</summary>
 public sealed record ScanReport(int Upserted, int Removed, int Total);
@@ -111,10 +111,10 @@ public sealed class LibraryScanner
         var captured = new DateTimeOffset(info.LastWriteTimeUtc).ToUnixTimeSeconds();
 
         // EXIF 摘要(时间/相机/镜头/曝光)只在图片上读;重扫顺带回填旧库行。
-        CView.Core.Media.ExifSummary? summary = null;
+        CVideo.Core.Media.ExifSummary? summary = null;
         if (kind == AssetKind.Image)
         {
-            summary = CView.Core.Media.ExifReader.ReadSummary(filePath);
+            summary = CVideo.Core.Media.ExifReader.ReadSummary(filePath);
             if (summary?.CapturedAt is { } time)
             {
                 captured = time.ToUnixTimeSeconds();
