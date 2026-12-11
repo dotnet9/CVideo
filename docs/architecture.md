@@ -32,8 +32,7 @@
 - Modules.*:→ 共享五层;**模块互引零容忍**(横向协作只经 Shell)
 - 宿主:→ Shell + **仅自家** Module
 
-额外红线:`Core/Content/Infrastructure/Shell` 的 .cs/.awaui 源码(注释除外)不得出现
-`CVideo` 字样——产品身份只经 `ShellProduct` 配置对象进入共享层。
+额外红线:`Core/Content/Infrastructure/Shell` 的源码可以使用本仓 `CVideo.*` 工程命名空间,但不得硬编码产品展示文案、品牌色或模块组合；运行时产品差异只经 `ShellProduct` 配置对象进入共享层。
 
 ## 模块内部分层
 
