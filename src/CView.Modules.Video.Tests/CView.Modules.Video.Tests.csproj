@@ -19,6 +19,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../CView.Modules.Video/CView.Modules.Video.csproj" />
+    <ProjectReference Include="../CVideo.Modules.Video/CVideo.Modules.Video.csproj" />
   </ItemGroup>
 </Project>
