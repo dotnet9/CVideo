@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace CView.Architecture.Tests.Purity;
+namespace CVideo.Architecture.Tests.Purity;
 
 /// <summary>
 /// 共享层与模块的纯净度:算法 / 平台层不引 UI 与媒体内核包;共享层源码不出现产品名(注释豁免);模块之间零互引。
@@ -11,24 +11,24 @@ public sealed class SharedLayerPurityTests
 
     private static readonly string[] SharedLayers =
     [
-        "CView.Core", "CView.Playback", "CView.Content", "CView.Infrastructure", "CView.Shell",
+        "CVideo.Core", "CVideo.Playback", "CVideo.Content", "CVideo.Infrastructure", "CVideo.Shell",
     ];
 
     private static readonly string[] Modules =
     [
-        "CView.Modules.Video",
+        "CVideo.Modules.Video",
     ];
 
     private static readonly ProjectGraph Graph = ProjectGraph.Load(RepoRoot.Locate());
 
     [Theory]
-    [InlineData("CView.Core", "Avalonia")]
-    [InlineData("CView.Core", "TKCode.Arc")]
-    [InlineData("CView.Core", "LibVLCSharp")]
-    [InlineData("CView.Content", "Avalonia")]
-    [InlineData("CView.Content", "TKCode.Arc")]
-    [InlineData("CView.Infrastructure", "Avalonia")]
-    [InlineData("CView.Infrastructure", "TKCode.Arc")]
+    [InlineData("CVideo.Core", "Avalonia")]
+    [InlineData("CVideo.Core", "TKCode.Arc")]
+    [InlineData("CVideo.Core", "LibVLCSharp")]
+    [InlineData("CVideo.Content", "Avalonia")]
+    [InlineData("CVideo.Content", "TKCode.Arc")]
+    [InlineData("CVideo.Infrastructure", "Avalonia")]
+    [InlineData("CVideo.Infrastructure", "TKCode.Arc")]
     public void AlgorithmAndPlatformLayers_DoNotTakeUiPackages(string project, string package)
     {
         var text = File.ReadAllText(Graph.Projects[project].Path);
@@ -37,11 +37,11 @@ public sealed class SharedLayerPurityTests
     }
 
     [Theory]
-    [InlineData("CView.Core")]
-    [InlineData("CView.Playback")]
-    [InlineData("CView.Content")]
-    [InlineData("CView.Infrastructure")]
-    [InlineData("CView.Shell")]
+    [InlineData("CVideo.Core")]
+    [InlineData("CVideo.Playback")]
+    [InlineData("CVideo.Content")]
+    [InlineData("CVideo.Infrastructure")]
+    [InlineData("CVideo.Shell")]
     public void SharedLayers_NeverMentionAProductName(string project)
     {
         var offenders = new List<string>();
