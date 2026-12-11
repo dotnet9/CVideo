@@ -2,6 +2,6 @@
 <#@ output extension=".g.cs" #>
 <#@ include file="LocalizationKeys.ttinclude" #>
 <#+
-private string resourceNamespace = "CView.Modules.Video.Localization";
-private string resourcePrefix = "Localization.CView_Video.";
+private string resourceNamespace = "CVideo.Modules.Video.Localization";
+private string resourcePrefix = "Localization.CVideo_Video.";
 #>
