@@ -1,13 +1,13 @@
 using System.Collections.ObjectModel;
-using CView.Infrastructure.Sources;
-using CView.Shell.Ui;
+using CVideo.Infrastructure.Sources;
+using CVideo.Shell.Ui;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using Lang = CView.Shell.Localization.Language;
-using Tr = CView.Shell.Localization.Tr;
+using Lang = CVideo.Shell.Localization.Language;
+using Tr = CVideo.Shell.Localization.Tr;
 
-namespace CView.Shell.ViewModels;
+namespace CVideo.Shell.ViewModels;
 
 /// <summary>内容源管理页的一行:聚合 CMS 接口 / 网页目录 / M3U 电视列表三类真实源。</summary>
 public sealed partial class SourceRowViewModel : ObservableObject
@@ -206,7 +206,7 @@ public sealed partial class SourcesViewModel : ObservableObject
                     var kind = code["web:".Length..];
                     var root = url.Trim().TrimEnd('/');
                     session.NetworkCinema.AddWebSource(kind, name, root,
-                        CView.Content.WebCatalog.WebCatalogSupport.DefaultUserAgent, root + "/");
+                        CVideo.Content.WebCatalog.WebCatalogSupport.DefaultUserAgent, root + "/");
                     break;
                 }
             }
@@ -286,7 +286,7 @@ public sealed partial class SourcesViewModel : ObservableObject
     private async Task RemoveRowAsync(SourceRowViewModel row)
     {
         var messageKey = row.KindCode == "m3u" ? Lang.Sources.RemovePlaylistMessage : Lang.Sources.RemoveMessage;
-        var confirmed = await CViewDialogs.ConfirmAsync(
+        var confirmed = await CVideoDialogs.ConfirmAsync(
             Tr.R(Lang.Sources.RemoveTitle),
             Tr.F(messageKey, row.Name),
             Tr.R(Lang.Confirm.Ok),
