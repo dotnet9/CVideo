@@ -17,6 +17,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\CView.Playback\CView.Playback.csproj" />
+    <ProjectReference Include="..\..\src\CVideo.Playback\CVideo.Playback.csproj" />
   </ItemGroup>
 </Project>
