@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 
-namespace CView.Content.Ai;
+namespace CVideo.Content.Ai;
 
 /// <summary>一条对话消息;tool 角色带 CallId,assistant 的工具调用挂在 ToolCalls。</summary>
 public sealed record AiMessage(
