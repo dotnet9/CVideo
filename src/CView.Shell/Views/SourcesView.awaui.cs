@@ -1,8 +1,8 @@
 using AwAUI.UI;
-using CView.Shell.Ui;
-using CView.Shell.ViewModels;
+using CVideo.Shell.Ui;
+using CVideo.Shell.ViewModels;
 
-namespace CView.Shell.Views;
+namespace CVideo.Shell.Views;
 
 /// <summary>内容源管理页:聚合 CMS/网页/M3U 三类真实源;进页自动聚合,行内操作直接落到对应库。</summary>
 public partial class SourcesView
