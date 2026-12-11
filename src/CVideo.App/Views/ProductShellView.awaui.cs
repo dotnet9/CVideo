@@ -27,7 +27,7 @@ public partial class ProductShellView
         _vmBind = VmBinder.Attach(Vm, Invalidate);
         if (Vm is ShellViewModel shell)
         {
-            shell.RequestWelcome += (_, _) => ShowWelcome();
+            shell.RequestWelcome += OnRequestWelcome;
             // 亮暗偏好套到本窗口根(shadcn 变量切换);启动即刻按设置定外观。
             shell.Appearance.BindApply(isDark =>
             {
@@ -49,7 +49,7 @@ public partial class ProductShellView
         _vmBind = null;
         if (Vm is ShellViewModel shell)
         {
-            shell.RequestWelcome -= (_, _) => ShowWelcome();
+            shell.RequestWelcome -= OnRequestWelcome;
         }
         base.OnUnmount();
     }
@@ -79,8 +79,10 @@ public partial class ProductShellView
         }
     }
 
+    private void OnRequestWelcome(object? sender, EventArgs e) => ShowWelcome();
+
     /// <summary>欢迎窗:模态;库就绪(VM.LibraryOpened)后自动关闭。</summary>
-    private async void ShowWelcome()
+    private void ShowWelcome()
     {
         if (Root?.Host?.TopLevel is not { } owner)
         {
