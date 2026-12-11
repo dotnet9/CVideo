@@ -1,9 +1,9 @@
-using CView.Infrastructure.Intelligence;
-using CView.Infrastructure.Platform;
-using CView.Shell.ViewModels.Ai.Prompting;
+using CVideo.Infrastructure.Intelligence;
+using CVideo.Infrastructure.Platform;
+using CVideo.Shell.ViewModels.Ai.Prompting;
 using Xunit;
 
-namespace CView.Shell.Tests.Ai;
+namespace CVideo.Shell.Tests.Ai;
 
 /// <summary>系统提示词拼装:角色提示词在前,然后身份、能力边界、工具规则;没开模块就没有身份与边界两段。</summary>
 public sealed class AiPromptBuilderTests : IDisposable
@@ -13,7 +13,7 @@ public sealed class AiPromptBuilderTests : IDisposable
 
     public AiPromptBuilderTests()
     {
-        _dir = Path.Combine(Path.GetTempPath(), $"cview-aiprompt-{Guid.NewGuid():N}");
+        _dir = Path.Combine(Path.GetTempPath(), $"cvideo-aiprompt-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_dir);
         _settings = new SettingsStore(Path.Combine(_dir, "settings.cmusic.json"));
     }
