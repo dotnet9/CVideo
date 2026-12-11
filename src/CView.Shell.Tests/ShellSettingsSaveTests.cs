@@ -1,9 +1,9 @@
-using CView.Infrastructure.Platform;
-using CView.Shell.Product;
-using CView.Shell.ViewModels;
+using CVideo.Infrastructure.Platform;
+using CVideo.Shell.Product;
+using CVideo.Shell.ViewModels;
 using Xunit;
 
-namespace CView.Shell.Tests;
+namespace CVideo.Shell.Tests;
 
 /// <summary>
 /// 设置落盘只改壳层拥有的字段:保存通用设置不得把别的功能的偏好清回默认值。
@@ -16,7 +16,7 @@ public sealed class ShellSettingsSaveTests : IDisposable
 
     public ShellSettingsSaveTests()
     {
-        _dir = Path.Combine(Path.GetTempPath(), $"cview-shellsave-{Guid.NewGuid():N}");
+        _dir = Path.Combine(Path.GetTempPath(), $"cvideo-shellsave-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_dir);
         _settings = new SettingsStore(Path.Combine(_dir, "settings.cmusic.json"));
     }
