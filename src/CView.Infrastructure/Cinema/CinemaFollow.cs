@@ -1,4 +1,4 @@
-namespace CView.Infrastructure.Cinema;
+namespace CVideo.Infrastructure.Cinema;
 
 /// <summary>
 /// 追剧口径(纯逻辑,离线可测):在看 = 看过且未看完;更新流 = 入库时间在窗口内。
