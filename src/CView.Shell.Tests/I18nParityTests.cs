@@ -2,15 +2,15 @@ using System.Text.Json;
 
 using Xunit;
 
-namespace CView.Shell.Tests;
+namespace CVideo.Shell.Tests;
 
 /// <summary>双语键平价:en-US 与 zh-CN 的键集合必须完全一致(语言切换依赖),值非空。</summary>
 public sealed class I18nParityTests
 {
     public static TheoryData<string, string> LocalizationFiles => new()
     {
-        { "CView.Shell", "CView_Shell" },
-        { "CView.Modules.Video", "CView_Video" },
+        { "CVideo.Shell", "CVideo_Shell" },
+        { "CVideo.Modules.Video", "CVideo_Video" },
     };
 
     [Theory]
