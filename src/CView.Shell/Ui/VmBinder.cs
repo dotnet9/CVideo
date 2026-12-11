@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace CView.Shell.Ui;
+namespace CVideo.Shell.Ui;
 
 /// <summary>
 /// MVVM 绑定器:把 <see cref="INotifyPropertyChanged.PropertyChanged" /> 桥接到组件重渲染。
