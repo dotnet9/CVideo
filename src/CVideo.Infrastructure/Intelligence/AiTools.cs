@@ -1,6 +1,7 @@
+using System.Globalization;
 using System.Text.Json;
 using CVideo.Content.Ai;
-using CVideo.Content.Resources;
+using CVideo.Content.WebCatalog;
 using CVideo.Infrastructure.Cinema;
 using CVideo.Infrastructure.Data;
 using CVideo.Infrastructure.Playback;
@@ -1074,20 +1075,21 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
 
         var page = Math.Max(1, IntOpt(args, "page") ?? 1);
         using var cts = new CancellationTokenSource(CmsTimeout);
-        var result = await new CmsClient(source.ApiUrl).SearchAsync(query, page, cts.Token);
+        var result = await new MacCMSCatalogProvider().SearchAsync(
+            CmsCatalogSource.Of(source), query, page, cts.Token);
         return Ok(new
         {
             source = source.Name,
-            result.Page,
-            result.PageCount,
-            result.Total,
+            page = result.Page,
+            pageCount = result.TotalPages,
+            total = result.TotalCount,
             items = result.Items.Take(20).Select(v => new
             {
                 vodId = v.Id,
-                v.Name,
-                v.Pic,
-                v.Remarks,
-                v.Year,
+                name = v.Title,
+                pic = v.CoverUrl,
+                remark = v.Remark,
+                year = v.Year,
                 category = v.CategoryName,
             }),
         });
@@ -1101,37 +1103,32 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
             return Err(error);
         }
 
-        var vodId = IntOpt(args, "vod_id");
-        if (vodId is null)
+        var vodId = ResourceId(args);
+        if (vodId.Length == 0)
         {
             return Err("vod_id 不能为空。");
         }
 
         using var cts = new CancellationTokenSource(CmsTimeout);
-        var detail = (await new CmsClient(source.ApiUrl).GetDetailAsync([vodId.Value], cts.Token)).FirstOrDefault();
-        if (detail is null)
-        {
-            return Err($"站点没有返回资源 {vodId} 的详情。");
-        }
-
+        var detail = await new MacCMSCatalogProvider().DetailAsync(CmsCatalogSource.Of(source), vodId, cts.Token);
         return Ok(new
         {
-            vodId = detail.Id,
-            detail.Name,
-            detail.Pic,
-            detail.Remarks,
-            category = detail.CategoryName,
-            detail.Year,
-            detail.Area,
-            detail.Director,
-            detail.Actors,
-            detail.Overview,
-            detail.Rating,
-            playGroups = detail.PlayGroups.Select(g => new
+            vodId = detail.Item.Id,
+            name = detail.Item.Title,
+            pic = detail.Item.CoverUrl,
+            remark = detail.Item.Remark,
+            category = detail.Meta?.CategoryName,
+            detail.Meta?.Year,
+            detail.Meta?.Area,
+            detail.Meta?.Director,
+            detail.Meta?.Actors,
+            detail.Meta?.Overview,
+            detail.Meta?.Rating,
+            playGroups = detail.AllLines.Select(line => new
             {
-                group = g.Group,
-                count = g.Item2.Count,
-                episodes = g.Item2.Take(60).Select(e => e.Title),
+                group = line.Name,
+                count = line.Episodes.Count,
+                episodes = line.Episodes.Take(60).Select(e => e.Title),
             }),
         });
     }
@@ -1145,7 +1142,7 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
         }
 
         using var cts = new CancellationTokenSource(CmsTimeout);
-        var categories = await new CmsClient(source.ApiUrl).GetCategoriesAsync(cts.Token);
+        var categories = await new MacCMSCatalogProvider().CategoriesAsync(CmsCatalogSource.Of(source), cts.Token);
         return Ok(new
         {
             source = source.Name,
@@ -1166,22 +1163,31 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
             return Err("外壳未接播放管线。");
         }
 
-        var vodId = IntOpt(args, "vod_id");
-        if (vodId is null)
+        var vodId = ResourceId(args);
+        if (vodId.Length == 0)
         {
             return Err("vod_id 不能为空。");
         }
 
         using var cts = new CancellationTokenSource(CmsTimeout);
-        var detail = (await new CmsClient(source.ApiUrl).GetDetailAsync([vodId.Value], cts.Token)).FirstOrDefault();
-        var episodes = detail?.PlayGroups.FirstOrDefault().Item2 ?? [];
+        WCDetail detail;
+        try
+        {
+            detail = await new MacCMSCatalogProvider().DetailAsync(CmsCatalogSource.Of(source), vodId, cts.Token);
+        }
+        catch (CatalogNotFoundException)
+        {
+            return Err($"站点没有资源 {vodId} 的详情。");
+        }
+
+        var episodes = detail.AllLines.FirstOrDefault()?.Episodes ?? [];
         if (episodes.Count == 0)
         {
-            return Err($"资源 {detail?.Name ?? vodId.ToString()} 没有播放地址。");
+            return Err($"资源 {detail.Item.Title} 没有播放地址。");
         }
 
         var episodeKey = Str(args, "episode");
-        (string Title, string Url) pick;
+        WCEpisode pick;
         if (episodeKey.Length == 0)
         {
             pick = episodes[0];
@@ -1192,15 +1198,12 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
         }
         else
         {
-            pick = episodes.FirstOrDefault(e => e.Title.Contains(episodeKey, StringComparison.OrdinalIgnoreCase));
-            if (string.IsNullOrEmpty(pick.Title))
-            {
-                pick = episodes[0];
-            }
+            pick = episodes.FirstOrDefault(e => e.Title.Contains(episodeKey, StringComparison.OrdinalIgnoreCase))
+                ?? episodes[0];
         }
 
-        playFile($"{detail!.Name}·{pick.Title}", pick.Url);
-        return Ok(new { played = $"{detail.Name}·{pick.Title}", source = source.Name });
+        playFile($"{detail.Item.Title}·{pick.Title}", pick.PageUrl);
+        return Ok(new { played = $"{detail.Item.Title}·{pick.Title}", source = source.Name });
     }
 
     private async Task<string> BookmarkResourceAsync(JsonElement args)
@@ -1225,13 +1228,13 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
             try
             {
                 using var cts = new CancellationTokenSource(CmsTimeout);
-                var detail = (await new CmsClient(source.ApiUrl).GetDetailAsync([vodId.Value], cts.Token))
-                    .FirstOrDefault();
-                name = detail?.Name ?? $"资源{vodId}";
-                pic = detail?.Pic;
-                remarks = detail?.Remarks;
+                var detail = await new MacCMSCatalogProvider().DetailAsync(
+                    CmsCatalogSource.Of(source), vodId.Value.ToString(), cts.Token);
+                name = detail.Item.Title;
+                pic = detail.Item.CoverUrl;
+                remarks = detail.Item.Remark;
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or CatalogHttpException)
             {
                 name = $"资源{vodId}";
             }
@@ -2064,6 +2067,12 @@ public sealed class AiTools(MetadataStore store, string photoRoot,
             : null;
 
     private static string? NullIfEmpty(string value) => value.Length == 0 ? null : value;
+
+    /// <summary>资源条目 id:站点之间字符串/数字都有,vod_id 参数两种都收,统一成字符串。</summary>
+    private static string ResourceId(JsonElement args) =>
+        Str(args, "vod_id") is { Length: > 0 } text ? text
+            : IntOpt(args, "vod_id") is { } number ? number.ToString(CultureInfo.InvariantCulture)
+            : string.Empty;
 
     private static List<string> Ids(JsonElement args)
     {

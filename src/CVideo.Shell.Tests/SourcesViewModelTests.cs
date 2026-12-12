@@ -51,7 +51,7 @@ public sealed class SourcesViewModelTests : IDisposable
         session.NetworkCinema.Initialize(); // 生产里建表在网络影院模块构造;测试直连库,先幂等建表
         session.Resources.AddSource("CMS 源", "https://a.example/api.php/provide/vod/");
         session.NetworkCinema.AddWebSource(
-            "fofo", "FoFo影院", "https://www.fofo33.com", "UA", "https://www.fofo33.com/");
+            "fofo", "网页源", "https://web.example", "UA", "https://web.example/");
         session.TV.ImportPlaylist("演示列表", "http://x.example/list.m3u", "#EXTM3U\n#EXTINF:-1,CCTV1\nhttp://x.example/1");
     }
 

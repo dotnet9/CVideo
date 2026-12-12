@@ -2,11 +2,12 @@ namespace CVideo.Content.WebCatalog;
 
 /// <summary>
 /// 适配器注册表:kind 字符串(大小写不敏感)→ 实现,未知返回 null。
-/// 默认源仅收录 CVideo 同款的正规影视站;站点地址以用户导入为准。
+/// 这里只有「怎么驱动一种站点」,没有「有哪些站点」——站点源一律不内置,
+/// 由用户按源清单格式导入(kind 写在清单条目里)。
 /// </summary>
 public static class WebCatalogProviders
 {
-    /// <summary>受支持的网页源 kind。</summary>
+    /// <summary>受支持的网页源 kind;清单里「哪些 kind 归网页源」从这里推导,新增适配器只改这一处。</summary>
     public static readonly string[] SupportedKinds = ["fofo", "ikanpp", "iyf", "maccms"];
 
     public static IWebCatalogProvider? Create(string kind) => kind.ToLowerInvariant() switch
@@ -21,21 +22,4 @@ public static class WebCatalogProviders
     /// <summary>导入清单时判断 kind 是否为可驱动的网页源。</summary>
     public static bool IsSupportedKind(string? kind) =>
         kind is not null && SupportedKinds.Contains(kind.ToLowerInvariant());
-}
-
-/// <summary>内置默认源(正规影视站;用户导入的源覆盖这些默认值)。</summary>
-public static class WebCatalogRegistry
-{
-    public static IReadOnlyList<WCSource> Defaults { get; } =
-    [
-        new("fofo", "FoFo影院", "https://www.fofo33.com",
-            FoFoCatalogProvider.UserAgent, "https://www.fofo33.com/",
-            Categories: FoFoCatalogProvider.DefaultCategories),
-        new("ikanpp", "爱看片片", "https://www.ikanpp.com",
-            IKanPPCatalogProvider.UserAgent, "https://www.ikanpp.com/",
-            Categories: IKanPPCatalogProvider.DefaultCategories),
-        new("iyf", "Kubb", "https://www.kubb.tv",
-            IYFCatalogProvider.UserAgent, "https://www.kubb.tv/",
-            Categories: IYFCatalogProvider.DefaultCategories),
-    ];
 }

@@ -6,6 +6,8 @@
 
 > 本仓是独立的 CVideo 产品仓库。共享层(Core / Playback / Content / Infrastructure / Shell)随本仓分发,工程命名、资源、配置和用户数据均以 CVideo 为准,不依赖其他产品仓库。名字/标题/slogan/配色/模块/端口/推荐模型的唯一权威源是 `brand/cvideo/product.json`(运行时 `ShellProductFileLoader` 加载,用户目录 `product.cvideo.json` 可覆盖);Android/iOS 桌面名由 `tools/sync-product-manifests.ps1` 从 product.json 盖章,勿手改。数据目录 `%LOCALAPPDATA%\CVideo`(设置文件 `settings.cvideo.json`),MCP 端口 17910,AI 工具面 = 影院/资源/电视 31 件。
 
+> 站点与直播源一律不内置:应用只定义[源清单格式](docs/source-format.md)。按格式写好清单后,在「网络资源 → 清单导入」(影视源)或「电视 → 清单导入」(直播列表)导入;可照着[示例文件](docs/source-format.example.json)改。
+
 ## 分层
 
 | 项目 | 职责 |

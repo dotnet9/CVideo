@@ -642,7 +642,7 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
         }
     }
 
-    /// <summary>从外部资源清单 JSON 导入:电视源逐个拉 M3U 落库,其余条目计数回报。</summary>
+    /// <summary>从源清单 JSON 导入:电视源逐个拉 M3U 落库(清单给了节目单地址且 M3U 自身没带时补上),其余条目提示到对应页面。</summary>
     public async Task ImportSourcesFileAsync(string path)
     {
         // 按钮处理器是 async void:任何异常逃逸都会整库崩溃(SIGABRT),统一在这里落状态栏。
@@ -665,43 +665,24 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
             return;
         }
 
-        var plan = SourcesImportPlanner.Plan(file);
-        if (plan.TelevisionCount == 0)
+        var televisionCount = SourcesImportPlanner.Plan(file).TelevisionCount;
+        if (televisionCount > 0)
         {
-            StatusLine = ImportSummary(file.Scope, plan, imported: 0, failed: 0);
-            return;
+            StatusLine = Tr.F(Lang.Vm.TvImportPullingFormat, televisionCount);
         }
 
-        StatusLine = Tr.F(Lang.Vm.TvImportPullingFormat, plan.TelevisionCount);
-        var http = SharedHttp;
-        var imported = 0;
-        var failed = 0;
-        var importedPlaylists = new HashSet<string>();
-        foreach (var (item, target) in plan.Items)
+        var result = await SourcesImportService.ImportAsync(file, null, null, _db, SharedHttp,
+            defaultTvName: Tr.R(Lang.Vm.TvDefaultPlaylistName));
+        if (televisionCount > 0)
         {
-            if (target != SourcesImportTarget.Television || item.Url is null)
-            {
-                continue;
-            }
-
-            try
-            {
-                var text = await http.GetStringAsync(item.Url);
-                _db.ImportPlaylist(item.Name ?? Tr.R(Lang.Vm.TvDefaultPlaylistName), item.Url, text);
-                importedPlaylists.Add(item.Url);
-                imported++;
-            }
-            catch (Exception)
-            {
-                failed++;
-            }
+            ReloadPlaylists();
         }
 
-        ReloadPlaylists();
-        StatusLine = ImportSummary(file.Scope, plan, imported, failed);
+        StatusLine = ImportSummary(file.Scope, result);
+
         // 自动选中带 EPG 的第一个新列表并挂节目单(OnSelectedPlaylistChanged 触发)。
         var fresh = _db.GetPlaylists()
-            .Where(p => !string.IsNullOrEmpty(p.EpgUrl) && importedPlaylists.Contains(p.Source))
+            .Where(p => !string.IsNullOrEmpty(p.EpgUrl) && result.ImportedPlaylistIds.Contains(p.Id))
             .OrderByDescending(p => p.Id)
             .FirstOrDefault();
         if (fresh is not null)
@@ -727,22 +708,33 @@ public string HelpLine => ChannelCountLine + Tr.R(Lang.Vm.HelpSuffix);
         }
     }
 
-    private static string ImportSummary(string scope, SourcesImportPlan plan, int imported, int failed)
+    private static string ImportSummary(string scope, SourcesImportResult result)
     {
         var parts = new List<string>();
-        if (imported > 0 || failed > 0)
+        if (result.TvImported > 0 || result.TvFailed > 0)
         {
-            parts.Add(Tr.F(Lang.Vm.TvImportedCountFormat, imported) + (failed > 0 ? Tr.F(Lang.Vm.FailedCountSuffixFormat, failed) : string.Empty));
+            parts.Add(Tr.F(Lang.Vm.TvImportedCountFormat, result.TvImported)
+                + (result.TvFailed > 0 ? Tr.F(Lang.Vm.FailedCountSuffixFormat, result.TvFailed) : string.Empty));
         }
 
-        if (plan.CmsApiCount > 0)
+        if (result.TvAlreadyPresent > 0)
         {
-            parts.Add(Tr.F(Lang.Vm.TvCmsToResourceFormat, plan.CmsApiCount));
+            parts.Add(Tr.F(Lang.Vm.CatalogAlreadyPresentFormat, result.TvAlreadyPresent));
         }
 
-        if (plan.SkippedCount > 0)
+        if (result.CmsDeferred > 0)
         {
-            parts.Add(Tr.F(Lang.Vm.TvWebSkippedFormat, plan.SkippedCount));
+            parts.Add(Tr.F(Lang.Vm.TvCmsToResourceFormat, result.CmsDeferred));
+        }
+
+        if (result.WebDeferred > 0)
+        {
+            parts.Add(Tr.F(Lang.Vm.TvWebToResourceFormat, result.WebDeferred));
+        }
+
+        if (result.Unsupported > 0)
+        {
+            parts.Add(Tr.F(Lang.Vm.TvWebSkippedFormat, result.Unsupported));
         }
 
         var head = parts.Count > 0 ? string.Join(";", parts) : Tr.R(Lang.Vm.NothingToImport);

@@ -3,7 +3,7 @@ using CVideo.Core.Layout;
 using CVideo.Infrastructure.Backup;
 using CVideo.Content.Ai;
 using CVideo.Content.Cinema;
-using CVideo.Content.Resources;
+using CVideo.Content.WebCatalog;
 using CVideo.Content.Iptv;
 using CVideo.Core.Media;
 using CVideo.Core.Matching;
@@ -1014,7 +1014,7 @@ void RunCinemaChecks()
 
 void RunResourceChecks()
 {
-    // CMS 解析:分类、分页、详情与多线路播放地址。
+    // CMS 解析:分类、分页、详情与多线路播放地址(真实站点形态:id 是 JSON 数字)。
     const string classJson = """
     { "class": [
         { "type_id": 1, "type_name": "电视剧" },
@@ -1022,13 +1022,17 @@ void RunResourceChecks()
         { "type_id": 6, "type_name": "" }
     ] }
     """;
-    var categories = CmsClient.ParseCategories(classJson);
-    Expect(categories.Count == 3 && categories[0].Id == 1 && categories[0].Name == "电视剧",
-        "CMS 分类解析");
+    using (var document = JsonDocument.Parse(classJson))
+    {
+        var categories = MacCMSCatalogProvider.ParseCategories(document.RootElement);
+        // 数字 type_id 都认;空名字分类跳过,不进导航。
+        Expect(categories.Count == 2 && categories[0].Id == "1" && categories[0].Name == "电视剧",
+            "CMS 分类解析(数字 type_id,空名跳过)");
+    }
 
     const string pageJson = """
     {
-      "page": 2, "pagecount": 15, "total": 300,
+      "page": "2", "pagecount": 15, "total": 300,
       "list": [
         { "vod_id": 9, "vod_name": "漫长的季节", "vod_pic": "/pic/1.jpg",
           "vod_remarks": "全12集", "type_id": 1, "type_name": "电视剧", "vod_year": "2023" },
@@ -1036,12 +1040,18 @@ void RunResourceChecks()
       ]
     }
     """;
-    var page = CmsClient.ParsePage(pageJson);
-    Expect(page.Page == 2 && page.PageCount == 15 && page.Total == 300 && page.Items.Count == 2,
-        "CMS 分页字段解析");
-    Expect(page.Items[0].Name == "漫长的季节" && page.Items[0].Remarks == "全12集"
+    var cmsSource = new WCSource("maccms", "测试站", "https://cms.example", "ua", "https://cms.example/");
+    WCPage page;
+    using (var document = JsonDocument.Parse(pageJson))
+    {
+        page = MacCMSCatalogProvider.ParsePage(document.RootElement, 2, cmsSource);
+    }
+
+    Expect(page.Page == 2 && page.TotalPages == 15 && page.TotalCount == 300 && page.Items.Count == 2,
+        "CMS 分页字段解析(混合形态:page 字符串/pagecount 数字)");
+    Expect(page.Items[0].Title == "漫长的季节" && page.Items[0].Remark == "全12集"
         && page.Items[0].Year == "2023", "条目摘要字段解析");
-    Expect(page.Items[1].Remarks is null && page.Items[1].Year is null, "缺字段条目安全降级");
+    Expect(page.Items[1].Remark.Length == 0 && page.Items[1].Year is null, "缺字段条目安全降级");
 
     const string detailJson = """
     {
@@ -1056,14 +1066,19 @@ void RunResourceChecks()
       ]
     }
     """;
-    var details = CmsClient.ParseDetails(detailJson);
-    var detail = details.Single();
-    Expect(detail.Name == "漫长的季节" && detail.Rating == 9.0 && detail.Director == "辛爽",
-        "详情字段解析");
-    Expect(detail.PlayGroups.Count == 2 && detail.PlayGroups[0].Group == "qiyi"
-        && detail.PlayGroups[1].Group == "youku", "线路按 vod_play_from 命名");
-    Expect(detail.PlayGroups[0].Item2.Count == 2
-        && detail.PlayGroups[0].Item2[1].Url == "https://v/2.m3u8", "分集标题与链接解析");
+    WCDetail detail;
+    using (var document = JsonDocument.Parse(detailJson))
+    {
+        detail = MacCMSCatalogProvider.ParseDetail(document.RootElement.GetProperty("list")[0], cmsSource)!;
+    }
+
+    Expect(detail.Item.Title == "漫长的季节" && detail.Meta!.Rating == 9.0
+        && detail.Meta.Director == "辛爽", "详情字段解析(字符串评分)");
+    Expect(detail.AllLines.Count == 2 && detail.AllLines[0].Name == "qiyi"
+        && detail.AllLines[1].Name == "youku", "线路按 vod_play_from 命名");
+    Expect(detail.AllLines[0].Episodes.Count == 2
+        && detail.AllLines[0].Episodes[1].PageUrl == "https://v/2.m3u8", "分集标题与链接解析");
+    Expect(detail.Episodes.Count == 2, "首选线路 = m3u8 直链最多的那条");
 
     // 站点源与稍后看:去重、时间倒序、上限裁剪。
     var work = Path.Combine(Path.GetTempPath(), "cvideo-res-" + Guid.NewGuid().ToString("N"));
@@ -1692,13 +1707,13 @@ void RunFailoverChecks()
         "无首选时原序");
 
     // 跨源挑同名:精确优先,其次包含,不中给 null。
-    var items = new List<CmsVodSummary>
+    var items = new List<WCItem>
     {
-        new(9, "凡人修仙传特别篇", null, "连载", 1, "国产", "2026"),
-        new(7, "凡人修仙传", null, "全80集", 1, "国产", "2025"),
+        new("9", "凡人修仙传特别篇", "", "连载"),
+        new("7", "凡人修仙传", "", "全80集"),
     };
-    Expect(SourceFailover.PickMatch(items, "凡人修仙传")?.Id == 7, "精确等名优先");
-    Expect(SourceFailover.PickMatch(items, "凡人")?.Id == 9 || SourceFailover.PickMatch(items, "凡人")?.Id == 7,
+    Expect(SourceFailover.PickMatch(items, "凡人修仙传")?.Id == "7", "精确等名优先");
+    Expect(SourceFailover.PickMatch(items, "凡人")?.Id == "9" || SourceFailover.PickMatch(items, "凡人")?.Id == "7",
         "包含名可兜底");
     Expect(SourceFailover.PickMatch(items, "不存在") is null, "不中给 null");
     Expect(SourceFailover.PickMatch([], "x") is null, "空列表安全");

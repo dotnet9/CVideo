@@ -45,19 +45,43 @@ public sealed class ResourceDatabase
         return list;
     }
 
+    /// <summary>新增站点;同地址(忽略首尾空白与末尾斜杠)已存在时返回已有 id,不重复入库。</summary>
     public string AddSource(string name, string apiUrl)
     {
+        var url = apiUrl.Trim();
         using var connection = Open();
+        if (FindByUrl(connection, url) is { } existing)
+        {
+            return existing;
+        }
+
         using var command = connection.CreateCommand();
         var id = Guid.NewGuid().ToString("N");
         command.CommandText =
             "INSERT INTO sources (id, name, api_url, added_at) VALUES ($id, $name, $url, $at)";
         command.Parameters.AddWithValue("$id", id);
         command.Parameters.AddWithValue("$name", name);
-        command.Parameters.AddWithValue("$url", apiUrl);
+        command.Parameters.AddWithValue("$url", url);
         command.Parameters.AddWithValue("$at", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
         command.ExecuteNonQuery();
         return id;
+    }
+
+    /// <summary>同地址站点是否已存在(与 <see cref="AddSource"/> 同一套归一规则)。</summary>
+    public bool HasSource(string apiUrl)
+    {
+        using var connection = Open();
+        return FindByUrl(connection, apiUrl.Trim()) is not null;
+    }
+
+    private static string? FindByUrl(SqliteConnection connection, string apiUrl)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT id FROM sources WHERE trim(api_url) <> '' " +
+            "AND rtrim(trim(api_url), '/') = rtrim(trim($url), '/') COLLATE NOCASE LIMIT 1";
+        command.Parameters.AddWithValue("$url", apiUrl);
+        return command.ExecuteScalar() as string;
     }
 
     public void DeleteSource(string id)

@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace CVideo.Content.WebCatalog;
 
 /// <summary>
-/// FoFo 影院(fofo33 等镜像)适配器。
+/// FoFo 类站点适配器(具体镜像域名由用户按源清单导入)。
 /// 站点没有 JSON 接口,全部靠服务端渲染的 HTML:
 /// 列表/搜索卡片在 &lt;li&gt; 里,链接形如 /dianying/153021;
 /// 详情页有 var urlList = decryptDict({...}),线路名与集名用「字符 -1 位移」编码;
@@ -271,6 +271,12 @@ public sealed class FoFoCatalogProvider : IWebCatalogProvider
         foreach (var raw in best)
         {
             index++;
+            // 站点偶尔混进非对象元素(字符串/嵌套数组),跳过而不是裸抛。
+            if (raw.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
             var sid = raw.TryGetProperty("sid", out var sidElement) ? TextOf(sidElement) : null;
             if (string.IsNullOrEmpty(sid))
             {

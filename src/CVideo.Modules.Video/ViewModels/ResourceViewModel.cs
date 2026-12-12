@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using CVideo.Content.WebCatalog;
 using AwAUI.Graphics;
 using AwAUI.Imaging;
-using CVideo.Content.Resources;
 using CVideo.Infrastructure.Interop;
 using CVideo.Infrastructure.Resources;
 using CVideo.Playback.Engine;
@@ -23,7 +22,7 @@ public partial class ResourceCardViewModel : ObservableObject
     private readonly HttpClient _http;
     private bool _posterRequested;
 
-    public ResourceCardViewModel(CmsVodSummary summary, SemaphoreSlim gate, HttpClient http,
+    public ResourceCardViewModel(WCItem summary, SemaphoreSlim gate, HttpClient http,
         Action<ResourceCardViewModel> openDetail)
     {
         Summary = summary;
@@ -32,14 +31,14 @@ public partial class ResourceCardViewModel : ObservableObject
         OpenDetail = openDetail;
     }
 
-    public CmsVodSummary Summary { get; }
+    public WCItem Summary { get; }
 
     public Action<ResourceCardViewModel> OpenDetail { get; }
 
-    public int Id => Summary.Id;
-    public string Name => Summary.Name;
-    public string Remarks => Summary.Remarks ?? string.Empty;
-    public bool HasRemarks => !string.IsNullOrEmpty(Summary.Remarks);
+    public string Id => Summary.Id;
+    public string Name => Summary.Title;
+    public string Remarks => Summary.Remark ?? string.Empty;
+    public bool HasRemarks => !string.IsNullOrEmpty(Summary.Remark);
     public string MetaLine => string.Join(" · ",
         new[] { Summary.CategoryName, Summary.Year }.Where(s => !string.IsNullOrEmpty(s)));
 
@@ -49,7 +48,7 @@ public partial class ResourceCardViewModel : ObservableObject
     /// <summary>由卡片控件在挂到视觉树时调用。</summary>
     public void RequestPoster()
     {
-        if (_posterRequested || string.IsNullOrEmpty(Summary.Pic))
+        if (_posterRequested || string.IsNullOrEmpty(Summary.CoverUrl))
         {
             return;
         }
@@ -62,7 +61,7 @@ public partial class ResourceCardViewModel : ObservableObject
                 await _gate.WaitAsync();
                 try
                 {
-                    var bytes = await _http.GetByteArrayAsync(Summary.Pic);
+                    var bytes = await _http.GetByteArrayAsync(Summary.CoverUrl);
                     return bytes.Length == 0 ? null : ImageDecoder.Decode(bytes);
                 }
                 finally
@@ -108,8 +107,8 @@ public sealed partial class ResourceActorViewModel(string name, bool followed, A
 public sealed record ResourcePlayGroup(string Name, IReadOnlyList<ResourceEpisode> Episodes);
 
 /// <summary>
-/// 网络资源面板:用户添加苹果 CMS 站点 → 分类筛选海报墙 → 搜索 → 详情分集播放;
-/// 站点数据不内置,接口实时拉取。
+/// 网络资源面板:用户按源清单导入苹果 CMS 站点 → 分类筛选海报墙 → 搜索 → 详情分集播放;
+/// 全部经统一接口(IWebCatalogProvider)取数,站点数据不内置。
 /// </summary>
 public partial class ResourceViewModel : ObservableObject
 {
@@ -135,7 +134,7 @@ public partial class ResourceViewModel : ObservableObject
 
     public ObservableCollection<ResourceCardViewModel> Cards { get; } = new();
 
-    public ObservableCollection<CmsCategory> Categories { get; } = new();
+    public ObservableCollection<WCCategory> Categories { get; } = new();
 
     public ObservableCollection<ResourcePlayGroup> PlayGroups { get; } = new();
 
@@ -174,7 +173,7 @@ public partial class ResourceViewModel : ObservableObject
     public partial string DetailLine { get; set; } = string.Empty;
 
     /// <summary>分类 0 = 全部。</summary>
-    private int _categoryId;
+    private string? _categoryId;
 
     private int _page;
 
@@ -202,15 +201,15 @@ public partial class ResourceViewModel : ObservableObject
         try
         {
             var categories = await WithFailoverAsync(source =>
-                new CmsClient(source.ApiUrl, _http).GetCategoriesAsync());
+                new MacCMSCatalogProvider().CategoriesAsync(CmsCatalogSource.Of(source)));
             Categories.Clear();
-            Categories.Add(new CmsCategory(0, Tr.R(Lang.Vm.ResAllCategories)));
+            Categories.Add(new WCCategory("0", Tr.R(Lang.Vm.ResAllCategories)));
             foreach (var category in categories)
             {
                 Categories.Add(category);
             }
 
-            _categoryId = 0;
+            _categoryId = null;
             _page = 1;
             await LoadCardsAsync();
         }
@@ -246,7 +245,7 @@ public partial class ResourceViewModel : ObservableObject
                 return result;
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
-                or System.Net.Sockets.SocketException or InvalidOperationException)
+                or System.Net.Sockets.SocketException or InvalidOperationException or CatalogHttpException)
             {
                 last = ex;
             }
@@ -269,20 +268,24 @@ public partial class ResourceViewModel : ObservableObject
             var query = SearchText.Trim();
             var page = await WithFailoverAsync(source =>
             {
-                var client = new CmsClient(source.ApiUrl, _http);
+                var provider = new MacCMSCatalogProvider();
+                var web = CmsCatalogSource.Of(source);
                 return string.IsNullOrEmpty(query)
-                    ? client.GetVodListAsync(Math.Max(1, _page), _categoryId > 0 ? _categoryId : null)
-                    : client.SearchAsync(query, Math.Max(1, _page));
+                    ? provider.ListAsync(web,
+                        string.IsNullOrEmpty(_categoryId) || _categoryId == "0"
+                            ? null : new WCCategory(_categoryId, string.Empty),
+                        Math.Max(1, _page))
+                    : provider.SearchAsync(web, query, Math.Max(1, _page));
             });
             PageIndex = page.Page;
-            PageCount = Math.Max(1, page.PageCount);
+            PageCount = Math.Max(1, page.TotalPages);
             Cards.Clear();
             foreach (var item in page.Items)
             {
                 Cards.Add(new ResourceCardViewModel(item, _posterGate, _http, OpenDetail));
             }
 
-            StatusLine = Tr.F(Lang.Vm.ResPageStatusFormat, PageIndex, PageCount, page.Total);
+            StatusLine = Tr.F(Lang.Vm.ResPageStatusFormat, PageIndex, PageCount, page.TotalCount);
         }
         catch (Exception ex)
         {
@@ -297,7 +300,7 @@ public partial class ResourceViewModel : ObservableObject
     [RelayCommand]
     private void SelectCategory(object? parameter)
     {
-        if (parameter is CmsCategory category && SelectedSource is not null)
+        if (parameter is WCCategory category && SelectedSource is not null)
         {
             _categoryId = category.Id;
             SearchText = string.Empty;
@@ -351,24 +354,20 @@ public partial class ResourceViewModel : ObservableObject
         {
             var detail = await WithFailoverAsync(async source =>
             {
-                var client = new CmsClient(source.ApiUrl, _http);
-                var details = await client.GetDetailAsync([card.Id]);
-                if (details.FirstOrDefault() is { } same)
+                var provider = new MacCMSCatalogProvider();
+                var web = CmsCatalogSource.Of(source);
+                try
                 {
-                    return same;
+                    return await provider.DetailAsync(web, card.Id);
                 }
-
-                // 换源后 vod id 不可复用:按名重搜挑同名再取详情。
-                var found = await client.SearchAsync(card.Name);
-                var match = SourceFailover.PickMatch(found.Items, card.Name);
-                if (match is null)
+                catch (CatalogNotFoundException)
                 {
-                    throw new InvalidOperationException(Tr.F(Lang.Vm.ResNoSameNameFormat, source.Name));
+                    // 换源后 id 不可复用:按名重搜挑同名再取详情。
+                    var found = await provider.SearchAsync(web, card.Name, 1);
+                    var match = SourceFailover.PickMatch(found.Items, card.Name)
+                        ?? throw new InvalidOperationException(Tr.F(Lang.Vm.ResNoSameNameFormat, source.Name));
+                    return await provider.DetailAsync(web, match.Id);
                 }
-
-                var redetails = await client.GetDetailAsync([match.Id]);
-                return redetails.FirstOrDefault()
-                    ?? throw new InvalidOperationException(Tr.F(Lang.Vm.ResSourceDetailEmptyFormat, source.Name));
             }, card.Name);
             PlayGroups.Clear();
             if (detail is null)
@@ -377,22 +376,22 @@ public partial class ResourceViewModel : ObservableObject
                 return;
             }
 
-            foreach (var group in detail.PlayGroups.Select(g =>
-                         new ResourcePlayGroup(g.Group,
-                             g.Item2.Select(e => new ResourceEpisode(e.Title, e.Url)).ToList())))
+            foreach (var line in detail.AllLines)
             {
-                PlayGroups.Add(group);
+                PlayGroups.Add(new ResourcePlayGroup(line.Name,
+                    line.Episodes.Select(e => new ResourceEpisode(e.Title, e.PageUrl)).ToList()));
             }
 
+            var meta = detail.Meta;
             DetailLine = string.Join(" · ", new[]
             {
-                detail.CategoryName, detail.Year, detail.Area,
-                detail.Rating > 0 ? $"★{detail.Rating:0.0}" : null, detail.Remarks,
+                meta?.CategoryName, meta?.Year, meta?.Area,
+                meta is { Rating: > 0 } ? $"★{meta.Rating:0.0}" : null, detail.Item.Remark,
             }.Where(s => !string.IsNullOrEmpty(s)));
 
             // M33:演员行 + 关注态(详情接口的 vod_actor 逗号分隔)。
             Actors.Clear();
-            foreach (var name in detail.Actors
+            foreach (var name in (meta?.Actors ?? string.Empty)
                          .Split([',', '，', '/', '、'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                          .Take(12))
             {
@@ -400,9 +399,12 @@ public partial class ResourceViewModel : ObservableObject
                     actor => _ = OpenActorAsync(actor)));
             }
 
-            _db.AddBookmark(SelectedSource.Id, SelectedSource.Name,
-                detail.Id, detail.Name, detail.Pic, detail.Remarks);
-            RefreshBookmarks();
+            if (int.TryParse(detail.Item.Id, out var vodId))
+            {
+                _db.AddBookmark(SelectedSource.Id, SelectedSource.Name,
+                    vodId, detail.Item.Title, detail.Item.CoverUrl, detail.Item.Remark);
+                RefreshBookmarks();
+            }
         }
         catch (Exception ex)
         {
@@ -449,13 +451,13 @@ public partial class ResourceViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            var seen = new HashSet<int>();
+            var seen = new HashSet<string>();
             foreach (var source in _db.GetSources())
             {
                 try
                 {
-                    var client = new CmsClient(source.ApiUrl, _http);
-                    var found = await client.SearchAsync(name);
+                    var provider = new MacCMSCatalogProvider();
+                    var found = await provider.SearchAsync(CmsCatalogSource.Of(source), name, 1);
                     foreach (var summary in found.Items)
                     {
                         if (seen.Add(summary.Id))
@@ -597,7 +599,7 @@ public partial class ResourceViewModel : ObservableObject
         StatusLine = Tr.R(Lang.Vm.ResSiteDeleted);
     }
 
-    /// <summary>从外部资源清单 JSON 导入 CMS 接口源;电视源/网页适配器源计数回报。</summary>
+    /// <summary>从源清单 JSON 导入 CMS 接口源与网页适配器源;电视源提示到电视页导入。</summary>
     public async Task ImportSourcesFileAsync(string path)
     {
         // 按钮处理器是 async void:任何异常逃逸都会整库崩溃(SIGABRT),统一在这里落状态栏。
@@ -620,59 +622,42 @@ public partial class ResourceViewModel : ObservableObject
             return;
         }
 
-        var plan = SourcesImportPlanner.Plan(file);
-        foreach (var (item, target) in plan.Items)
-        {
-            switch (target)
-            {
-                case SourcesImportTarget.CmsApi when item.BaseUrl is not null:
-                    // maccms 条目常只有站点根:接口路径在这里补全(lzzy 等)。
-                    var apiUrl = SourcesImportPlanner.CmsApiUrl(item);
-                    if (apiUrl.Length > 0)
-                    {
-                        _db.AddSource(item.Name ?? Tr.R(Lang.Vm.ResDefaultSourceName), apiUrl);
-                    }
-
-                    break;
-                case SourcesImportTarget.WebCatalog when _webCatalogDatabase is not null
-                    && item.BaseUrl is not null && CVideo.Content.WebCatalog.WebCatalogProviders.IsSupportedKind(item.Kind):
-                    var root = item.BaseUrl.Trim().TrimEnd('/');
-                    _webCatalogDatabase.AddWebSource(
-                        item.Kind!.ToLowerInvariant(),
-                        item.Name ?? root,
-                        root,
-                        CVideo.Content.WebCatalog.WebCatalogSupport.DefaultUserAgent,
-                        root + "/");
-                    break;
-            }
-        }
-
+        var result = await SourcesImportService.ImportAsync(file, _db, _webCatalogDatabase, null, _http,
+            defaultCmsName: Tr.R(Lang.Vm.ResDefaultSourceName));
         ReloadSources();
+
         var parts = new List<string>();
-        if (plan.CmsApiCount > 0)
+        if (result.CmsAdded > 0)
         {
-            parts.Add(Tr.F(Lang.Vm.ResCmsImportedFormat, plan.CmsApiCount));
+            parts.Add(Tr.F(Lang.Vm.ResCmsImportedFormat, result.CmsAdded));
         }
 
-        if (plan.WebCatalogCount > 0)
+        if (result.WebAdded > 0)
         {
-            parts.Add(Tr.F(Lang.Vm.ResWebImportedFormat, plan.WebCatalogCount));
+            parts.Add(Tr.F(Lang.Vm.ResWebImportedFormat, result.WebAdded));
         }
 
-        if (plan.TelevisionCount > 0)
+        var alreadyPresent = result.CmsAlreadyPresent + result.WebAlreadyPresent;
+        if (alreadyPresent > 0)
         {
-            parts.Add(Tr.F(Lang.Vm.ResTvToTvPageFormat, plan.TelevisionCount));
+            parts.Add(Tr.F(Lang.Vm.CatalogAlreadyPresentFormat, alreadyPresent));
         }
 
-        if (plan.SkippedCount > 0)
+        if (result.TvDeferred > 0)
         {
-            parts.Add(Tr.F(Lang.Vm.ResSkippedFormat, plan.SkippedCount));
+            parts.Add(Tr.F(Lang.Vm.ResTvToTvPageFormat, result.TvDeferred));
         }
 
-        StatusLine = Tr.F(Lang.Vm.CatalogScopeHeadFormat, file.Scope) + (parts.Count > 0 ? string.Join(";", parts) : Tr.R(Lang.Vm.NothingToImport));
+        if (result.Unsupported > 0)
+        {
+            parts.Add(Tr.F(Lang.Vm.ResSkippedFormat, result.Unsupported));
+        }
+
+        StatusLine = Tr.F(Lang.Vm.CatalogScopeHeadFormat, file.Scope)
+            + (parts.Count > 0 ? string.Join(";", parts) : Tr.R(Lang.Vm.NothingToImport));
     }
 
-    /// <summary>把站点清单导出为 catalogResource 资源清单 JSON。</summary>
+    /// <summary>把站点清单(CMS 接口源 + 网页适配器源)导出为 catalogResource 源清单 JSON。</summary>
     public async Task ExportSourcesFileAsync(string path)
     {
         try
@@ -680,6 +665,12 @@ public partial class ResourceViewModel : ObservableObject
             var items = _db.GetSources()
                 .Select(s => SourcesFileCodec.CmsApiItem(s.Name, s.ApiUrl))
                 .ToList();
+            if (_webCatalogDatabase is { } webCatalog)
+            {
+                items.AddRange(webCatalog.GetWebSources()
+                    .Select(s => SourcesFileCodec.WebCatalogItem(s.Kind, s.Name, s.BaseUrl, s.UserAgent, s.Referer)));
+            }
+
             await File.WriteAllTextAsync(path, SourcesFileCodec.Build(ExternalSourcesFile.ScopeResource, items, DateTime.UtcNow.ToString("O")));
             StatusLine = Tr.F(Lang.Vm.ResExportedFormat, items.Count);
         }
@@ -696,7 +687,8 @@ public partial class ResourceViewModel : ObservableObject
         foreach (var bookmark in _db.GetBookmarks())
         {
             Cards.Add(new ResourceCardViewModel(
-                new CmsVodSummary(bookmark.VodId, bookmark.Name, bookmark.Pic, bookmark.Remarks, 0, bookmark.SourceName, null),
+                new WCItem(bookmark.VodId.ToString(), bookmark.Name, bookmark.Pic ?? "",
+                    bookmark.Remarks ?? "", CategoryName: bookmark.SourceName),
                 _posterGate, _http, OpenDetail));
         }
 
@@ -709,7 +701,8 @@ public partial class ResourceViewModel : ObservableObject
         foreach (var bookmark in _db.GetBookmarks(40))
         {
             Bookmarks.Add(new ResourceCardViewModel(
-                new CmsVodSummary(bookmark.VodId, bookmark.Name, bookmark.Pic, bookmark.Remarks, 0, bookmark.SourceName, null),
+                new WCItem(bookmark.VodId.ToString(), bookmark.Name, bookmark.Pic ?? "",
+                    bookmark.Remarks ?? "", CategoryName: bookmark.SourceName),
                 _posterGate, _http, OpenDetail));
         }
     }
@@ -732,9 +725,9 @@ public partial class ResourceViewModel : ObservableObject
     /// </summary>
     public void RefreshLocalized()
     {
-        if (Categories.Count > 0 && Categories[0].Id == 0)
+        if (Categories.Count > 0 && Categories[0].Id == "0")
         {
-            Categories[0] = new CmsCategory(0, Tr.R(Lang.Vm.ResAllCategories));
+            Categories[0] = new WCCategory("0", Tr.R(Lang.Vm.ResAllCategories));
         }
     }
 }

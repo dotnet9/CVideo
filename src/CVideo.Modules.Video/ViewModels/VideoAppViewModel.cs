@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using CVideo.Infrastructure.Interop;
 using CVideo.Infrastructure.Library;
 using CVideo.Infrastructure.Platform;
 using CVideo.Playback.Engine;
@@ -201,8 +200,6 @@ public partial class VideoAppViewModel : ShellViewModel
         OnPropertyChanged(nameof(ResourceModule));
         OnPropertyChanged(nameof(NetworkCinemaModule));
         OnPropertyChanged(nameof(AiModule));
-        // 内置源播种:数据目录缺就补(网页源/CMS 接口/电视播放列表),失败不影响开库。
-        _ = SeedBuiltinSourcesAsync();
     }
 
     /// <summary>语言切换:同步刷新影院/网络影院/网络资源/电视四模块的标签与可见墙。</summary>
@@ -214,121 +211,5 @@ public partial class VideoAppViewModel : ShellViewModel
         NetworkCinemaModule?.RefreshLocalized();
         ResourceModule?.RefreshLocalized();
         TvModule?.RefreshLocalized();
-    }
-
-    /// <summary>
-    /// 内置源播种:清单文件首次运行复制到数据目录(之后以数据目录为准,更新不覆盖);
-    /// 库里对应表为空时才导入 —— 用户手动删过的源不会复活。
-    /// </summary>
-    private async Task SeedBuiltinSourcesAsync()
-    {
-        try
-        {
-            var session = _session;
-            if (session is null)
-            {
-                return;
-            }
-
-            // 产品根未知(Snaps/测试态)不播种,路径相对 cwd 会写脏工作目录。
-            if (string.IsNullOrWhiteSpace(Product.DataRoot))
-            {
-                return;
-            }
-
-            var (cinemaPath, tvPath) = SourceSeeder.EnsureSeedFiles(Product.DataRoot);
-
-            // 网页目录源与 CMS API 源分别补齐。不能用「任意一种源已存在」判断整份清单已导入，
-            // 否则用户只保留/添加了其中一种源时，另一类内置源会永久漏导。
-            var aggregateSourcesAdded = false;
-            if (SourceSeeder.ParseSeed(cinemaPath) is { } cinema)
-            {
-                var webSources = session.NetworkCinema.GetWebSources();
-                var existingWeb = webSources
-                    .Select(row => $"{row.Kind.ToLowerInvariant()}|{row.BaseUrl.TrimEnd('/')}")
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                var existingCms = session.Resources.GetSources()
-                    .Select(row => row.ApiUrl.TrimEnd('/'))
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-                foreach (var (item, target) in SourcesImportPlanner.Plan(cinema).Items)
-                {
-                    switch (target)
-                    {
-                        case SourcesImportTarget.WebCatalog when item.BaseUrl is not null
-                            && CVideo.Content.WebCatalog.WebCatalogProviders.IsSupportedKind(item.Kind):
-                        {
-                            var root = item.BaseUrl.Trim().TrimEnd('/');
-                            var key = $"{item.Kind!.ToLowerInvariant()}|{root}";
-                            if (existingWeb.Add(key))
-                            {
-                                session.NetworkCinema.AddWebSource(
-                                    item.Kind.ToLowerInvariant(),
-                                    item.Name ?? root,
-                                    root,
-                                    CVideo.Content.WebCatalog.WebCatalogSupport.DefaultUserAgent,
-                                    root + "/");
-                            }
-
-                            break;
-                        }
-                        case SourcesImportTarget.CmsApi when item.BaseUrl is not null:
-                        {
-                            var api = SourcesImportPlanner.CmsApiUrl(item).TrimEnd('/');
-                            if (api.Length > 0 && existingCms.Add(api))
-                            {
-                                session.Resources.AddSource(item.Name ?? Tr.R(Lang.Vm.AppBuiltinCmsSource), api);
-                                aggregateSourcesAdded = true;
-                            }
-
-                            break;
-                        }
-                    }
-                }
-
-                ResourceModule?.ReloadSources();
-                // 新增 CMS 源后立即触发聚合，让首页/网络影院首开就能看到真实内容。
-                if (aggregateSourcesAdded && NetworkCinemaModule is { } network)
-                {
-                    await network.RefreshAggregatesAsync();
-                }
-            }
-
-            // 电视播放列表按 URL 逐条补齐:已有一条用户自定义/内置列表,不应阻止其他默认列表导入。
-            if (session.TV is { } tv && SourceSeeder.ParseSeed(tvPath) is { } tvFile)
-            {
-                var existingPlaylists = tv.GetPlaylists()
-                    .Select(row => row.Source.Trim())
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                using var http = new System.Net.Http.HttpClient();
-                foreach (var (item, target) in SourcesImportPlanner.Plan(tvFile).Items)
-                {
-                    if (target == SourcesImportTarget.Television && item.Url is not null
-                        && existingPlaylists.Add(item.Url.Trim()))
-                    {
-                        try
-                        {
-                            var playlistText = await http.GetStringAsync(item.Url);
-                            tv.ImportPlaylist(item.Name ?? Tr.R(Lang.Vm.AppBuiltinTvSource), item.Url, playlistText);
-                        }
-                        catch (Exception)
-                        {
-                            // 单源网络失败跳过,其余继续;未成功的 URL 不加入集合,下次开库可重试。
-                        }
-                    }
-                }
-
-                TvModule?.ReloadPlaylists();
-            }
-
-            if (session.NetworkCinema.GetWebSources().Count > 0 || session.TV is { } tvAfter && tvAfter.GetPlaylists().Count > 0)
-            {
-                StatusLine = Tr.R(Lang.Vm.AppBuiltinLoaded);
-            }
-        }
-        catch (Exception)
-        {
-            // 播种失败不阻塞开库;表空时下次开库自动重试。
-        }
     }
 }

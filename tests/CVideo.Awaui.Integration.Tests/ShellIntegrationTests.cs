@@ -104,13 +104,22 @@ public sealed class AiIntegrationTests
     [Fact]
     public void AiView_WelcomeCases_RenderAsCards()
     {
-        _harness.Pump(30);
+        // 自包含:自己导航,不依赖同类其他用例留下的挂载/消息状态(执行顺序无关)。
+        _harness.Vm.NavigateToAsync("ai").GetAwaiter().GetResult();
+        _harness.Pump(60);
         var ai = _harness.Vm.AiModule!;
-        var cases = ai.WelcomeCases;
+        Assert.True(_harness.ElementsByClass("ai-root").Count >= 1, "AI 面板根未渲染");
 
         if (ai.ShowWelcome)
         {
-            Assert.True(_harness.ElementsByClass("ai-case").Count >= cases.Count, "案例卡渲染不全");
+            Assert.True(_harness.ElementsByClass("ai-case").Count >= ai.WelcomeCases.Count,
+                "案例卡渲染不全");
+        }
+        else
+        {
+            // 对话已开始(同夹具的发送用例先行):退而验证消息行真实挂树。
+            Assert.True(_harness.ElementsByClass("ai-userrow").Count + _harness.ElementsByClass("ai-row").Count > 0,
+                "消息行未渲染");
         }
     }
 }

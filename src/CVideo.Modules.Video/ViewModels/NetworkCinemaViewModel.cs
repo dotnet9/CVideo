@@ -4,7 +4,6 @@ using System.Text.Json;
 using AwAUI.Graphics;
 using AwAUI.Imaging;
 using CVideo.Content.Cinema;
-using CVideo.Content.Resources;
 using CVideo.Content.WebCatalog;
 using CVideo.Infrastructure.Library;
 using CVideo.Infrastructure.NetworkCinema;
@@ -270,29 +269,31 @@ public partial class NetworkCinemaViewModel : ObservableObject
         {
                 foreach (var source in sources)
                 {
-                    var client = new CmsClient(source.ApiUrl);
+                    var provider = new MacCMSCatalogProvider();
+                    var web = CmsCatalogSource.Of(source);
                     try
                     {
-                        var categories = await client.GetCategoriesAsync();
+                        var categories = await provider.CategoriesAsync(web);
                         // 电影/电视剧类目按名字启发:含「电视/剧/连续」算剧集;
                         // 站点没分类时全部归「电影」。
                         var series = categories.Where(c => SeriesCategory(c.Name)).ToList();
                         var movies = categories.Where(c => !SeriesCategory(c.Name) && MovieCategory(c.Name)).ToList();
                         if (movies.Count == 0 && series.Count == 0)
                         {
-                            movies.Add(new CmsCategory(0, "全部"));
+                            movies.Add(new WCCategory("0", "全部"));
                         }
 
                         foreach (var category in movies)
                         {
-                            var pulled = await PullCategoryAsync(client, source, "电影", category.Id, nowMs);
+                            var pulled = await PullCategoryAsync(provider, web, source, "电影",
+                                category.Id == "0" ? null : category, nowMs);
                             totalInserted += pulled.Item1;
                             totalMerged += pulled.Item2;
                         }
 
                         foreach (var category in series)
                         {
-                            var pulled = await PullCategoryAsync(client, source, "电视剧", category.Id, nowMs);
+                            var pulled = await PullCategoryAsync(provider, web, source, "电视剧", category, nowMs);
                             totalInserted += pulled.Item1;
                             totalMerged += pulled.Item2;
                         }
@@ -312,9 +313,10 @@ public partial class NetworkCinemaViewModel : ObservableObject
             }
     }
 
-    /// <summary>单源单分类拉前 2 页摘要;返回(新增, 归并)。</summary>
-    private async Task<(int Inserted, int Merged)> PullCategoryAsync(CmsClient client,
-        CVideo.Infrastructure.Resources.ResourceSource source, string category, int categoryId, long nowMs)
+    /// <summary>单源单分类拉前 2 页摘要;返回(新增, 归并)。cat 为 null = 全站首页。</summary>
+    private async Task<(int Inserted, int Merged)> PullCategoryAsync(MacCMSCatalogProvider provider,
+        WCSource web, CVideo.Infrastructure.Resources.ResourceSource source, string category,
+        WCCategory? cat, long nowMs)
     {
         var inserted = 0;
         var merged = 0;
@@ -322,10 +324,14 @@ public partial class NetworkCinemaViewModel : ObservableObject
         {
             try
             {
-                var result = await client.GetVodListAsync(page, categoryId == 0 ? null : categoryId);
-                var (i, m) = _db.UpsertSummaries(source.Id, source.Name, category,
-                    result.Items.Select(v => (v.Id, v.Name, v.Pic, v.Remarks, ParseYear(v.Year))).ToList(),
-                    nowMs);
+                var result = await provider.ListAsync(web, cat, page);
+                // 库里 vod id 按整数存(CMS 接口的 id 都是数字);个别站点给非数字 id 的条目跳过。
+                var summaries = result.Items
+                    .Where(item => int.TryParse(item.Id, out _))
+                    .Select(item => (int.Parse(item.Id), item.Title, item.CoverUrl, item.Remark,
+                        ParseYear(item.Year)))
+                    .ToList();
+                var (i, m) = _db.UpsertSummaries(source.Id, source.Name, category, summaries, nowMs);
                 inserted += i;
                 merged += m;
                 if (result.Items.Count == 0)
@@ -507,23 +513,18 @@ public partial class NetworkCinemaViewModel : ObservableObject
 
             try
             {
-                var client = new CmsClient(api.ApiUrl);
-                var details = await client.GetDetailAsync([source.VodId]);
-                var detail = details.FirstOrDefault();
-                if (detail is null)
-                {
-                    continue;
-                }
-
-                var groups = detail.PlayGroups.Select((g, gi) => new NCPlayGroup(
-                    source.SourceId, source.SourceName, gi, g.Group,
-                    g.Item2.Select((e, ei) => new NCEpisode(e.Item1, e.Item2, gi, ei)).ToList())).ToList();
+                var provider = new MacCMSCatalogProvider();
+                var detail = await provider.DetailAsync(CmsCatalogSource.Of(api), source.VodId.ToString());
+                var groups = detail.AllLines.Select((line, gi) => new NCPlayGroup(
+                    source.SourceId, source.SourceName, gi, line.Name,
+                    line.Episodes.Select((e, ei) => new NCEpisode(e.Title, e.PageUrl, gi, ei)).ToList())).ToList();
 
                 // 播放缓存按源合并存库。
                 var cache = LoadPlayCache(item) ?? [];
                 cache[source.SourceId] = groups;
-                _db.UpsertDetail(item.Slug, detail.Overview, detail.Rating > 0 ? detail.Rating : null,
-                    detail.CategoryName, detail.Actors, detail.Director, detail.Area,
+                _db.UpsertDetail(item.Slug, detail.Meta?.Overview,
+                    detail.Meta is { Rating: > 0 } meta ? meta.Rating : null,
+                    detail.Meta?.CategoryName, detail.Meta?.Actors, detail.Meta?.Director, detail.Meta?.Area,
                     JsonSerializer.Serialize(cache, JsonOpts), DateTimeOffset.Now.ToUnixTimeMilliseconds());
 
                 if (Selected?.Slug == item.Slug)

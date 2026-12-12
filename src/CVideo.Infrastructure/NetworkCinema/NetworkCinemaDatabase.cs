@@ -100,12 +100,12 @@ public sealed class NetworkCinemaDatabase
     /// <summary>一条网页影视源(清单导入的 fofo/ikanpp/iyf)。</summary>
     public sealed record WebSource(string Id, string Kind, string Name, string BaseUrl, string UserAgent, string Referer, long AddedAt);
 
-    /// <summary>新增网页源;同地址已存在时返回已有 id。</summary>
+    /// <summary>新增网页源;同地址(忽略大小写)已存在时返回已有 id。</summary>
     public string AddWebSource(string kind, string name, string baseUrl, string userAgent, string referer)
     {
         using var connection = Open(_dbPath);
         var existing = ReadRows(connection,
-            "SELECT id FROM nc_web_sources WHERE base_url = @base LIMIT 1",
+            "SELECT id FROM nc_web_sources WHERE base_url = @base COLLATE NOCASE LIMIT 1",
             ("@base", baseUrl));
         if (existing.Count > 0)
         {

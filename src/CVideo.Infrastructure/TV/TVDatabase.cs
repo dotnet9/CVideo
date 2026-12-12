@@ -110,6 +110,28 @@ public sealed class TVDatabase
         return list;
     }
 
+    /// <summary>按来源地址找播放列表(清单重导去重用;忽略首尾空白与末尾斜杠)。</summary>
+    public TVPlaylist? FindPlaylistBySource(string source)
+    {
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT id, name, source, epg_url, channel_count FROM playlists " +
+            "WHERE rtrim(trim(source), '/') = rtrim(trim($source), '/') COLLATE NOCASE LIMIT 1";
+        command.Parameters.AddWithValue("$source", source.Trim());
+        using var reader = command.ExecuteReader();
+        return reader.Read()
+            ? new TVPlaylist(reader.GetString(0), reader.GetString(1), reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetString(3), reader.GetInt32(4))
+            : null;
+    }
+
+    /// <summary>给还没有节目单的播放列表补上 EPG 地址(M3U 自带 url-tvg 时不覆盖)。</summary>
+    public void SetPlaylistEpg(string playlistId, string epgUrl) =>
+        Execute(Open(), null,
+            "UPDATE playlists SET epg_url = $epg WHERE id = $id AND (epg_url IS NULL OR epg_url = '')",
+            ("$epg", epgUrl.Trim()), ("$id", playlistId));
+
     /// <summary>删除播放列表并级联删频道与节目。</summary>
     public void DeletePlaylist(string playlistId)
     {

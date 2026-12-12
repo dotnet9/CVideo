@@ -1,4 +1,4 @@
-using CVideo.Content.Resources;
+using CVideo.Content.WebCatalog;
 
 namespace CVideo.Infrastructure.Resources;
 
@@ -23,15 +23,15 @@ public static class SourceFailover
     /// <summary>
     /// 跨源按名挑条目:精确等名(忽略大小写)优先,其次包含名;都不中给 null。
     /// </summary>
-    public static CmsVodSummary? PickMatch(IReadOnlyList<CmsVodSummary> items, string name)
+    public static WCItem? PickMatch(IReadOnlyList<WCItem> items, string name)
     {
         if (name.Length == 0)
         {
             return null;
         }
 
-        return items.FirstOrDefault(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
-            ?? items.FirstOrDefault(item => item.Name.Contains(name, StringComparison.OrdinalIgnoreCase)
-                || name.Contains(item.Name, StringComparison.OrdinalIgnoreCase));
+        return items.FirstOrDefault(item => item.Title.Equals(name, StringComparison.OrdinalIgnoreCase))
+            ?? items.FirstOrDefault(item => item.Title.Contains(name, StringComparison.OrdinalIgnoreCase)
+                || name.Contains(item.Title, StringComparison.OrdinalIgnoreCase));
     }
 }

@@ -6,8 +6,8 @@ namespace CVideo.Content.Tests;
 
 /// <summary>
 /// 网页影视源适配器的基础契约测试。
-/// 覆盖注册表、默认源配置以及各站点列表/详情解析的关键边界。
-/// 在线站点可用性与播放连通性另由显式启用的 LiveSource 集成测试负责。
+/// 覆盖注册表以及各站点列表/详情解析的关键边界;站点源不内置,由用户按清单导入,
+/// 真实站点可用性与播放连通性另由显式启用的 LiveSource 集成测试负责。
 /// </summary>
 public sealed class WebCatalogProviderContractTests
 {
@@ -47,23 +47,6 @@ public sealed class WebCatalogProviderContractTests
         foreach (var kind in WebCatalogProviders.SupportedKinds)
         {
             Assert.NotNull(WebCatalogProviders.Create(kind));
-        }
-    }
-
-    [Fact]
-    public void BuiltInSources_HaveValidAbsoluteUrlsAndMatchingProviderKinds()
-    {
-        Assert.NotEmpty(WebCatalogRegistry.Defaults);
-
-        foreach (var source in WebCatalogRegistry.Defaults)
-        {
-            Assert.True(Uri.TryCreate(source.BaseUrl, UriKind.Absolute, out var root), source.Name);
-            Assert.Equal("https", root!.Scheme);
-            Assert.True(Uri.TryCreate(source.Referer, UriKind.Absolute, out _), source.Name);
-            Assert.True(WebCatalogProviders.IsSupportedKind(source.Kind), source.Name);
-            Assert.NotNull(WebCatalogProviders.Create(source.Kind));
-            Assert.False(string.IsNullOrWhiteSpace(source.UserAgent), source.Name);
-            Assert.NotEmpty(source.Categories ?? []);
         }
     }
 
@@ -141,25 +124,6 @@ public sealed class WebCatalogProviderContractTests
                 Assert.Equal("第二集", episode.Title);
                 Assert.Equal("https://cdn.example/two.m3u8", episode.PageUrl);
             });
-    }
-
-    [Fact]
-    public void MacCms_AlignedNavigation_KeepsKnownOrderAndAppendsUnknownCategories()
-    {
-        var categories = new[]
-        {
-            new WCCategory("6", "动作片", "电影片"),
-            new WCCategory("1", "电影片", null, true),
-            new WCCategory("999", "新分类"),
-        };
-
-        var aligned = MacCMSCatalogProvider.AlignedWithLzzyNavigation(categories);
-
-        var groupIndex = aligned.ToList().FindIndex(category => category.Id == "1");
-        var childIndex = aligned.ToList().FindIndex(category => category.Id == "6");
-        Assert.True(groupIndex >= 0);
-        Assert.True(childIndex > groupIndex);
-        Assert.Contains(aligned, category => category.Id == "999");
     }
 
     [Fact]

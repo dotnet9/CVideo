@@ -3,7 +3,10 @@ using System.Text.Json;
 
 namespace CVideo.Infrastructure.Interop;
 
-/// <summary>一条外部资源清单条目(字段全集,按 scope 取用;缺字段为 null)。</summary>
+/// <summary>
+/// 一条源清单条目(缺字段为 null)。影视源用 BaseUrl(可选 UserAgent / Referer / ApiBase),
+/// 电视源用 Url(可选 EpgUrl);去向由 kind 与字段形态决定,见 <see cref="SourcesImportPlanner"/>。
+/// </summary>
 public sealed record ExternalSourceItem(
     string? Kind,
     string? Name,
@@ -11,16 +14,23 @@ public sealed record ExternalSourceItem(
     string? Url,
     string? EpgUrl,
     string? Region,
-    bool? IsEnabled);
+    bool? IsEnabled,
+    string? UserAgent = null,
+    string? Referer = null,
+    string? ApiBase = null);
 
-/// <summary>一份外部资源清单 JSON(scope 区分 catalogResource / networkCinema / television)。</summary>
+/// <summary>一份源清单 JSON。scope 只提示清单主要给哪个页面;导入逐条分类,不依赖 scope。</summary>
 public sealed record ExternalSourcesFile(
     string Scope,
     string ExportedAt,
-    IReadOnlyList<ExternalSourceItem> Items)
+    IReadOnlyList<ExternalSourceItem> Items,
+    int Version = ExternalSourcesFile.WireVersion)
 {
-    /// <summary>清单格式标签;取值沿用上游导出文件,保证两边文件互通(仓库中唯一字面量)。</summary>
+    /// <summary>清单格式标签;以 .sources 结尾即认(兼容上游导出文件),规范值 cvideo.sources。</summary>
     public const string WireFormatTag = "cvideo.sources";
+
+    /// <summary>清单格式版本;目前只有 1,读取方遇到更高版本仍按 1 解析。</summary>
+    public const int WireVersion = 1;
 
     public const string ScopeResource = "catalogResource";
     public const string ScopeCinema = "networkCinema";
@@ -28,9 +38,9 @@ public sealed record ExternalSourcesFile(
 }
 
 /// <summary>
-/// 外部资源清单 JSON 的解析与生成(纯逻辑,离线可测),让 CVideo 与上游资源清单互通:
-/// 电视条目是 M3U+EPG 地址(CVideo 直接可导),CMS 接口源进资源模块,
-/// 受支持的网页适配器源(fofo/ikanpp/iyf)进网络影院;其余(图集站/AV 站)跳过并回报。
+/// 源清单 JSON 的解析与生成(纯逻辑,离线可测)。站点源一律不内置,用户按本格式导入:
+/// 电视条目是 M3U+EPG 地址,CMS 接口源进资源模块,受支持的网页适配器源进网络影院;
+/// 其余(图集站/AV 站等不认识的 kind)跳过并回报。字段说明见 docs/source-format.md。
 /// </summary>
 public static class SourcesFileCodec
 {
@@ -56,6 +66,11 @@ public static class SourcesFileCodec
 
             var scope = Str(root, "scope") ?? string.Empty;
             var exportedAt = Str(root, "exportedAt") ?? string.Empty;
+            var version = root.TryGetProperty("version", out var versionValue)
+                && versionValue.ValueKind == JsonValueKind.Number
+                && versionValue.TryGetInt32(out var versionNumber) && versionNumber > 0
+                    ? versionNumber
+                    : ExternalSourcesFile.WireVersion;
             var list = new List<ExternalSourceItem>();
             foreach (var item in items.EnumerateArray())
             {
@@ -71,10 +86,13 @@ public static class SourcesFileCodec
                     Str(item, "urlString"),
                     Str(item, "epgURLString"),
                     Str(item, "region"),
-                    Bool(item, "isEnabled")));
+                    Bool(item, "isEnabled"),
+                    Str(item, "userAgent"),
+                    Str(item, "referer"),
+                    Str(item, "apiBase")));
             }
 
-            return new ExternalSourcesFile(scope, exportedAt, list);
+            return new ExternalSourcesFile(scope, exportedAt, list, version);
         }
         catch (JsonException)
         {
@@ -130,12 +148,27 @@ public static class SourcesFileCodec
                     writer.WriteBoolean("isEnabled", enabled);
                 }
 
+                if (item.UserAgent is not null)
+                {
+                    writer.WriteString("userAgent", item.UserAgent);
+                }
+
+                if (item.Referer is not null)
+                {
+                    writer.WriteString("referer", item.Referer);
+                }
+
+                if (item.ApiBase is not null)
+                {
+                    writer.WriteString("apiBase", item.ApiBase);
+                }
+
                 writer.WriteEndObject();
             }
 
             writer.WriteEndArray();
             writer.WriteString("scope", scope);
-            writer.WriteNumber("version", 1);
+            writer.WriteNumber("version", ExternalSourcesFile.WireVersion);
             writer.WriteEndObject();
         }
 
@@ -170,6 +203,10 @@ public static class SourcesFileCodec
     /// <summary>CMS 接口条目(导出用):baseURL=苹果 CMS api 地址。</summary>
     public static ExternalSourceItem CmsApiItem(string name, string baseUrl) =>
         new("cms", name, baseUrl, null, null, null, true);
+
+    /// <summary>网页适配器条目(导出用):baseURL=站点根,userAgent/referer 原样带出。</summary>
+    public static ExternalSourceItem WebCatalogItem(string kind, string name, string baseUrl, string userAgent, string referer) =>
+        new(kind, name, baseUrl, null, null, null, true, userAgent, referer);
 
     private static string? Str(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
@@ -209,12 +246,26 @@ public sealed record SourcesImportPlan(
 /// <summary>互导计划器(纯逻辑):清单 JSON → 逐条分类为电视源/CMS 接口源/网页源/跳过。</summary>
 public static class SourcesImportPlanner
 {
-    /// <summary>受支持的网页适配器 kind(正规影视站;图集站与 AV 站明确跳过)。</summary>
-    public static readonly string[] WebCatalogKinds = ["fofo", "ikanpp", "iyf"];
+    /// <summary>
+    /// 归网页适配器源的 kind:取 provider 注册表里 CMS 接口以外的全部 kind,新增适配器不必在这里补词表。
+    /// </summary>
+    public static IReadOnlyList<string> WebCatalogKinds { get; } =
+        CVideo.Content.WebCatalog.WebCatalogProviders.SupportedKinds
+            .Where(kind => !IsCmsKind(kind))
+            .ToArray();
 
-    /// <summary>CMS 接口源补全 api 地址:清单里的 maccms 条目常只有站点根,接口路径由这里拼。</summary>
+    /// <summary>
+    /// CMS 接口源补全 api 地址(统一去掉末尾斜杠,同一个接口写不写斜杠都算同一个源):
+    /// 清单写了 apiBase 用它;已是完整接口(含 api.php)原样;只有站点根时补标准路径。
+    /// </summary>
     public static string CmsApiUrl(ExternalSourceItem item)
     {
+        var apiBase = (item.ApiBase ?? string.Empty).Trim().TrimEnd('/');
+        if (apiBase.Length > 0)
+        {
+            return apiBase;
+        }
+
         var baseText = (item.BaseUrl ?? string.Empty).Trim().TrimEnd('/');
         if (baseText.Contains("api.php", StringComparison.OrdinalIgnoreCase))
         {
@@ -223,6 +274,11 @@ public static class SourcesImportPlanner
 
         return baseText.Length == 0 ? string.Empty : baseText + "/api.php/provide/vod/";
     }
+
+    /// <summary>maccms 与 cms 两种写法都归 CMS 接口源。</summary>
+    private static bool IsCmsKind(string kind) =>
+        kind.Contains("maccms", StringComparison.OrdinalIgnoreCase)
+        || kind.Contains("cms", StringComparison.OrdinalIgnoreCase);
 
     public static SourcesImportPlan Plan(ExternalSourcesFile file)
     {
@@ -264,20 +320,26 @@ public static class SourcesImportPlanner
         }
 
         // maccms 也归 CMS 接口源(接口地址由 CmsApiUrl 补全);其余受支持 kind 走网页源。
+        // 认得出 kind 但没给地址的条目导不进任何库,按跳过处理。
         if (item.Kind is not null)
         {
             var kind = item.Kind.ToLowerInvariant();
-            if (kind.Contains("maccms") || kind.Contains("cms"))
+            if (IsCmsKind(kind))
             {
-                return SourcesImportTarget.CmsApi;
+                return HasAddress(item) ? SourcesImportTarget.CmsApi : SourcesImportTarget.Skipped;
             }
 
             if (WebCatalogKinds.Contains(kind))
             {
-                return SourcesImportTarget.WebCatalog;
+                return string.IsNullOrWhiteSpace(item.BaseUrl)
+                    ? SourcesImportTarget.Skipped
+                    : SourcesImportTarget.WebCatalog;
             }
         }
 
         return SourcesFileCodec.IsCmsApiSource(item) ? SourcesImportTarget.CmsApi : SourcesImportTarget.Skipped;
     }
+
+    private static bool HasAddress(ExternalSourceItem item) =>
+        !string.IsNullOrWhiteSpace(item.BaseUrl) || !string.IsNullOrWhiteSpace(item.ApiBase);
 }

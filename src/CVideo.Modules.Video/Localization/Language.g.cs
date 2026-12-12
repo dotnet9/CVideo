@@ -190,11 +190,9 @@ public static class Language
         public const string ActorStatusFormat = "Localization.CVideo_Video.Vm.ActorStatusFormat";
         public const string ActorWorksFormat = "Localization.CVideo_Video.Vm.ActorWorksFormat";
         public const string ActorWorksSuffix = "Localization.CVideo_Video.Vm.ActorWorksSuffix";
-        public const string AppBuiltinCmsSource = "Localization.CVideo_Video.Vm.AppBuiltinCmsSource";
-        public const string AppBuiltinLoaded = "Localization.CVideo_Video.Vm.AppBuiltinLoaded";
-        public const string AppBuiltinTvSource = "Localization.CVideo_Video.Vm.AppBuiltinTvSource";
         public const string AppNewImportsFormat = "Localization.CVideo_Video.Vm.AppNewImportsFormat";
         public const string CardsCountFormat = "Localization.CVideo_Video.Vm.CardsCountFormat";
+        public const string CatalogAlreadyPresentFormat = "Localization.CVideo_Video.Vm.CatalogAlreadyPresentFormat";
         public const string CatalogExportFailedFormat = "Localization.CVideo_Video.Vm.CatalogExportFailedFormat";
         public const string CatalogImportFailedFormat = "Localization.CVideo_Video.Vm.CatalogImportFailedFormat";
         public const string CatalogScopeHeadFormat = "Localization.CVideo_Video.Vm.CatalogScopeHeadFormat";
@@ -395,6 +393,7 @@ public static class Language
         public const string TvViewCards = "Localization.CVideo_Video.Vm.TvViewCards";
         public const string TvViewList = "Localization.CVideo_Video.Vm.TvViewList";
         public const string TvWebSkippedFormat = "Localization.CVideo_Video.Vm.TvWebSkippedFormat";
+        public const string TvWebToResourceFormat = "Localization.CVideo_Video.Vm.TvWebToResourceFormat";
         public const string ViewCards = "Localization.CVideo_Video.Vm.ViewCards";
         public const string ViewList = "Localization.CVideo_Video.Vm.ViewList";
         public const string ViewPosters = "Localization.CVideo_Video.Vm.ViewPosters";

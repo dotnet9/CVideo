@@ -5,7 +5,7 @@ using System.Net.Http;
 namespace CVideo.Content.WebCatalog;
 
 /// <summary>目录源请求失败:带 HTTP 状态码(0 = 网络不可达),地址失效类错误供上层换镜像重试。</summary>
-public sealed class CatalogHttpException(int status, string message) : Exception(message)
+public class CatalogHttpException(int status, string message) : Exception(message)
 {
     public int Status { get; } = status;
 
@@ -13,6 +13,13 @@ public sealed class CatalogHttpException(int status, string message) : Exception
     public bool IsAddressFailure =>
         Status == 0 || Status >= 500 || Status == 403;
 }
+
+/// <summary>
+/// 站点可达但确实没有这一条(下架,或换源后 id 失效)。和「站点挂了」分开:
+/// 上层据此按名重搜,而不是把整个源判成失败。404 让 IsAddressFailure 保持 false
+/// (地址失效类错误是 0/5xx/403)。每个适配器找不到内容时都抛这一种。
+/// </summary>
+public sealed class CatalogNotFoundException(string message) : CatalogHttpException(404, message);
 
 /// <summary>
 /// 目录源的 HTTP 层:单例客户端(带 Cookie 会话,站点登录态/验证 Cookie 自动保持),

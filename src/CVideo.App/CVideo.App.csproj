@@ -38,8 +38,6 @@
              Link="Resources\Models\local-llm.json" />
     <Content Include="..\..\tools\mcp_stdio_bridge.py" CopyToOutputDirectory="PreserveNewest"
              Link="Vendor\mcp\mcp_stdio_bridge.py" />
-    <Content Include="..\..\Resources\Sources\*.json" CopyToOutputDirectory="PreserveNewest"
-             Link="Resources\Sources\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,38 @@
+{
+  "format": "cvideo.sources",
+  "version": 1,
+  "scope": "networkCinema",
+  "exportedAt": "2026-01-01T00:00:00Z",
+  "items": [
+    {
+      "kind": "maccms",
+      "name": "示例采集站(直接写接口地址)",
+      "baseURL": "https://api.example.com/api.php/provide/vod/"
+    },
+    {
+      "kind": "maccms",
+      "name": "示例采集站(站点根 + 接口地址)",
+      "baseURL": "https://www.example.com",
+      "apiBase": "https://api.example.com/api.php/provide/vod/"
+    },
+    {
+      "kind": "fofo",
+      "name": "示例网页源(自带请求头)",
+      "baseURL": "https://web.example.com",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "referer": "https://web.example.com/"
+    },
+    {
+      "kind": "ikanpp",
+      "name": "示例网页源(不带请求头,用默认值)",
+      "baseURL": "https://another.example.com"
+    },
+    {
+      "kind": "iptv",
+      "name": "示例直播列表",
+      "urlString": "https://live.example.com/playlist.m3u",
+      "epgURLString": "https://epg.example.com/guide.xml",
+      "region": "CN"
+    }
+  ]
+}
