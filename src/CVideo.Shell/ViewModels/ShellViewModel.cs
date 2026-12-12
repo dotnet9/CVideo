@@ -832,7 +832,8 @@ public partial class ShellViewModel : ObservableObject
             ClosePlayer();
         }
 
-        var isAlwaysOpen = module is "gallery" or "settings";
+        // 首页是壳级入口(外部进程参数直播也落它),不随模块停放收起。
+        var isAlwaysOpen = module is "gallery" or "settings" or "home";
         if (!isAlwaysOpen && _session is null)
         {
             StatusLine = Tr.R(Lang.Main.NeedLibrary);

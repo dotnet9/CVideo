@@ -21,6 +21,9 @@ public partial class HomeView
     private IDisposable? _tvBind;
     private System.Threading.Timer? _heroTimer;
     private int _heroIndex;
+    private readonly State<AwAUI.Graphics.Bitmap?> _heroPoster = new((AwAUI.Graphics.Bitmap?)null);
+    private string? _heroPosterPath;
+    private CinemaCardViewModel? _heroBound;
 
     private const int HeroSize = 4;
     private static readonly TimeSpan HeroInterval = TimeSpan.FromSeconds(6);
@@ -66,6 +69,38 @@ public partial class HomeView
                 card.Rating is > 0 ? $"★{card.Rating:0.0}" : null,
                 Tr.R(card.IsSeries ? HomeLang.Home.KindSeries : HomeLang.Home.KindMovie),
             }.Where(part => !string.IsNullOrEmpty(part)));
+
+    /// <summary>hero 艺术面板海报源(懒加载;未加载为 null,露渐变底)。</summary>
+    public AwAUI.UI.ImageSource? HeroPosterSource =>
+        _heroPoster.Value is { } bitmap ? AwAUI.UI.ImageSource.FromBitmap(bitmap) : null;
+
+    /// <summary>hero 海报懒加载:活动卡换了(轮换/跳点/数据变)才重拉,宿主内存缓存去重。</summary>
+    private void RefreshHeroPoster()
+    {
+        var cards = HeroCards;
+        if (cards.Count == 0)
+        {
+            return;
+        }
+
+        var active = cards[Math.Clamp(_heroIndex, 0, cards.Count - 1)];
+        if (!ReferenceEquals(_heroBound, active))
+        {
+            _heroBound = active;
+            _heroPosterPath = null;
+            _heroPoster.Value = null;
+        }
+
+        var path = active.PosterPath;
+        if (path is null || path == _heroPosterPath)
+        {
+            return;
+        }
+
+        _heroPosterPath = path;
+        _heroPoster.Value = null;
+        _vm?.CinemaModule?.LoadImageAsync(path, bitmap => _heroPoster.Value = bitmap);
+    }
 
     /// <summary>四类型分区行:电影/剧集按片长类型,动漫/综艺按类型标签关键词;空行不进列表。</summary>
     public IEnumerable<(string Title, string Sub, IReadOnlyList<CinemaCardViewModel> Cards)> SectionRows(
@@ -137,6 +172,7 @@ public partial class HomeView
     private void JumpHero(int index)
     {
         _heroIndex = index;
+        RefreshHeroPoster();
         Invalidate();
     }
 
@@ -159,6 +195,7 @@ public partial class HomeView
         }
 
         _heroIndex = (_heroIndex + 1) % count;
+        RefreshHeroPoster();
         Invalidate();
     }
 
@@ -186,7 +223,11 @@ public partial class HomeView
         BindModules();
     }
 
-    private void OnShellChanged() => Invalidate();
+    private void OnShellChanged()
+    {
+        RefreshHeroPoster();
+        Invalidate();
+    }
 
     private void OnShellPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -254,5 +295,9 @@ public partial class HomeView
         _tvBind = null;
     }
 
-    private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => Invalidate();
+    private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        RefreshHeroPoster();
+        Invalidate();
+    }
 }

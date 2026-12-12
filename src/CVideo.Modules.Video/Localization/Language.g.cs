@@ -50,10 +50,12 @@ public static class Language
         public const string LibraryNone = "Localization.CVideo_Video.Home.LibraryNone";
         public const string OpenCinema = "Localization.CVideo_Video.Home.OpenCinema";
         public const string PlayNow = "Localization.CVideo_Video.Home.PlayNow";
+        public const string QuickHint = "Localization.CVideo_Video.Home.QuickHint";
         public const string QuickHistory = "Localization.CVideo_Video.Home.QuickHistory";
         public const string QuickLibrary = "Localization.CVideo_Video.Home.QuickLibrary";
         public const string QuickOnline = "Localization.CVideo_Video.Home.QuickOnline";
         public const string QuickSources = "Localization.CVideo_Video.Home.QuickSources";
+        public const string QuickTitle = "Localization.CVideo_Video.Home.QuickTitle";
         public const string QuickTv = "Localization.CVideo_Video.Home.QuickTv";
         public const string RowAnime = "Localization.CVideo_Video.Home.RowAnime";
         public const string RowAnimeSub = "Localization.CVideo_Video.Home.RowAnimeSub";
@@ -68,6 +70,8 @@ public static class Language
         public const string SectionContinue = "Localization.CVideo_Video.Home.SectionContinue";
         public const string SectionContinueSub = "Localization.CVideo_Video.Home.SectionContinueSub";
         public const string SectionEnterOnline = "Localization.CVideo_Video.Home.SectionEnterOnline";
+        public const string SectionFeatured = "Localization.CVideo_Video.Home.SectionFeatured";
+        public const string SectionFeaturedSub = "Localization.CVideo_Video.Home.SectionFeaturedSub";
         public const string SectionOnline = "Localization.CVideo_Video.Home.SectionOnline";
         public const string SectionOnlineSub = "Localization.CVideo_Video.Home.SectionOnlineSub";
         public const string StatLibrary = "Localization.CVideo_Video.Home.StatLibrary";

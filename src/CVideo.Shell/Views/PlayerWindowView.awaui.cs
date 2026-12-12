@@ -193,14 +193,18 @@ public partial class PlayerWindowView
     }
 
     /// <summary>
-    /// 解码帧到达:UI 线程通知图片缓存位图已原处改写(版本递增 + 重绘使用者)。
-    /// 框架契约:单凭解码线程 Bitmap.Invalidate 不触发重绘,必须 NotifyChanged。
+    /// 解码帧到达:UI 线程先搬运像素进展示位图(与解码线程互斥,满足框架契约
+    /// 「位图原处改写须在 UI 线程、两帧之间」),再通知图片缓存递增版本并重绘。
     /// </summary>
     private void OnFrameDisplayed(object? sender, EventArgs e) => AwUi.Post(() =>
     {
-        if (Root?.Images is { } images && Vm?.SoftwareFrame is { } frame)
+        if (Vm?.Session is CVideo.Playback.Engine.VideoPlayerSession vlc)
         {
-            images.NotifyChanged(AwAUI.UI.ImageSource.FromBitmap(frame));
+            vlc.CopyPendingFrame();
+            if (Root?.Images is { } images && vlc.FrameBitmap is { } frame)
+            {
+                images.NotifyChanged(AwAUI.UI.ImageSource.FromBitmap(frame));
+            }
         }
     });
 

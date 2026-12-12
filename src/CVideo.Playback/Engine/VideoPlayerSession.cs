@@ -316,6 +316,7 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
     private IntPtr _frameB = IntPtr.Zero;
     private IntPtr _frameWrite = IntPtr.Zero;
     private IntPtr _frameDisplay = IntPtr.Zero;
+    private IntPtr _frameReady = IntPtr.Zero;
     private long _frameBytes;
     private AwAUI.Graphics.Bitmap? _frameBitmap;
     private readonly object _frameGate = new();
@@ -358,8 +359,8 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
         Player.SetVideoCallbacks(_lockCb, _unlockCb, _displayCb);
     }
 
-    /// <summary>按协商出的宽高重建双缓冲与展示位图(横竖屏/任意分辨率自适应)。
-    /// 在 libvlc 格式协商阶段调用,解码尚未写入,重建安全。</summary>
+    /// <summary>按协商出的宽高重建帧缓冲(解码写 A/B 轮换,展示位图独占第三块,
+    /// UI 线程 CopyPendingFrame 时搬运)。在 libvlc 格式协商阶段调用,解码尚未写入。</summary>
     private unsafe void RebuildFrameBuffers(uint width, uint height)
     {
         lock (_frameGate)
@@ -368,10 +369,12 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
             _frameBytes = width * 4L * height;
             _frameA = Marshal.AllocHGlobal(new IntPtr(_frameBytes));
             _frameB = Marshal.AllocHGlobal(new IntPtr(_frameBytes));
+            _frameDisplay = Marshal.AllocHGlobal(new IntPtr(_frameBytes));
             new Span<byte>((void*)_frameA, checked((int)_frameBytes)).Clear();
             new Span<byte>((void*)_frameB, checked((int)_frameBytes)).Clear();
+            new Span<byte>((void*)_frameDisplay, checked((int)_frameBytes)).Clear();
             _frameWrite = _frameA;
-            _frameDisplay = _frameA;
+            _frameReady = IntPtr.Zero;
             _frameBitmap = AwAUI.Graphics.Bitmap.Wrap(_frameDisplay,
                 new PixelSize((int)width, (int)height),
                 (int)(width * 4), AwAUI.Graphics.PixelFormat.Bgra8888);
@@ -425,9 +428,10 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
     {
         lock (_frameGate)
         {
-            // 写缓冲 → 展示缓冲:界面读取侧永不与解码写入同块,防撕裂。
-            Buffer.MemoryCopy((void*)_frameWrite, (void*)_frameDisplay,
-                _frameBytes, _frameBytes);
+            // 解码线程只换缓冲:刚完成的帧留在 _frameReady,下一帧写另一块。
+            // 展示位图(_frameDisplay)的像素搬运由 UI 线程 CopyPendingFrame 完成 ——
+            // 框架契约:位图原处改写必须在 UI 线程、两帧之间(解码线程写会与 GPU 上传赛跑,AV 崩溃)。
+            _frameReady = _frameWrite;
             _frameWrite = _frameWrite == _frameA ? _frameB : _frameA;
         }
 
@@ -440,9 +444,29 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
             _fpsPrev = _fpsFrames;
             _fpsWindowStart = now;
         }
-        // 像素已写入展示缓冲;版本递增与重绘由界面侧 FrameDisplayed → Images.NotifyChanged 完成
-        // (框架契约:改写后的通知须在 UI 线程,单凭解码线程 Invalidate 不触发重绘)。
+
         FrameDisplayed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// UI 线程:把最新待显帧拷进展示位图(与解码线程的缓冲交换互斥)。
+    /// 随后由调用方 Images.NotifyChanged 递增版本并重绘;两者同在 UI 线程即满足框架契约。
+    /// UI 落后解码超过一帧时本帧像素可能撕裂,但内存始终有效(AV 不可能)。
+    /// </summary>
+    public unsafe void CopyPendingFrame()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        lock (_frameGate)
+        {
+            if (_frameReady != IntPtr.Zero && _frameDisplay != IntPtr.Zero && _frameBytes > 0)
+            {
+                Buffer.MemoryCopy((void*)_frameReady, (void*)_frameDisplay, _frameBytes, _frameBytes);
+            }
+        }
     }
 
     private long _fpsFrames;
@@ -452,6 +476,7 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
     private void FreeFrameBuffers()
     {
         _frameBitmap = null;
+        _frameReady = IntPtr.Zero;
         if (_frameA != IntPtr.Zero)
         {
             Marshal.FreeHGlobal(_frameA);
@@ -462,6 +487,12 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
         {
             Marshal.FreeHGlobal(_frameB);
             _frameB = IntPtr.Zero;
+        }
+
+        if (_frameDisplay != IntPtr.Zero)
+        {
+            Marshal.FreeHGlobal(_frameDisplay);
+            _frameDisplay = IntPtr.Zero;
         }
     }
 }
