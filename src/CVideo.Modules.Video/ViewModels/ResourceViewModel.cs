@@ -45,6 +45,12 @@ public partial class ResourceCardViewModel : ObservableObject
     [ObservableProperty]
     public partial Bitmap? Poster { get; set; }
 
+    partial void OnPosterChanged(Bitmap? value) => OnPropertyChanged(nameof(DetailPoster));
+
+    /// <summary>详情页大图来源(海报位图包装;无海报时 null 走占位)。</summary>
+    public AwAUI.UI.ImageSource? DetailPoster =>
+        Poster is { } poster ? AwAUI.UI.ImageSource.FromBitmap(poster) : null;
+
     /// <summary>由卡片控件在挂到视觉树时调用。</summary>
     public void RequestPoster()
     {
@@ -105,6 +111,9 @@ public sealed partial class ResourceActorViewModel(string name, bool followed, A
 
 /// <summary>详情页一条线路。</summary>
 public sealed record ResourcePlayGroup(string Name, IReadOnlyList<ResourceEpisode> Episodes);
+
+/// <summary>详情「作品信息」面板一行(键 + 值)。</summary>
+public sealed record ResourceInfoRow(string Key, string Value);
 
 /// <summary>
 /// 网络资源面板:用户按源清单导入苹果 CMS 站点 → 分类筛选海报墙 → 搜索 → 详情分集播放;
@@ -170,7 +179,15 @@ public partial class ResourceViewModel : ObservableObject
 
     /// <summary>详情文本(线路/简介在下面板绑定)。</summary>
     [ObservableProperty]
+    public partial string Overview { get; set; } = string.Empty;
+
+    /// <summary>猜你喜欢:同源海报墙中与当前影片不同的前几张。</summary>
+    public ObservableCollection<ResourceCardViewModel> GuessCards { get; } = new();
+    [ObservableProperty]
     public partial string DetailLine { get; set; } = string.Empty;
+
+    /// <summary>作品信息面板行(类型/年份/地区/评分/备注 + 线路与分集统计)。</summary>
+    public IReadOnlyList<ResourceInfoRow> InfoRows { get; private set; } = [];
 
     /// <summary>分类 0 = 全部。</summary>
     private string? _categoryId;
@@ -352,6 +369,14 @@ public partial class ResourceViewModel : ObservableObject
         IsBusy = true;
         try
         {
+            // 先清掉上一次的详情:拉取失败或为空时不残留旧数据。
+            PlayGroups.Clear();
+            Actors.Clear();
+            GuessCards.Clear();
+            Overview = string.Empty;
+            InfoRows = [];
+            OnPropertyChanged(nameof(InfoRows));
+            card.RequestPoster();
             var detail = await WithFailoverAsync(async source =>
             {
                 var provider = new MacCMSCatalogProvider();
@@ -369,7 +394,6 @@ public partial class ResourceViewModel : ObservableObject
                     return await provider.DetailAsync(web, match.Id);
                 }
             }, card.Name);
-            PlayGroups.Clear();
             if (detail is null)
             {
                 DetailLine = Tr.R(Lang.Vm.ResDetailEmpty);
@@ -389,8 +413,16 @@ public partial class ResourceViewModel : ObservableObject
                 meta is { Rating: > 0 } ? $"★{meta.Rating:0.0}" : null, detail.Item.Remark,
             }.Where(s => !string.IsNullOrEmpty(s)));
 
+            Overview = meta?.Overview is { Length: > 0 } o ? CleanOverview(o) : string.Empty;
+            foreach (var cand in Cards.Where(c => c.Id != detail.Item.Id).Take(6))
+            {
+                GuessCards.Add(cand);
+            }
+
+            InfoRows = BuildInfoRows(meta, detail.Item.Remark);
+            OnPropertyChanged(nameof(InfoRows));
+
             // M33:演员行 + 关注态(详情接口的 vod_actor 逗号分隔)。
-            Actors.Clear();
             foreach (var name in (meta?.Actors ?? string.Empty)
                          .Split([',', '，', '/', '、'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                          .Take(12))
@@ -418,6 +450,56 @@ public partial class ResourceViewModel : ObservableObject
 
     [RelayCommand]
     private void CloseDetail() => SelectedCard = null;
+
+    /// <summary>立即播放:第一条线路的第一集。</summary>
+    [RelayCommand]
+    private void PlayFirst()
+    {
+        var episode = PlayGroups.FirstOrDefault()?.Episodes.FirstOrDefault();
+        if (episode is not null)
+        {
+            PlayEpisode(episode);
+        }
+    }
+
+    /// <summary>详情简介清洗:去 HTML 标签,还原常见实体,折叠空白。</summary>
+    private static string CleanOverview(string raw)
+    {
+        var text = System.Text.RegularExpressions.Regex.Replace(raw, "<[^>]+>", "");
+        text = text.Replace("&nbsp;", " ").Replace("&amp;", "&")
+            .Replace("&lt;", "<").Replace("&gt;", ">").Replace("&quot;", "\"").Replace("&#39;", "'");
+        return System.Text.RegularExpressions.Regex.Replace(text, @"\s{2,}", " ").Trim();
+    }
+
+    /// <summary>作品信息面板行:类型/年份/地区/评分/备注 + 线路与分集统计。</summary>
+    private List<ResourceInfoRow> BuildInfoRows(WCMeta? meta, string? remark)
+    {
+        var rows = new List<ResourceInfoRow>();
+        void Add(string key, string? value)
+        {
+            if (!string.IsNullOrEmpty(value))
+            {
+                rows.Add(new ResourceInfoRow(key, value));
+            }
+        }
+
+        if (meta is { } m)
+        {
+            Add(Tr.R(Lang.Vm.ResInfoCategory), m.CategoryName);
+            Add(Tr.R(Lang.Vm.ResInfoYear), m.Year);
+            Add(Tr.R(Lang.Vm.ResInfoArea), m.Area);
+            if (m is { Rating: > 0 } rated)
+            {
+                rows.Add(new ResourceInfoRow(Tr.R(Lang.Vm.ResInfoRating), $"★{rated.Rating:0.0}"));
+            }
+        }
+
+        Add(Tr.R(Lang.Vm.ResInfoRemark), remark);
+        rows.Add(new ResourceInfoRow(Tr.R(Lang.Vm.ResInfoLines), PlayGroups.Count.ToString()));
+        rows.Add(new ResourceInfoRow(Tr.R(Lang.Vm.ResInfoEpisodes),
+            PlayGroups.Sum(static group => group.Episodes.Count).ToString()));
+        return rows;
+    }
 
     // —— 演员作品页与关注(M33):详情侧栏点演员 → 跨源搜其作品;关注列表可回看 ——
 

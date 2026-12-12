@@ -159,69 +159,131 @@
             </div>
         }
 
-            @* 详情侧栏:面板规格(圆角 18 + 面板填充) *@
+            @* 详情:一等页面(pagehead 返回 + 海报/信息/操作 + 双栏选集/作品信息 + 猜你喜欢) *@
             @if (Vm is { SelectedCard: not null } detail)
             {
-                <div class="rv-detail rv-detailpage">
-                    <div class="rv-detailhead">
-                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs"
+                <div class="rv-detailpage">
+                    <div class="rv-pagehead">
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
                                 @onclick="() => detail.CloseDetailCommand.Execute(null)">
                             <text>@Tr.R(Lang.Resource.BackToList)</text>
                         </Button>
                     </div>
                     <div class="rv-detailscroll">
-                        <text class="rv-detailtitle">@(detail.SelectedCard?.Name ?? string.Empty)</text>
-                        <text class="rv-detailline">@detail.DetailLine</text>
-
-                        @* 演员:点名字进作品页;☆ 关注主演 *@
-                        @if (detail.Actors.Count > 0)
-                        {
-                            <div class="rv-block">
-                                <div class="rv-casthead">
-                                    <text class="rv-blocktitle">@Tr.R(Lang.Resource.CastSection)</text>
-                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs"
-                                            @onclick="() => detail.ToggleFollowActorCommand.Execute(null)">
-                                        <text>@Tr.R(Lang.Resource.FollowCast)</text>
-                                    </Button>
-                                </div>
-                                <div class="rv-chipwrap">
-                                    @foreach (var member in detail.Actors)
+                        <div class="rv-dhero">
+                            @if (detail.SelectedCard is { } head)
+                            {
+                                @if (head.DetailPoster is { } poster)
+                                {
+                                    <Image Source="@poster" Class="rv-dposter" Style="object-fit:cover;" />
+                                }
+                                else
+                                {
+                                    <div class="rv-dposter rv-dposter-empty">
+                                        <text class="rv-dpostertitle">@head.Name</text>
+                                    </div>
+                                }
+                                <div class="rv-dinfo">
+                                    <text class="rv-eyebrow">CVIDEO · @(detail.SelectedSource?.Name ?? string.Empty)</text>
+                                    <text class="rv-dtitle">@head.Name</text>
+                                    <text class="rv-dmeta">@detail.DetailLine</text>
+                                    @if (!string.IsNullOrEmpty(detail.Overview))
                                     {
-                                        <div class="rv-castchip" @key="member">
-                                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs"
-                                                    @onclick="() => member.OpenCommand.Execute(null)">
-                                                <text>@member.Name</text>
+                                        <text class="rv-doverview">@detail.Overview</text>
+                                    }
+                                    <div class="rv-dactions">
+                                        <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm"
+                                                @onclick="() => detail.PlayFirstCommand.Execute(null)">
+                                            <text>@Tr.R(Lang.Resource.PlayNow)</text>
+                                        </Button>
+                                    </div>
+                                    <text class="rv-dhint">@Tr.R(Lang.Resource.DetailHint)</text>
+
+                                    @* 演员:点名字进作品页;☆ 关注主演 *@
+                                    @if (detail.Actors.Count > 0)
+                                    {
+                                        <div class="rv-casthead">
+                                            <text class="rv-blocktitle">@Tr.R(Lang.Resource.CastSection)</text>
+                                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs"
+                                                    @onclick="() => detail.ToggleFollowActorCommand.Execute(null)">
+                                                <text>@Tr.R(Lang.Resource.FollowCast)</text>
                                             </Button>
-                                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" Class="rv-followbtn"
-                                                    @onclick="() => detail.ToggleActorFollow(member.Name)">
-                                                <text>@member.FollowGlyph</text>
-                                            </Button>
+                                        </div>
+                                        <div class="rv-chipwrap">
+                                            @foreach (var member in detail.Actors)
+                                            {
+                                                <div class="rv-castchip" @key="member">
+                                                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs"
+                                                            @onclick="() => member.OpenCommand.Execute(null)">
+                                                        <text>@member.Name</text>
+                                                    </Button>
+                                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" Class="rv-followbtn"
+                                                            @onclick="() => detail.ToggleActorFollow(member.Name)">
+                                                        <text>@member.FollowGlyph</text>
+                                                    </Button>
+                                                </div>
+                                            }
                                         </div>
                                     }
                                 </div>
-                            </div>
-                        }
+                            }
+                        </div>
 
-                        @* 播放线路 + 分集 *@
-                        @foreach (var group in detail.PlayGroups)
-                        {
-                            <div class="rv-block" @key="group">
-                                <text class="rv-blocktitle">@group.Name</text>
-                                <div class="rv-chipwrap">
-                                    @foreach (var episode in group.Episodes)
-                                    {
-                                        <div class="rv-eprow" @key="episode">
-                                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
-                                                    @onclick="() => detail.PlayEpisode(episode)">
-                                                <text>@episode.Title</text>
-                                            </Button>
-                                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
-                                                    Class="rv-epdl"
-                                                    @onclick="() => detail.DownloadEpisode(episode)"
-                                                    aria-label="@Tr.R(Lang.Resource.DownloadEpisode)">
-                                                <Svg Document="@CVideoIcons.Download" Class="cvideo-icon" />
-                                            </Button>
+                        <div class="rv-dbottom">
+                            @* 左:选集(每条线路一组) *@
+                            <div class="rv-dpanel">
+                                <text class="rv-blocktitle">@Tr.R(Lang.Resource.EpisodesSection)</text>
+                                @if (detail.PlayGroups.Count == 0)
+                                {
+                                    <text class="rv-dhint">@Tr.R(Lang.Vm.ResDetailEmpty)</text>
+                                }
+                                @foreach (var group in detail.PlayGroups)
+                                {
+                                    <div class="rv-dgroup" @key="group">
+                                        <text class="rv-dgroupname">@group.Name</text>
+                                        <div class="rv-deplist">
+                                            @foreach (var episode in group.Episodes)
+                                            {
+                                                <div class="rv-eprow" @key="episode">
+                                                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                                                            @onclick="() => detail.PlayEpisode(episode)">
+                                                        <text>@episode.Title</text>
+                                                    </Button>
+                                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                                                            Class="rv-epdl"
+                                                            @onclick="() => detail.DownloadEpisode(episode)"
+                                                            aria-label="@Tr.R(Lang.Resource.DownloadEpisode)">
+                                                        <Svg Document="@CVideoIcons.Download" Class="cvideo-icon" />
+                                                    </Button>
+                                                </div>
+                                            }
                                         </div>
+                                    </div>
+                                }
+                            </div>
+
+                            @* 右:作品信息 *@
+                            <div class="rv-dpanel rv-daside">
+                                <text class="rv-blocktitle">@Tr.R(Lang.Resource.InfoSection)</text>
+                                @foreach (var row in detail.InfoRows)
+                                {
+                                    <div class="rv-inforow" @key="row.Key">
+                                        <text class="rv-infokey">@row.Key</text>
+                                        <text class="rv-infoval">@row.Value</text>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        @* 猜你喜欢:同源海报墙中的其他条目,点击换详情 *@
+                        @if (detail.GuessCards.Count > 0)
+                        {
+                            <div class="rv-dguess">
+                                <text class="rv-blocktitle">@Tr.R(Lang.Resource.GuessSection)</text>
+                                <div class="rv-wall">
+                                    @foreach (var card in detail.GuessCards)
+                                    {
+                                        <ResourceCard @key="card" Card="@card" />
                                     }
                                 </div>
                             </div>
@@ -437,30 +499,27 @@
     overflow-y: auto;
 }
 
-.rv-detail {
+.rv-detailpage {
     display: flex;
     flex-direction: column;
-    width: 380px;
-    flex-shrink: 0;
-    min-height: 0;
-    border-radius: 18px;
-    padding: 14px;
-    border: 1px solid var(--border);
-    background-color: var(--card);
-}
-
-.rv-detailpage {
-    width: auto;
     flex: 1;
     min-width: 0;
+    min-height: 0;
 }
 
-.rv-detailhead {
+.rv-pagehead {
     display: flex;
     flex-direction: row;
     align-items: center;
     flex-shrink: 0;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
+}
+
+.rv-eyebrow {
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    color: #a99aff;
 }
 
 .rv-detailscroll {
@@ -469,27 +528,161 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 14px;
+    padding-right: 2px;
 }
 
-.rv-detailtitle {
-    font-size: 19px;
-    font-weight: 700;
+.rv-dhero {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    padding: 18px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: radial-gradient(ellipse at 15% 10%, rgba(73, 59, 113, 0.33), transparent 45%);
+}
+
+.rv-dposter {
+    width: 205px;
+    height: 275px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    background-color: var(--muted);
+}
+
+.rv-dposter-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+
+.rv-dpostertitle {
+    font-size: 22px;
+    font-weight: 800;
     color: var(--foreground);
-    line-height: 1.3;
+    opacity: 0.7;
+    text-align: center;
 }
 
-.rv-detailline {
-    font-size: 12px;
-    color: var(--muted-foreground);
-    line-height: 1.4;
-}
-
-.rv-block {
+.rv-dinfo {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.rv-dtitle {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--foreground);
+    line-height: 1.2;
+}
+
+.rv-dmeta {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    opacity: 0.85;
+}
+
+.rv-doverview {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted-foreground);
+}
+
+.rv-dactions {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.rv-dhint {
+    font-size: 10px;
+    color: var(--muted-foreground);
+    opacity: 0.6;
+}
+
+.rv-dbottom {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.rv-dpanel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    max-height: 430px;
+    overflow-y: auto;
+    padding: 14px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+}
+
+.rv-daside {
+    width: 290px;
+    flex: 0 0 290px;
+}
+
+.rv-dgroup {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
-    margin-top: 4px;
+}
+
+.rv-dgroupname {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--foreground);
+    opacity: 0.85;
+}
+
+.rv-deplist {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.rv-inforow {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-self: stretch;
+}
+
+.rv-infokey {
+    width: 44px;
+    flex-shrink: 0;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    opacity: 0.7;
+    text-align: right;
+}
+
+.rv-infoval {
+    flex: 1;
+    min-width: 0;
+    font-size: 11.5px;
+    color: var(--foreground);
+    opacity: 0.85;
+}
+
+.rv-dguess {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
 }
 
 .rv-casthead {

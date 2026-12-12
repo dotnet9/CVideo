@@ -90,7 +90,12 @@
         "CatalogFileType": "资源清单",
         "ExportPickerTitle": "导出资源源清单 JSON",
         "DownloadEpisode": "下载本集",
-        "BackToList": "← 返回列表"
+        "BackToList": "← 返回列表",
+        "PlayNow": "▶ 立即播放",
+        "EpisodesSection": "选集",
+        "InfoSection": "作品信息",
+        "GuessSection": "猜你喜欢",
+        "DetailHint": "线路与分集来自站点接口;播放与下载直连站点。"
       },
       "Tv": {
         "PlaylistTitle": "播放列表",
@@ -263,6 +268,13 @@
         "ResSourceDetailEmptyFormat": "源「{0}」详情为空。",
         "ResDetailEmpty": "详情拉取为空。",
         "ResDetailFailedFormat": "详情失败:{0}",
+        "ResInfoCategory": "类型",
+        "ResInfoYear": "年份",
+        "ResInfoArea": "地区",
+        "ResInfoRating": "评分",
+        "ResInfoRemark": "备注",
+        "ResInfoLines": "线路",
+        "ResInfoEpisodes": "分集",
         "ResActorResultsFormat": "{0} · 跨源 {1} 条结果",
         "ResActorNoResultsFormat": "{0} · 站点没有收录 TA 的作品",
         "ResFollowedFormat": "已关注「{0}」",

@@ -90,7 +90,12 @@
         "CatalogFileType": "Resources catalog",
         "ExportPickerTitle": "Export resources catalog JSON",
         "DownloadEpisode": "Download episode",
-        "BackToList": "← Back to list"
+        "BackToList": "← Back to list",
+        "PlayNow": "▶ Play now",
+        "EpisodesSection": "Episodes",
+        "InfoSection": "Details",
+        "GuessSection": "More like this",
+        "DetailHint": "Lines and episodes come from the site API; playback and downloads connect to the site directly."
       },
       "Tv": {
         "PlaylistTitle": "Playlists",
@@ -263,6 +268,13 @@
         "ResSourceDetailEmptyFormat": "Source \"{0}\" returned empty details.",
         "ResDetailEmpty": "Details came back empty.",
         "ResDetailFailedFormat": "Details failed: {0}",
+        "ResInfoCategory": "Type",
+        "ResInfoYear": "Year",
+        "ResInfoArea": "Region",
+        "ResInfoRating": "Rating",
+        "ResInfoRemark": "Status",
+        "ResInfoLines": "Lines",
+        "ResInfoEpisodes": "Episodes",
         "ResActorResultsFormat": "{0} · {1} results across sources",
         "ResActorNoResultsFormat": "{0} · the sites have none of their works",
         "ResFollowedFormat": "Following \"{0}\"",
