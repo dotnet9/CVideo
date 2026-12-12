@@ -54,11 +54,37 @@ public partial class TitleBarView
 
     private void OnDragStart(PointerEvent e)
     {
-        if (e.Button == PointerButtons.Left)
-        {
-            CurrentWindow?.BeginDragMove();
-        }
+        if (e.Button != PointerButtons.Left) return;
+        // 收口:命中目标落在交互控件里时绝不进入拖动 —— Win32 拖动是模态循环,
+        // 会吞掉按钮的 click(窗口钮/搜索框全部失灵)。
+        if (HitsInteractiveControl(e.Target)) return;
+        CurrentWindow?.BeginDragMove();
     }
+
+    /// <summary>沿命中目标的父链找交互控件(窗口钮/AI/主题钮/搜索框/菜单)。</summary>
+    internal static bool HitsInteractiveControl(AwAUI.UI.Element? target)
+    {
+        for (var node = target; node is not null; node = node.Parent)
+        {
+            var tokens = node.ClassName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            foreach (var token in tokens)
+            {
+                if (token is "tb-win" or "tb-action" or "tb-search" or "tb-menu-wrap")
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// 标题栏上的交互控件(菜单/搜索/窗口钮)阻断 pointerdown 冒泡到整条标题栏的拖动处理器:
+    /// 否则点击会进 Win32 模态拖动循环,click 被吞——窗口钮与标题栏搜索全部失灵。
+    /// OnDragStart 里的 HitsInteractiveControl 是第二道收口(双保险)。
+    /// </summary>
+    private void StopDragBubbling(PointerEvent e) => e.StopPropagation();
 
     private void Minimize() => CurrentWindow?.Minimize();
 

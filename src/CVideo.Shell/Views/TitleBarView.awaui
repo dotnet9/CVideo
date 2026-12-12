@@ -8,7 +8,8 @@
             <Svg Document="@CVideo.Shell.Icons.CVideoIcons.Play" Class="tb-logo" />
             <text class="tb-title">@Title</text>
         </div>
-        <Menubar Class="tb-menu">
+        <div class="tb-menu-wrap" @onpointerdown="StopDragBubbling">
+            <Menubar Class="tb-menu">
             <MenubarMenu>
                 <MenubarTrigger>@Tr.R(Lang.Menu.File)</MenubarTrigger>
                 <MenubarContent>
@@ -46,8 +47,9 @@
                     <MenubarItem OnSelect="_ => OpenAbout()">@Tr.R(Lang.Menu.About)</MenubarItem>
                 </MenubarContent>
             </MenubarMenu>
-        </Menubar>
-        <div class="tb-search">
+            </Menubar>
+        </div>
+        <div class="tb-search" @onpointerdown="StopDragBubbling">
             <Svg Document="@LucideIcons.Search" Class="tb-search-icon" />
             <input placeholder="@SearchPlaceholder" @bind="_draft"
                    @onkeydown="OnSearchKey" class="tb-search-input" />

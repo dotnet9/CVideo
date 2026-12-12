@@ -4,6 +4,8 @@ using AwAUI.Platform;
 using AwAUI.Render;
 using AwAUI.Shadcn;
 using AwAUI.UI;
+using Xunit;
+
 using CVideo.Infrastructure.Library;
 using CVideo.Infrastructure.Platform;
 using CVideo.Modules.Video.ViewModels;
@@ -103,6 +105,32 @@ public sealed class HeadlessHarness : IDisposable
         return found;
     }
 
+    /// <summary>在窗口坐标处合成一次真实点击(命中测试 → 按下 → 抬起 → 推帧),走完整输入派发链。</summary>
+    public void ClickAt(AwAUI.Point point)
+    {
+        RawPointerEvent P(RawPointerEventType type, PointerButtons changed, PointerButtons held) =>
+            new(type, PointerType.Mouse, 1, point, changed, held, KeyModifiers.None,
+                TimeSpan.FromMilliseconds(_timeMs += 16));
+        Root.Input.DispatchPointer(P(RawPointerEventType.Move, PointerButtons.None, PointerButtons.None));
+        Root.Input.DispatchPointer(P(RawPointerEventType.Down, PointerButtons.Left, PointerButtons.Left));
+        Root.Input.DispatchPointer(P(RawPointerEventType.Up, PointerButtons.Left, PointerButtons.None));
+        Pump(3);
+    }
+
+    /// <summary>点击一个元素的中心(合成点击)。</summary>
+    public void Click(AwAUI.UI.Element element) => ClickAt(element.GetBoundingClientRect().Center);
+
+    /// <summary>点击唯一拥有该类名的元素的中心;命中数量不对时直接失败,防误点。</summary>
+    public void Click(string className)
+    {
+        var matches = ElementsByClass(className);
+        Assert.True(matches.Count == 1,
+            $"按类名「{className}」点击要求唯一元素,实际 {matches.Count} 个。");
+        Click(matches[0]);
+    }
+
+    double _timeMs;
+
     public void Dispose()
     {
         _session.Dispose();
@@ -186,14 +214,22 @@ public sealed class HeadlessHarness : IDisposable
 
             return new AwAUI.UI.Div
             {
-                Style = "display:flex;flex-direction:row;width:100%;height:100%;background:var(--background);",
+                Style = "display:flex;flex-direction:column;width:100%;height:100%;background:var(--background);",
                 Children =
                 [
-                    new CVideo.Shell.Views.ShellSidebarView { Vm = vm },
+                    new CVideo.Shell.Views.TitleBarView { Vm = vm },
                     new AwAUI.UI.Div
                     {
-                        Style = "flex:1;min-width:0;min-height:0;overflow:hidden;",
-                        Children = [content],
+                        Style = "flex:1;min-width:0;min-height:0;display:flex;flex-direction:row;overflow:hidden;",
+                        Children =
+                        [
+                            new CVideo.Shell.Views.ShellSidebarView { Vm = vm },
+                            new AwAUI.UI.Div
+                            {
+                                Style = "flex:1;min-width:0;min-height:0;overflow:hidden;",
+                                Children = [content],
+                            },
+                        ],
                     },
                 ],
             };
