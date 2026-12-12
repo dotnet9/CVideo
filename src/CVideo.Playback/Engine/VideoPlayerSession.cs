@@ -1,14 +1,17 @@
+using System.Runtime.InteropServices;
 using CVideo.Playback.Subtitles;
 using LibVLCSharp.Shared;
 using LibVLCSharp.Shared.Structures;
+using AwAUI;
 
 namespace CVideo.Playback.Engine;
 
 /// <summary>
 /// libvlc 播放会话:一个 LibVLC 核心全应用共享,每个播放窗口持有一个 MediaPlayer。
-/// 界面只负责把 MediaPlayer 绑到视频宿主,真正的解码由 libvlc 完成——
-/// MKV/HLS/多音轨等系统内核覆盖不了的源由路由层落到本会话。
-/// 字幕走 media slave 由 libvlc 在画面内渲染,不触发 SubtitleCueChanged。
+/// 视频画面走软件帧输出(见 <see cref="EnableSoftwareVideoOutput"/>):libvlc 解码帧回调进
+/// 内存位图,由界面 <c>Image</c> 画进自绘表面 —— 原生 HWND 叠加在自绘引擎的 D3D 呈现窗口上
+/// 会被交换链内容整体覆盖(airspace),画面无法显示,因此不再走 HWND 视频宿主。
+/// 音频仍由 libvlc 原生输出。字幕走 media slave 由 libvlc 在画面内渲染,不触发 SubtitleCueChanged。
 /// </summary>
 public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
 {
@@ -47,6 +50,17 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
     {
         CreateShared();
         return new VideoPlayerSession(Shared!._libVlc, ownsCore: false);
+    }
+
+    /// <summary>
+    /// 共享核心 + 软件帧输出:视频画面经 libvlc 回调进内存位图,由界面 <c>Image</c> 画进自绘表面。
+    /// 原生 HWND 输出被自绘引擎的 D3D 呈现整体覆盖(airspace),画面无法显示,视频一律走本工厂。
+    /// </summary>
+    public static VideoPlayerSession CreateSoftwareFrameOnSharedCore()
+    {
+        var session = CreateOnSharedCore();
+        session.EnableSoftwareVideoOutput();
+        return session;
     }
 
     /// <summary>
@@ -242,6 +256,7 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
     public void Dispose()
     {
         Player.Dispose();
+        FreeFrameBuffers();
         if (_ownsCore)
         {
             _libVlc.Dispose();
@@ -250,5 +265,110 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
                 Shared = null;
             }
         }
+    }
+
+    // —— 软件帧输出:libvlc 解码帧回调进双缓冲 BGRA 内存,界面 <Image> 直接画位图 ——
+    // 原生 HWND 输出被自绘引擎的 D3D 呈现(flip 与 bitblt 均不挖洞)整体覆盖,画面永远不可见,
+    // 因此视频画面一律走软件帧;音频仍由 libvlc 原生输出,不受影响。
+
+    private const int FrameWidth = 720;
+    private const int FrameHeight = 1280;
+
+    private IntPtr _frameA = IntPtr.Zero;
+    private IntPtr _frameB = IntPtr.Zero;
+    private IntPtr _frameWrite = IntPtr.Zero;
+    private IntPtr _frameDisplay = IntPtr.Zero;
+    private AwAUI.Graphics.Bitmap? _frameBitmap;
+    private readonly object _frameGate = new();
+    private bool _softwareVideo;
+
+    /// <summary>当前展示帧(界面 <c>Image</c> 的位图;收到 <see cref="FrameDisplayed"/> 后调 Invalidate 重绘)。</summary>
+    public AwAUI.Graphics.Bitmap? FrameBitmap => _softwareVideo ? _frameBitmap : null;
+
+    /// <summary>libvlc 输出一帧(解码线程);位图内容已就绪,订阅方在 UI 线程触发重绘。</summary>
+    public event EventHandler? FrameDisplayed;
+
+    /// <summary>
+    /// 启用软件帧输出:libvlc 解码帧回调进双缓冲 BGRA 内存(默认 720×1280 竖屏,短剧规格;
+    /// 格式回调按媒体真实宽高动态协商),<see cref="FrameBitmap"/> 零所有权包装展示缓冲;
+    /// 缓冲由 <see cref="Dispose"/> 释放。启用后不再走 HWND 视频宿主。
+    /// </summary>
+    public unsafe void EnableSoftwareVideoOutput()
+    {
+        if (_softwareVideo) return;
+        _softwareVideo = true;
+        _frameA = Marshal.AllocHGlobal(FrameWidth * 4 * FrameHeight);
+        _frameB = Marshal.AllocHGlobal(FrameWidth * 4 * FrameHeight);
+        _frameWrite = _frameA;
+        _frameDisplay = _frameA;
+        _frameBitmap = AwAUI.Graphics.Bitmap.Wrap(_frameDisplay,
+            new AwAUI.PixelSize(FrameWidth, FrameHeight),
+            FrameWidth * 4, AwAUI.Graphics.PixelFormat.Bgra8888);
+        // 动态格式协商:libvlc 打开媒体后按视频真实宽高回调(RV32=BGRA8888,
+        // 与展示位图同格式同 stride),横竖屏自适应;Display 时零转换拷贝进展示缓冲。
+        Player.SetVideoFormatCallbacks(FormatSetup, FormatCleanup);
+        Player.SetVideoCallbacks(LockVideo, UnlockVideo, DisplayVideo);
+    }
+
+    private unsafe uint FormatSetup(ref IntPtr opaque, IntPtr chroma, ref uint width, ref uint height,
+        ref uint pitches, ref uint lines)
+    {
+        var dst = (byte*)chroma;
+        dst[0] = (byte)'R';
+        dst[1] = (byte)'V';
+        dst[2] = (byte)'3';
+        dst[3] = (byte)'2';
+        dst[4] = 0;
+        pitches = width * 4;
+        lines = height;
+        return 1;
+    }
+
+    private void FormatCleanup(ref IntPtr opaque)
+    {
+    }
+
+    private unsafe IntPtr LockVideo(IntPtr opaque, IntPtr planes)
+    {
+        lock (_frameGate)
+        {
+            var planePtr = (IntPtr*)planes;
+            planePtr[0] = _frameWrite;
+            return _frameWrite;
+        }
+    }
+
+    private void UnlockVideo(IntPtr opaque, IntPtr picture, IntPtr planes)
+    {
+    }
+
+    private unsafe void DisplayVideo(IntPtr opaque, IntPtr picture)
+    {
+        lock (_frameGate)
+        {
+            // 写缓冲 → 展示缓冲:界面读取侧永不与解码写入同块,防撕裂。
+            Buffer.MemoryCopy((void*)_frameWrite, (void*)_frameDisplay,
+                FrameWidth * 4L * FrameHeight, FrameWidth * 4L * FrameHeight);
+            _frameWrite = _frameWrite == _frameA ? _frameB : _frameA;
+        }
+
+        FrameDisplayed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void FreeFrameBuffers()
+    {
+        if (_frameA != IntPtr.Zero)
+        {
+            Marshal.FreeHGlobal(_frameA);
+            _frameA = IntPtr.Zero;
+        }
+
+        if (_frameB != IntPtr.Zero)
+        {
+            Marshal.FreeHGlobal(_frameB);
+            _frameB = IntPtr.Zero;
+        }
+
+        _frameBitmap = null;
     }
 }

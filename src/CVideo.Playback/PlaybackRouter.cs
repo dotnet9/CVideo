@@ -89,9 +89,11 @@ public static class PlaybackRouter
     /// </summary>
     public static async Task<IPlaybackSession> OpenAsync(Uri source, bool isLive, FfmpegPaths? ffmpeg = null)
     {
+        // 网络源一律 libvlc 软件帧(原生 HWND 输出被 D3D 呈现覆盖,画面无法显示);
+        // 本地直读失败的 Vlc 兜底同样落软件帧会话。
         return await SelectAsync(source, isLive, ffmpeg) == PlaybackEngineKind.AwMedia
             ? new MediaControllerSession()
-            : new MediaControllerSession(VlcBackend, useAppSubtitles: false);
+            : Engine.VideoPlayerSession.CreateSoftwareFrameOnSharedCore();
     }
 
     /// <summary>MF 对 MIME 的解码能力查询(系统内核总是可播常见直读组合;预留给探测注入)。</summary>

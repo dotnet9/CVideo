@@ -4,12 +4,14 @@
        IPlaybackSession 纯 BCL;AwMedia 会话用 AwAUI.Media 的无头 API(MediaController/MediaSource),
        该包不依赖任何可视控件;Vlc 会话用 LibVLCSharp 核心窗口句柄输出。 -->
   <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <TargetFramework>net11.0</TargetFramework>
     <Description>播放内核:引擎抽象、ffmpeg 管道、字幕解析;不依赖 UI。</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="LibVLCSharp" />
+    <PackageReference Include="AwAUI.Graphics" />
     <PackageReference Include="AwAUI.Media" />
     <!-- VLC 后端的子 HWND 需要 Win32Window 句柄类型 -->
     <PackageReference Include="AwAUI.Win32" />

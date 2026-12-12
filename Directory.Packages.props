@@ -18,6 +18,7 @@
     <PackageVersion Include="AwAUI.Icons.Lucide" Version="$(AwAUIVersion)" />
     <PackageVersion Include="AwAUI.Controls.DataGrid" Version="$(AwAUIVersion)" />
     <PackageVersion Include="AwAUI.Headless" Version="$(AwAUIVersion)" />
+    <PackageVersion Include="AwAUI.Graphics" Version="$(AwAUIVersion)" />
     <!-- MVVM 与宿主 -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />

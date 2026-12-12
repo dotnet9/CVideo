@@ -200,6 +200,18 @@ public partial class VideoAppViewModel : ShellViewModel
         OnPropertyChanged(nameof(ResourceModule));
         OnPropertyChanged(nameof(NetworkCinemaModule));
         OnPropertyChanged(nameof(AiModule));
+        // 调试/自动化:CVIDEO_AUTOPLAY 指向媒体地址时,模块建好后自动起播(软件帧链路验证)。
+        _ = TryAutoPlayFromEnvironmentAsync();
+    }
+
+    /// <summary>CVIDEO_AUTOPLAY 指向媒体地址时自动起播(软件帧链路的确定性入口)。</summary>
+    private async Task TryAutoPlayFromEnvironmentAsync()
+    {
+        var url = Environment.GetEnvironmentVariable("CVIDEO_AUTOPLAY");
+        if (string.IsNullOrWhiteSpace(url)) return;
+        await Task.Delay(3000);
+        var player = await PlayerViewModel.CreateAsync("自动播放", new Uri(url));
+        OpenEmbeddedPlayer(player);
     }
 
     /// <summary>语言切换:同步刷新影院/网络影院/网络资源/电视四模块的标签与可见墙。</summary>

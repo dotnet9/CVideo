@@ -20,6 +20,8 @@ namespace CVideo.Shell.Views;
 public partial class PlayerWindowView
 {
     private readonly State<MediaController?> _controller = new((MediaController?)null);
+    private readonly State<float> _frameWidth = new(1280);
+    private readonly State<float> _frameHeight = new(720);
     private readonly State<MediaBackend?> _backend = new((MediaBackend?)null);
     private readonly Ref<Element> _rootRef = new();
     private IDisposable? _vmBind;
@@ -40,6 +42,9 @@ public partial class PlayerWindowView
     /// 挂载即起播,卸载即落进度/停会话;关闭动作经 VM 的 Close 命令交壳层收层。
     /// </summary>
     public bool Embedded { get; set; }
+
+    /// <summary>当前会话是否软件帧视频(挂 Image 而非原生宿主)。</summary>
+    private bool ShowSoftwareFrame => Vm?.Session is CVideo.Playback.Engine.VideoPlayerSession;
 
     protected override void OnMount()
     {
@@ -184,6 +189,14 @@ public partial class PlayerWindowView
         if (Vm is not { } vm)
         {
             return;
+        }
+
+        // 软件帧视频区随窗口尺寸刷新(绝对铺满内容区,顶栏/控制条叠在其上)。
+        if (_window is { } window && ShowSoftwareFrame)
+        {
+            var size = window.ClientSize;
+            _frameWidth.Value = size.Width;
+            _frameHeight.Value = size.Height;
         }
 
         vm.RefreshFromPlayer();
