@@ -1,0 +1,102 @@
+@using CVideo.Shell.ViewModels
+@using Tr = CVideo.Shell.Localization.Tr
+@using Lang = CVideo.Shell.Localization.Language
+
+@* 独立播放窗内容:左视频舞台 + 右栏(作品副标/选集);画中画时右栏收起,窗缩为迷你尺寸 *@
+<div class="sp-root">
+    <div class="sp-stage">
+        <PlayerWindowView Vm="Vm" Embedded="true" AllowWindowResize="true" ExtraHorizontalChrome="300" />
+    </div>
+
+    @if (Vm is { IsPip: false } side)
+    {
+        <div class="sp-side">
+            @if (!string.IsNullOrEmpty(side.WorkSubtitle))
+            {
+                <text class="sp-subtitle">@side.WorkSubtitle</text>
+            }
+
+            @if (side.Episodes.Count > 0)
+            {
+                <text class="sp-sechead">@Tr.R(Lang.Player.Episodes)</text>
+                <div class="sp-eplist">
+                    @foreach (var episode in side.Episodes)
+                    {
+                        <Button @key="episode"
+                                Variant="@(episode.Title == side.ActiveEpisodeTitle ? ButtonVariant.Default : ButtonVariant.Ghost)"
+                                Size="ButtonSize.Xs"
+                                @onclick="() => _ = episode.Play()">
+                            <text>@episode.Title</text>
+                        </Button>
+                    }
+                </div>
+            }
+
+            <text class="sp-hint">@Tr.R(Lang.Player.StandaloneHint)</text>
+        </div>
+    }
+</div>
+
+<style>
+.sp-root {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    background-color: #0a0a0a;
+}
+
+.sp-stage {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.sp-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: 300px;
+    flex-shrink: 0;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 12px;
+    border-left: 1px solid var(--border);
+    background-color: var(--card);
+}
+
+.sp-subtitle {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    opacity: 0.8;
+    line-height: 1.5;
+}
+
+.sp-sechead {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--foreground);
+    margin-top: 4px;
+}
+
+.sp-eplist {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-self: stretch;
+}
+
+.sp-hint {
+    font-size: 10px;
+    color: var(--muted-foreground);
+    opacity: 0.6;
+    line-height: 1.5;
+    margin-top: auto;
+}
+</style>

@@ -218,19 +218,75 @@ public partial class ShellViewModel : ObservableObject
         }
     }
 
-    /// <summary>播放器内部请求关闭(关闭钮/Esc/播完自动关)→ 收起内嵌层。</summary>
-    private void OnPlayerRequestClose(object? sender, EventArgs e) => ClosePlayer();
+    /// <summary>播放器内部请求关闭(关闭钮/Esc/播完自动关)→ 关独立播放窗;没开独立窗时收内嵌层。</summary>
+    private void OnPlayerRequestClose(object? sender, EventArgs e)
+    {
+        if (Application.Current?.WindowManager?.Find(PlayerWindowKey) is { IsClosed: false } window)
+        {
+            window.Close();
+            return;
+        }
+
+        ClosePlayer();
+    }
 
     /// <summary>收起内嵌播放层;会话的进度落盘与释放在播放视图卸载时完成。</summary>
     public void ClosePlayer() => IsPlayerOpen = false;
 
-    /// <summary>外部(模块视图自建会话,如网络源带防盗链头)把就绪播放器送进内嵌层。</summary>
+    /// <summary>
+    /// 外部(模块视图自建会话,如网络源带防盗链头)把就绪播放器送进播放层。
+    /// 桌面多窗环境进独立播放窗(owned,右栏详情/切集);单窗平台回落内嵌层。
+    /// </summary>
     public void OpenEmbeddedPlayer(PlayerViewModel player)
     {
         ActivePlayer = player;
+        if (Application.Current?.WindowManager is { SupportsMultipleWindows: true } wm
+            && wm.MainWindow is { IsClosed: false } owner)
+        {
+            OpenPlayerWindow(wm, owner, player);
+            return;
+        }
+
         IsPlayerOpen = true;
         PlayerReady?.Invoke(this, player);
     }
+
+    /// <summary>独立播放窗的命名单例键。</summary>
+    internal const string PlayerWindowKey = "cvideo-player";
+
+    /// <summary>
+    /// 独立播放窗(owned):SizeToContent.Manual + 显示后 SetClientSize 驻留,窗体尺寸不随内容漂移
+    /// (软帧位图协商收缩曾把内容驱动窗塌到 147x22 且不可见)。换集/换片 = 关窗重开:
+    /// 旧内容视图卸载即落进度/停会话,与内嵌收层同一语义。
+    /// </summary>
+    private void OpenPlayerWindow(WindowManager wm, Window owner, PlayerViewModel player)
+    {
+        if (wm.Find(PlayerWindowKey) is { IsClosed: false } existing)
+        {
+            existing.Closed -= OnPlayerWindowClosed;
+            existing.Close();
+        }
+
+        var window = new Window(new WindowOptions
+        {
+            Title = player.Title,
+            Size = new AwAUI.Size(1180, 700),
+            MinWidth = 760,
+            MinHeight = 460,
+            SizeToContent = SizeToContent.Manual,
+            StartupLocation = WindowStartupLocation.CenterOwner,
+        })
+        {
+            Key = PlayerWindowKey,
+            Content = new Views.StandalonePlayerView { Vm = player },
+        };
+        window.Closed += OnPlayerWindowClosed;
+        wm.Show(window, owner);
+        window.Resize(new AwAUI.Size(1180, 700)); // 驻留:显示后显式钉住客户区(Manual 模式内容不驱动窗体)
+    }
+
+    /// <summary>独立窗关闭:清活动播放器(OnActivePlayerChanged 解绑 RequestClose;会话已由视图卸载收尾)。</summary>
+    private void OnPlayerWindowClosed(Window window) => ActivePlayer = null;
 
     /// <summary>菜单/快捷键「播放/暂停」:作用于当前播放器;没有播放器时静默。</summary>
     public void TogglePlayCurrent() => CurrentPlayer?.ToggleCommand.Execute(null);
@@ -1044,6 +1100,26 @@ public partial class ShellViewModel : ObservableObject
         {
             PlayFile(Path.GetFileNameWithoutExtension(picked.Path), picked.Path);
         }
+    }
+
+    /// <summary>
+    /// 进程参数直播(CVideo.exe &lt;url&gt;):外部拉起播放测试,网络流走统一管线进独立播放窗。
+    /// 标题取路径末段(空则用主机名)。
+    /// </summary>
+    public async Task PlayUrlFromArgumentAsync(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var source)
+            || source.Scheme is not ("http" or "https"))
+        {
+            return;
+        }
+
+        var leaf = source.AbsolutePath.Split('/').LastOrDefault(static s => s.Length > 0);
+        var title = string.IsNullOrEmpty(leaf)
+            ? source.Host
+            : Uri.UnescapeDataString(leaf);
+        var player = await PlayerViewModel.CreateAsync(title, source);
+        OpenEmbeddedPlayer(player);
     }
 
 }

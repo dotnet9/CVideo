@@ -173,6 +173,8 @@
         "Close": "Close",
         "SkipIntro": "⏭ Skip Intro",
         "NextEpisode": "⏭ Next Episode",
+        "Episodes": "Episodes",
+        "StandaloneHint": "Playing in a separate window; keep browsing in the main window. Switch episodes from the sidebar.",
         "EqOff": "EQ: Off",
         "EqFormat": "EQ: {0}",
         "PlaybackFailedHint": "Playback failed on this link — try another line or episode"

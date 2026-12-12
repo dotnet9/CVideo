@@ -252,11 +252,14 @@
 
                 </Button>
 
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.TogglePipCommand.Execute(null)">
+                @if (AllowWindowResize)
+                {
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.TogglePipCommand.Execute(null)">
 
-                    <text>@Tr.R(Lang.Player.PipEnter)</text>
+                        <text>@Tr.R(Lang.Player.PipEnter)</text>
 
-                </Button>
+                    </Button>
+                }
 
                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.CloseCommand.Execute(null)">
 

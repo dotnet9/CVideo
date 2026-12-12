@@ -625,13 +625,16 @@ public partial class ResourceViewModel : ObservableObject
         OnPropertyChanged(nameof(HasFollows));
     }
 
-    /// <summary>播放一集;由视图转成播放会话。</summary>
-    public event EventHandler<(string Title, Uri Url)>? PlayRequested;
+    /// <summary>播放一集;由视图转成播放会话。附带当前线路完整选集(独立播放窗右栏)。</summary>
+    public event EventHandler<(string Title, Uri Url, IReadOnlyList<ResourceEpisode> Playlist, ResourceEpisode Active)>? PlayRequested;
 
     public void PlayEpisode(ResourceEpisode episode)
     {
+        // 只带当前线路(跨线路集名重复);找不到所属线路(详情刚清空)时退化为单集。
+        var group = PlayGroups.FirstOrDefault(g => g.Episodes.Contains(episode)) ?? PlayGroups.FirstOrDefault();
+        var playlist = group?.Episodes ?? new[] { episode };
         var title = SelectedCard is { } card ? $"{card.Name} {episode.Title}" : episode.Title;
-        PlayRequested?.Invoke(this, (title, new Uri(episode.Url)));
+        PlayRequested?.Invoke(this, (title, new Uri(episode.Url), playlist, episode));
     }
 
     /// <summary>下载队列(壳层注入;CMS 站点分集是直链可离线)。</summary>

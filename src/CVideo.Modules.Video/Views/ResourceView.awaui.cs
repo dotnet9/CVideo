@@ -287,16 +287,40 @@ public partial class ResourceView
 
     // —— 详情播放 ——
 
-    void OnPlayRequested(object? sender, (string Title, Uri Url) request) =>
-        _ = OpenPlayerAsync(request.Title, request.Url);
+    void OnPlayRequested(object? sender,
+        (string Title, Uri Url, IReadOnlyList<ResourceEpisode> Playlist, ResourceEpisode Active) request) =>
+        _ = OpenPlayerAsync(request);
 
     /// <summary>
     /// 分集播放:走共享播放器链路;m3u8 与不可直读的直链由路由落 libvlc,
-    /// mp4/mov 等直链在本机 Media Foundation 可解时走直读。播放进主窗内嵌层,不再弹独立窗。
+    /// mp4/mov 等直链在本机 Media Foundation 可解时走直读。播放进独立播放窗(带选集右栏);
+    /// 单窗平台由壳层回落内嵌层。右栏选集点按回调直接走 PlayEpisode(再进本链路换窗)。
     /// </summary>
-    private async Task OpenPlayerAsync(string title, Uri source)
+    private async Task OpenPlayerAsync(
+        (string Title, Uri Url, IReadOnlyList<ResourceEpisode> Playlist, ResourceEpisode Active) request)
     {
-        var player = await PlayerViewModel.CreateAsync(title, source);
+        var player = await PlayerViewModel.CreateAsync(request.Title, request.Url);
+        var subtitle = _vm is { } vm && vm.SelectedCard is { } card
+            ? $"{card.Name} · {vm.PlayGroups.FirstOrDefault(g => g.Episodes.Contains(request.Active))?.Name}"
+            : string.Empty;
+        var entries = request.Playlist
+            .Select(e => (e.Title, (Func<Task>)(() =>
+            {
+                _vm?.PlayEpisode(e);
+                return Task.CompletedTask;
+            })))
+            .ToList();
+        var activeIndex = 0;
+        for (var i = 0; i < request.Playlist.Count; i++)
+        {
+            if (request.Playlist[i] == request.Active)
+            {
+                activeIndex = i;
+                break;
+            }
+        }
+
+        player.AttachEpisodes(subtitle, entries, activeIndex);
         _vm?.OpenPlayer?.Invoke(player);
     }
 }

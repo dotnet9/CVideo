@@ -59,6 +59,21 @@ public sealed class App : Application
             // MCP 服务随应用启动恢复(开关开着就监听);本地模型开关开着也顺手把服务拉起来。
             _ = mainVm.Mcp.InitializeAsync();
             _ = mainVm.LocalLlm.RefreshAsync();
+
+            // 命令行 URL(CVideo.exe <url>):外部拉起播放测试,走统一播放管线(桌面多窗进独立播放窗)。
+            // owned 播放窗依赖已显示的 owner:等主窗 Opened 后再起播,提前开会被吞。
+            var argUrl = Environment.GetCommandLineArgs().Skip(1).FirstOrDefault(static a =>
+                Uri.TryCreate(a, UriKind.Absolute, out var u) && u.Scheme is "http" or "https");
+            if (argUrl is not null)
+            {
+                void OnMainOpened(Window window)
+                {
+                    desktop.MainWindow!.Opened -= OnMainOpened;
+                    _ = mainVm.PlayUrlFromArgumentAsync(argUrl);
+                }
+
+                desktop.MainWindow!.Opened += OnMainOpened;
+            }
             desktop.ShutdownRequested += e =>
             {
                 mainVm.LocalLlm.Shutdown();

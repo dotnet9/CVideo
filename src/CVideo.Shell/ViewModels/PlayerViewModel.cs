@@ -4997,6 +4997,38 @@ public partial class PlayerViewModel : ObservableObject
 
 
 
+    // —— 独立播放窗右栏:作品副标 + 选集列表(模块建会话时挂进来) ——
+
+    /// <summary>右栏作品副标(片名下的信息行;空则不显示)。</summary>
+    [ObservableProperty]
+    public partial string WorkSubtitle { get; private set; } = string.Empty;
+
+    /// <summary>右栏选集条目:标题 + 点按回调(回调里起新会话进同一个独立窗)。</summary>
+    public sealed record PlayerEpisodeEntry(string Title, Func<Task> Play);
+
+    /// <summary>选集列表;空 = 右栏不显选集区。</summary>
+    public System.Collections.ObjectModel.ObservableCollection<PlayerEpisodeEntry> Episodes { get; } = new();
+
+    /// <summary>当前集标题(右栏高亮;null = 无高亮)。</summary>
+    [ObservableProperty]
+    public partial string? ActiveEpisodeTitle { get; private set; }
+
+    /// <summary>挂作品副标与选集列表;activeIndex 高亮当前集(-1 = 无)。</summary>
+    public void AttachEpisodes(string workSubtitle,
+        IReadOnlyList<(string Title, Func<Task> Play)> episodes, int activeIndex)
+    {
+        WorkSubtitle = workSubtitle;
+        Episodes.Clear();
+        for (var i = 0; i < episodes.Count; i++)
+        {
+            Episodes.Add(new PlayerEpisodeEntry(episodes[i].Title, episodes[i].Play));
+        }
+
+        ActiveEpisodeTitle = activeIndex >= 0 && activeIndex < episodes.Count
+            ? episodes[activeIndex].Title
+            : null;
+    }
+
     // —— 直播线路失败换线(M45):播放失败 → 窗口自关 → Shell 用备用线路重开 ——
 
 

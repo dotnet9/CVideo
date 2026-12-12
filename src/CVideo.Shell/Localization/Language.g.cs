@@ -276,6 +276,7 @@ public static class Language
         public const string AudioDefault = "Localization.CVideo_Shell.Player.AudioDefault";
         public const string AudioFormat = "Localization.CVideo_Shell.Player.AudioFormat";
         public const string Close = "Localization.CVideo_Shell.Player.Close";
+        public const string Episodes = "Localization.CVideo_Shell.Player.Episodes";
         public const string EqFormat = "Localization.CVideo_Shell.Player.EqFormat";
         public const string EqOff = "Localization.CVideo_Shell.Player.EqOff";
         public const string LiveBadge = "Localization.CVideo_Shell.Player.LiveBadge";
@@ -287,6 +288,7 @@ public static class Language
         public const string PlaybackFailedHint = "Localization.CVideo_Shell.Player.PlaybackFailedHint";
         public const string ShiftBackHint = "Localization.CVideo_Shell.Player.ShiftBackHint";
         public const string SkipIntro = "Localization.CVideo_Shell.Player.SkipIntro";
+        public const string StandaloneHint = "Localization.CVideo_Shell.Player.StandaloneHint";
         public const string Subtitle = "Localization.CVideo_Shell.Player.Subtitle";
         public const string SubtitleFormat = "Localization.CVideo_Shell.Player.SubtitleFormat";
         public const string SubtitleInternal = "Localization.CVideo_Shell.Player.SubtitleInternal";
