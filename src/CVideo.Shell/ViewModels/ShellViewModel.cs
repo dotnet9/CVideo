@@ -430,10 +430,9 @@ public partial class ShellViewModel : ObservableObject
 
     /// <summary>壳级工具页键:要开库(数据都在库旁挂数据库),但不吃模块开关。</summary>
     public static bool IsUtilityPage(string module) =>
-        module is "sources" or "profile" or "history" or "favorites" or "following" or "downloads";
+        module is "sources" or "history" or "favorites" or "following" or "downloads";
 
     public bool ShowSources => CurrentModule == "sources";
-    public bool ShowProfile => CurrentModule == "profile";
     public bool ShowHistory => CurrentModule == "history";
     public bool ShowFavorites => CurrentModule == "favorites";
     public bool ShowFollowing => CurrentModule == "following";
@@ -564,7 +563,6 @@ public partial class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowMusic));
         OnPropertyChanged(nameof(ShowSettings));
         OnPropertyChanged(nameof(ShowSources));
-        OnPropertyChanged(nameof(ShowProfile));
         OnPropertyChanged(nameof(ShowHistory));
         OnPropertyChanged(nameof(ShowFavorites));
         OnPropertyChanged(nameof(ShowFollowing));

@@ -74,8 +74,10 @@ public partial class VideoAppViewModel : ShellViewModel
         new("tv", ShellTr.R(ShellLang.Nav.Tv), "Tv"),
         new("", ShellTr.R(ShellLang.Nav.SectionManage), "", isSection: true, accent: "CVideoModeGallery"),
         new("sources", ShellTr.R(ShellLang.Nav.Sources), "Database"),
+        new("favorites", "我的收藏", "Heart"),
+        new("following", "我的追剧", "Bookmark"),
+        new("downloads", "下载任务", "Download"),
         new("history", "播放记录", "History"),
-        new("profile", ShellTr.R(ShellLang.Nav.Profile), "User"),
         ..base.BuildNavItems(),
     ];
 

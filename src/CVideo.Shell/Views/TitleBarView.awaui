@@ -72,7 +72,6 @@
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-action" @onclick="ToggleTheme" aria-label="Theme">
                 <Svg Document="@(IsDark ? CVideo.Shell.Icons.CVideoIcons.Sun : CVideo.Shell.Icons.CVideoIcons.Moon)" Class="cvideo-icon" />
             </Button>
-            <div class="tb-user" title="@Tr.R(Lang.Main.ProfileCenter)" @onclick='_ => NavigateTo("profile")'>我</div>
         </div>
     </div>
     <div class="tb-actions">
@@ -201,21 +200,7 @@
     color: var(--muted-foreground);
 }
 
-.tb-user {
-    width: 30px;
-    height: 30px;
-    margin-left: 6px;
-    border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--border));
-    background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 40%, var(--card)), var(--card));
-    color: var(--foreground);
-    font-size: 11.5px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
+
 
 .tb-actions {
     display: flex;

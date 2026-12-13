@@ -45,10 +45,6 @@
         {
             <CollectionsView Vm="Vm.Following" Following="true" />
         }
-        else if (Vm is { ShowProfile: true })
-        {
-            <ProfileView Vm="Vm" />
-        }
         else if (Vm is { ShowDownloads: true })
         {
             <DownloadsView Vm="Vm.DownloadsPage" />
