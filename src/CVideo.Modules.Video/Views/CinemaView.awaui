@@ -8,6 +8,21 @@
 @* 影院面板:顶栏(扫描/TMDB/视图/排序/筛选/搜索) + 分类与类型芯片 + 继续观看 + 海报墙(或列表) + 详情侧栏。 *@
 <div class="cv-root">
 
+    @* 页头(原型 local):标题 + 副标 + 统计格(影片总数/电影/剧集/待识别) *@
+    @if (Vm is { } head)
+    {
+        <div class="cv-pagehead">
+            <text class="cv-pagetitle">@Tr.R(Lang.Cinema.PageTitle)</text>
+            <text class="cv-pagesub">@Tr.R(Lang.Cinema.PageSub)</text>
+        </div>
+        <div class="cv-stats">
+            <div class="cv-stat"><text class="cv-statlabel">@Tr.R(Lang.Cinema.StatMovies)</text><text class="cv-statvalue">@(head.Cards.Count(static c => !c.IsSeries))</text></div>
+            <div class="cv-stat"><text class="cv-statlabel">@Tr.R(Lang.Home.KindSeries)</text><text class="cv-statvalue">@(head.Cards.Count(static c => c.IsSeries))</text></div>
+            <div class="cv-stat"><text class="cv-statlabel">@Tr.R(Lang.Cinema.StatUnmatched)</text><text class="cv-statvalue">@(head.Cards.Count(static c => !c.Matched))</text></div>
+            <div class="cv-stat"><text class="cv-statlabel">@Tr.R(Lang.Home.StatLibrary)</text><text class="cv-statvalue cv-statlib">@(head.HasCards ? Tr.R(Lang.Home.LibraryConnected) : Tr.R(Lang.Home.LibraryNone))</text></div>
+        </div>
+    }
+
     @* 顶栏:扫描 / TMDB Key 收进浮层 / 视图 / 排序 / 筛选 / 搜索 *@
     <div class="cv-toolbar">
         <div class="cv-topleft">
@@ -958,5 +973,54 @@
     overflow-x: auto;
     padding: 2px 2px 12px;
     align-self: stretch;
+}
+.cv-pagehead {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.cv-pagetitle {
+    font-size: 22px;
+    font-weight: 750;
+    letter-spacing: -0.4px;
+    color: var(--foreground);
+}
+
+.cv-pagesub {
+    font-size: 12px;
+    color: var(--muted-foreground);
+}
+
+.cv-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.cv-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.cv-statlabel {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+}
+
+.cv-statvalue {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.cv-statlib {
+    font-size: 13px;
+    color: var(--primary);
 }
 </style>

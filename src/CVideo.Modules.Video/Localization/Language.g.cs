@@ -20,6 +20,8 @@ public static class Language
         public const string Footer = "Localization.CVideo_Video.Cinema.Footer";
         public const string MetaUnmatchedFormat = "Localization.CVideo_Video.Cinema.MetaUnmatchedFormat";
         public const string NoOverview = "Localization.CVideo_Video.Cinema.NoOverview";
+        public const string PageSub = "Localization.CVideo_Video.Cinema.PageSub";
+        public const string PageTitle = "Localization.CVideo_Video.Cinema.PageTitle";
         public const string PickerTitle = "Localization.CVideo_Video.Cinema.PickerTitle";
         public const string Rematch = "Localization.CVideo_Video.Cinema.Rematch";
         public const string RematchQueryPlaceholder = "Localization.CVideo_Video.Cinema.RematchQueryPlaceholder";
@@ -30,6 +32,8 @@ public static class Language
         public const string SearchPlaceholder = "Localization.CVideo_Video.Cinema.SearchPlaceholder";
         public const string SeasonPrefix = "Localization.CVideo_Video.Cinema.SeasonPrefix";
         public const string SeasonSuffix = "Localization.CVideo_Video.Cinema.SeasonSuffix";
+        public const string StatMovies = "Localization.CVideo_Video.Cinema.StatMovies";
+        public const string StatUnmatched = "Localization.CVideo_Video.Cinema.StatUnmatched";
         public const string TmdbKeyButton = "Localization.CVideo_Video.Cinema.TmdbKeyButton";
         public const string TmdbKeyHint = "Localization.CVideo_Video.Cinema.TmdbKeyHint";
         public const string TmdbKeyTitle = "Localization.CVideo_Video.Cinema.TmdbKeyTitle";
@@ -94,6 +98,8 @@ public static class Language
         public const string Footer = "Localization.CVideo_Video.NC.Footer";
         public const string LoadMore = "Localization.CVideo_Video.NC.LoadMore";
         public const string LoadingDetail = "Localization.CVideo_Video.NC.LoadingDetail";
+        public const string PageSub = "Localization.CVideo_Video.NC.PageSub";
+        public const string PageTitle = "Localization.CVideo_Video.NC.PageTitle";
         public const string RefreshAggregates = "Localization.CVideo_Video.NC.RefreshAggregates";
         public const string SearchPlaceholder = "Localization.CVideo_Video.NC.SearchPlaceholder";
         public const string SourceLineTitle = "Localization.CVideo_Video.NC.SourceLineTitle";

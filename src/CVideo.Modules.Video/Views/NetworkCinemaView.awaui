@@ -8,6 +8,12 @@
 @* 网络影院面板:CMS 源聚合海报墙、选源播放、关注与更新日历;网页源模式(封面带防盗链头)。 *@
 <div class="nc-root">
 
+    @* 页头(原型 network):标题 + 副标(全局搜索在标题栏,页内不再放搜索条) *@
+    <div class="nc-pagehead">
+        <text class="nc-pagetitle">@Tr.R(Lang.NC.PageTitle)</text>
+        <text class="nc-pagesub">@Tr.R(Lang.NC.PageSub)</text>
+    </div>
+
     @* 顶栏:刷新聚合 / 更新日历 / 网页源 / 搜索 *@
     <div class="nc-toolbar">
         <div class="nc-topleft">
@@ -800,5 +806,22 @@
     color: var(--muted-foreground);
     overflow: hidden;
     white-space: nowrap;
+}
+.nc-pagehead {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.nc-pagetitle {
+    font-size: 22px;
+    font-weight: 750;
+    letter-spacing: -0.4px;
+    color: var(--foreground);
+}
+
+.nc-pagesub {
+    font-size: 12px;
+    color: var(--muted-foreground);
 }
 </style>

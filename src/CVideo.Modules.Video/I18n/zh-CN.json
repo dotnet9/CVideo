@@ -47,7 +47,11 @@
         "ChangePoster": "🖼 换海报",
         "ResetPoster": "↩ 恢复默认海报",
         "ChangePosterHint": "锁定后 TMDB 刮削不再覆写海报",
-        "BackToList": "← 返回列表"
+        "BackToList": "← 返回列表",
+        "PageTitle": "本地影院",
+        "PageSub": "你的私人媒体库 · 文件不上传，播放记录保存在本机",
+        "StatMovies": "影片总数",
+        "StatUnmatched": "待识别"
       },
       "NC": {
         "RefreshAggregates": "⟳ 刷新聚合",
@@ -65,7 +69,9 @@
         "LoadMore": "加载更多",
         "Footer": "聚合条目跨源归并,播放进度换源不丢;网页源浏览与播放全程带站点防盗链头。",
         "DownloadEpisode": "下载本集",
-        "BackToList": "← 返回列表"
+        "BackToList": "← 返回列表",
+        "PageTitle": "网络影院",
+        "PageSub": "聚合你已配置的影视站点 · 搜索、比对来源、选择播放"
       },
       "Resource": {
         "SitesTitle": "资源站点",
@@ -395,7 +401,7 @@
         "LibraryConnected": "已连接",
         "LibraryNone": "未连接",
         "SectionContinue": "继续观看",
-        "WatchedPrefix":  "已观看",
+        "WatchedPrefix": "已观看",
         "SectionContinueSub": "从上次停下的地方继续",
         "SectionAllProgress": "全部进度 →",
         "RowMovies": "电影 · 热门推荐",
