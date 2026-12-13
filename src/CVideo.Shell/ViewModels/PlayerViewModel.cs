@@ -5058,7 +5058,8 @@ public partial class PlayerViewModel : ObservableObject
         IReadOnlyList<(string Title, Func<Task> Play)> episodes, int activeIndex,
         IReadOnlyList<(string Label, Func<Task> Switch)>? qualities = null, string? activeQuality = null,
         IReadOnlyList<string>? episodeDurations = null,
-        string? detailMeta = null, string? detailOverview = null)
+        string? detailMeta = null, string? detailOverview = null,
+        IReadOnlyList<(string Label, Func<Task> Switch)>? lines = null, string? activeLine = null)
     {
         WorkSubtitle = workSubtitle;
         Episodes.Clear();
@@ -5088,7 +5089,26 @@ public partial class PlayerViewModel : ObservableObject
         IsDetailTab = false;
         SideDetailMeta = detailMeta ?? string.Empty;
         SideDetailOverview = detailOverview ?? string.Empty;
+
+        // 播放线路(多源片选源):复用清晰度条目类型,右栏顶部芯片行。
+        Lines.Clear();
+        if (lines is not null)
+        {
+            foreach (var (label, switchTo) in lines)
+            {
+                Lines.Add(new PlayerQualityEntry(label, switchTo));
+            }
+        }
+
+        ActiveLine = activeLine;
     }
+
+    /// <summary>播放线路条目(多源片:量子资源(9集) 等;点击切线路续播)。</summary>
+    public System.Collections.ObjectModel.ObservableCollection<PlayerQualityEntry> Lines { get; } = new();
+
+    /// <summary>当前线路标签(右栏高亮;null = 单源不显线路行)。</summary>
+    [ObservableProperty]
+    public partial string? ActiveLine { get; private set; }
 
     /// <summary>当前播放位置(换画质续播用;无会话给 0)。</summary>
     public long CurrentPositionMs => _session?.TimeMs ?? 0;

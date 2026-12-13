@@ -202,11 +202,20 @@
                         @if (cms.HasCards)
                         {
                             <div class="nc-wall">
-                                @foreach (var card in cms.VisibleCards)
+                                @foreach (var card in cms.VisibleCards.Take(WallCount))
                                 {
                                     <NCCard @key="card" Card="@card" />
                                 }
                             </div>
+                            @if (cms.VisibleCards.Count > WallCount)
+                            {
+                                <div class="nc-loadmore">
+                                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                            @onclick="LoadMoreWall">
+                                        <text>@Tr.R(Lang.NC.LoadMore)</text>
+                                    </Button>
+                                </div>
+                            }
                         }
                         else
                         {

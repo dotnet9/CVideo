@@ -241,6 +241,16 @@ public partial class NetworkCinemaView
     private NetworkCinemaViewModel? _vm;
     private IDisposable? _vmBind;
 
+    /// <summary>聚合墙分页:每页 24,加载更多追加(137 卡全量渲染压渲染管线)。</summary>
+    public int WallCount { get; private set; } = 24;
+
+    /// <summary>聚合墙加载更多:翻页 + 重渲染。</summary>
+    public void LoadMoreWall()
+    {
+        WallCount += 24;
+        Invalidate();
+    }
+
     /// <summary>挂下一集(M44):分集点击时算好相邻集,播放窗口创建后附上。</summary>
     private (string Title, Func<Task> Play)? _pendingNext;
 
@@ -430,7 +440,55 @@ public partial class NetworkCinemaView
             player.AttachNext(next.Title, next.Play);
         }
 
+        AttachCmsSidebar(player, vm, progressKey);
         vm.OpenPlayer?.Invoke(player);
+    }
+
+    /// <summary>
+    /// CMS 直接播放的右栏挂载:卡片直播快照(全量分集 + 线路)→ 播放窗右栏。
+    /// 线路切换 = SwitchCmsLineAsync 换源起播第 1 集(重走本流程,快照自带新态);无快照(详情页分集点播)不挂。
+    /// </summary>
+    private void AttachCmsSidebar(PlayerViewModel player, NetworkCinemaViewModel vm, string progressKey)
+    {
+        var (episodes, lines, activeLine, cmsTitle) = vm.TakePendingCms();
+        if (episodes.Count == 0)
+        {
+            return;
+        }
+
+        var entries = episodes
+            .Select(e => (e.Episode.Title, (Func<Task>)(() =>
+            {
+                vm.PlayEpisode(e);
+                return Task.CompletedTask;
+            })))
+        .ToList();
+        var playLeaf = player.Source.OriginalString.Split('/').LastOrDefault() ?? string.Empty;
+        var activeIndex = 0;
+        for (var i = 0; i < episodes.Count; i++)
+        {
+            if (episodes[i].Episode.Url.EndsWith(playLeaf, StringComparison.OrdinalIgnoreCase))
+            {
+                activeIndex = i;
+                break;
+            }
+        }
+
+        IReadOnlyList<(string Label, Func<Task> Switch)>? lineEntries = null;
+        string? activeLineLabel = null;
+        if (lines.Count > 1)
+        {
+            activeLineLabel = lines.FirstOrDefault(l => l.SourceId == activeLine).Label;
+            lineEntries = lines
+                .Select(l => (l.Label, (Func<Task>)(() => vm.SwitchCmsLineAsync(l.SourceId))))
+                .ToList();
+        }
+
+        player.AttachEpisodes(cmsTitle, entries, activeIndex,
+            qualities: null, activeQuality: null,
+            episodeDurations: null,
+            detailMeta: null, detailOverview: null,
+            lines: lineEntries, activeLine: activeLineLabel);
     }
 
     /// <summary>

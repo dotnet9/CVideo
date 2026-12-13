@@ -17,6 +17,9 @@ public sealed record HongguoSeries(
 /// <summary>红果一集:number 是全集连续编号,也是缓存文件名与下载参数。</summary>
 public sealed record HongguoEpisode(int Number, string Title, string EpisodeId, int DurationSeconds);
 
+/// <summary>一条弹幕:相对片头毫秒 + 文本(热度供排序参考)。</summary>
+public sealed record HongguoDanmaku(long OffsetMs, string Text, int Likes = 0);
+
 /// <summary>
 /// ohg CLI 输出(JSON / 制表符行)的窄解析:契约只认本软件用到的字段,
 /// ohg 上游加字段不影响;缺字段一律落默认值、不抛。
@@ -146,6 +149,49 @@ public static class HongguoJson
     {
         var digits = new string(title.SkipWhile(c => !char.IsDigit(c)).TakeWhile(char.IsDigit).ToArray());
         return int.TryParse(digits, out var n) ? n : 0;
+    }
+
+    private sealed class JsonDanmaku
+    {
+        public string? Text { get; set; }
+        public long OffsetMs { get; set; }
+        public int Likes { get; set; }
+    }
+
+    /// <summary>ohg danmaku --json:{items:[{text,offset_ms,likes}]} → 按 offset 升序;坏行剔除。</summary>
+    public static IReadOnlyList<HongguoDanmaku> ParseDanmaku(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return [];
+        }
+
+        try
+        {
+            using var doc = JsonDocument.Parse(json.Trim());
+            if (doc.RootElement.ValueKind != JsonValueKind.Object ||
+                !doc.RootElement.TryGetProperty("items", out var items) ||
+                items.ValueKind != JsonValueKind.Array)
+            {
+                return [];
+            }
+
+            var parsed = JsonSerializer.Deserialize<JsonDanmaku[]>(items.GetRawText(), Options);
+            if (parsed is null)
+            {
+                return [];
+            }
+
+            return parsed
+                .Where(d => !string.IsNullOrWhiteSpace(d.Text))
+                .Select(d => new HongguoDanmaku(d.OffsetMs, d.Text!.Trim(), d.Likes))
+                .OrderBy(d => d.OffsetMs)
+                .ToList();
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
     }
 
     /// <summary>ohg download 输出:每行「序号\t路径\t字节」;取最后一条成功行。</summary>

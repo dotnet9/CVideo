@@ -487,8 +487,8 @@ public partial class NetworkCinemaViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 卡片直接播放(腾讯式跳转):拉默认源分集 → 自动起播第 1 集(独立播放窗,右栏带全量选集);
-    /// 墙面不切详情,播完 Selected 复位,浏览现场保持原样。
+    /// 卡片直接播放(腾讯式跳转):拉默认源分集 → 自动起播第 1 集(独立播放窗,右栏带全量选集+线路);
+    /// 墙面不切详情(Selected 复位),浏览现场保持原样。
     /// </summary>
     public async Task PlayCardDirectAsync(NCItemViewModel card)
     {
@@ -500,8 +500,62 @@ public partial class NetworkCinemaViewModel : ObservableObject
             return;
         }
 
+        // 播放窗右栏快照:全量分集 + 线路(多源选片),OpenPlayerAsync 建窗后挂上。
+        PendingCmsEpisodes = Episodes.ToList();
+        PendingCmsLines = SourceChips
+            .Select(c => (Label: c.Name, SourceId: c.Value as string ?? string.Empty))
+            .Where(t => t.SourceId.Length > 0)
+            .ToList();
+        PendingCmsActiveLine = SelectedSource?.SourceId ?? string.Empty;
+        PendingCmsTitle = Selected?.Title ?? card.Title;
+
         PlayEpisode(first);
         Selected = null; // 墙面复位:详情数据已随播放窗走
+    }
+
+    /// <summary>CMS 直接播放的右栏快照(分集+线路),OpenPlayerAsync 取用后清空。</summary>
+    public IReadOnlyList<NCEpisodeItem> PendingCmsEpisodes { get; private set; } = [];
+    public IReadOnlyList<(string Label, string SourceId)> PendingCmsLines { get; private set; } = [];
+    public string PendingCmsActiveLine { get; private set; } = string.Empty;
+    public string PendingCmsTitle { get; private set; } = string.Empty;
+
+    /// <summary>消费并清空右栏快照(一次性)。</summary>
+    public (IReadOnlyList<NCEpisodeItem> Episodes, IReadOnlyList<(string Label, string SourceId)> Lines, string ActiveLine, string Title) TakePendingCms()
+    {
+        var snapshot = (PendingCmsEpisodes, PendingCmsLines, PendingCmsActiveLine, PendingCmsTitle);
+        PendingCmsEpisodes = [];
+        PendingCmsLines = [];
+        PendingCmsActiveLine = string.Empty;
+        PendingCmsTitle = string.Empty;
+        return snapshot;
+    }
+
+    /// <summary>切播放线路(多源片):换源拉分集 → 起播第 1 集(进度键随源,续看不串)。</summary>
+    public async Task SwitchCmsLineAsync(string sourceId)
+    {
+        if (Selected is null || string.IsNullOrEmpty(sourceId))
+        {
+            return;
+        }
+
+        SelectedSource = Selected.Item.Sources.FirstOrDefault(s => s.SourceId == sourceId);
+        await OpenDetailAsync(Selected);
+        var first = Episodes.FirstOrDefault();
+        if (first is null)
+        {
+            return;
+        }
+
+        PendingCmsEpisodes = Episodes.ToList();
+        PendingCmsLines = SourceChips
+            .Select(c => (Label: c.Name, SourceId: c.Value as string ?? string.Empty))
+            .Where(t => t.SourceId.Length > 0)
+            .ToList();
+        PendingCmsActiveLine = sourceId;
+        PendingCmsTitle = Selected.Title;
+
+        PlayEpisode(first);
+        Selected = null;
     }
 
     /// <summary>选源芯片切换:命中缓存直接展示,否则拉该源详情。</summary>
