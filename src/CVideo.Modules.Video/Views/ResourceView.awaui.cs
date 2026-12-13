@@ -275,16 +275,6 @@ public partial class ResourceView
         }
     }
 
-    // —— 右栏:搜索 ——
-
-    void SetSearch(string value)
-    {
-        if (_vm is { } vm)
-        {
-            vm.SearchText = value;
-        }
-    }
-
     // —— 详情播放 ——
 
     void OnPlayRequested(object? sender,

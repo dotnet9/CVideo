@@ -289,7 +289,10 @@ public static class Language
         public const string PipEnter = "Localization.CVideo_Shell.Player.PipEnter";
         public const string PipExit = "Localization.CVideo_Shell.Player.PipExit";
         public const string PlaybackFailedHint = "Localization.CVideo_Shell.Player.PlaybackFailedHint";
+        public const string Quality = "Localization.CVideo_Shell.Player.Quality";
         public const string ShiftBackHint = "Localization.CVideo_Shell.Player.ShiftBackHint";
+        public const string SideDetail = "Localization.CVideo_Shell.Player.SideDetail";
+        public const string SidePanel = "Localization.CVideo_Shell.Player.SidePanel";
         public const string SkipIntro = "Localization.CVideo_Shell.Player.SkipIntro";
         public const string StandaloneHint = "Localization.CVideo_Shell.Player.StandaloneHint";
         public const string Subtitle = "Localization.CVideo_Shell.Player.Subtitle";

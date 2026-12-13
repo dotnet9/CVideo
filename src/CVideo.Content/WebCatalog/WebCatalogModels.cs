@@ -38,8 +38,8 @@ public sealed record WCPage(
     int TotalPages = 0,
     int TotalCount = 0);
 
-/// <summary>一集:PageUrl 是适配器内部寻址(可能带自定义 scheme,如 fofo://play/sid)。</summary>
-public sealed record WCEpisode(int Index, string PageUrl, string Title);
+/// <summary>一集:PageUrl 是适配器内部寻址(可能带自定义 scheme,如 fofo://play/sid);秒数站点给了才有。</summary>
+public sealed record WCEpisode(int Index, string PageUrl, string Title, int DurationSeconds = 0);
 
 /// <summary>一条播放线路 = 一组分集。苹果CMS 用 $$$ 分隔多线路;多数站点只有一条。</summary>
 public sealed record WCLine(string Name, IReadOnlyList<WCEpisode> Episodes);

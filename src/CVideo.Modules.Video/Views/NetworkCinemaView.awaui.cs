@@ -355,26 +355,6 @@ public partial class NetworkCinemaView
         _ = vm.ApplyFiltersCommand.ExecuteAsync(null);
     }
 
-    void SetWebSearch(string value)
-    {
-        if (_vm is { } vm)
-        {
-            vm.WebSearchText = value;
-        }
-    }
-
-    /// <summary>网页源搜索回车:对当前源搜索。</summary>
-    void SubmitWebSearch(string value)
-    {
-        if (_vm is not { } vm)
-        {
-            return;
-        }
-
-        vm.WebSearchText = value;
-        _ = vm.WebSearchCommand.ExecuteAsync(null);
-    }
-
     // —— 详情 ——
 
     /// <summary>分集点击(M44):先算好相邻下一集,再请求播放。</summary>
@@ -412,8 +392,25 @@ public partial class NetworkCinemaView
     void OnPlayRequested(object? sender, (string Title, Uri Url, string ProgressKey) request) =>
         _ = OpenPlayerAsync(request.Title, request.Url, request.ProgressKey);
 
-    void OnWebPlayRequested(object? sender, (string Title, Uri Url, IReadOnlyDictionary<string, string> Headers) request) =>
-        _ = OpenWebPlayerAsync(request.Title, request.Url, request.Headers);
+    void OnWebPlayRequested(object? sender, (string Title, Uri Url, IReadOnlyDictionary<string, string> Headers, long ResumeMs) request) =>
+        _ = OpenWebPlayerSafeAsync(request.Title, request.Url, request.Headers, request.ResumeMs);
+
+    /// <summary>网页源播放窗打开失败不吞异常:落到状态行(独窗静默失败最难查)。</summary>
+    private async Task OpenWebPlayerSafeAsync(string title, Uri url,
+        IReadOnlyDictionary<string, string> headers, long resumeMs)
+    {
+        try
+        {
+            await OpenWebPlayerAsync(title, url, headers, resumeMs).ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            if (_vm is { } vm)
+            {
+                vm.WebStatusLine = $"播放窗口打开失败:{ex.Message}";
+            }
+        }
+    }
 
     /// <summary>CMS 分集播放:进度回写 + 自动连播(设置直读)。播放进主窗内嵌层,不再弹独立窗。</summary>
     private async Task OpenPlayerAsync(string title, Uri source, string progressKey)
@@ -435,16 +432,55 @@ public partial class NetworkCinemaView
         vm.OpenPlayer?.Invoke(player);
     }
 
-    /// <summary>网页源播放:带请求头起播(进度暂不落库,网页源键与 CMS 不同构)。同样进主窗内嵌层。</summary>
+    /// <summary>
+    /// 网页源播放:带请求头起播(进度暂不落库,网页源键与 CMS 不同构)。
+    /// 详情开着时右栏挂选集;红果源再挂清晰度档位(切换即重取流续播)。
+    /// </summary>
     private async Task OpenWebPlayerAsync(string title, Uri source,
-        IReadOnlyDictionary<string, string> headers)
+        IReadOnlyDictionary<string, string> headers, long resumeMs)
     {
         if (_vm is not { } vm)
         {
             return;
         }
 
-        var player = await PlayerViewModel.CreateAsync(title, source, forceVlc: true, headers: headers);
+        var player = await PlayerViewModel.CreateAsync(title, source,
+            resumeMs: resumeMs, forceVlc: true, headers: headers);
+        if (vm.WebEpisodes.Count > 0)
+        {
+            var entries = vm.WebEpisodes
+                .Select(e => (e.Label, (Func<Task>)(() => vm.PlayWebEpisodeAsync(e))))
+                .ToList();
+            var durations = vm.WebEpisodes
+                .Select(e => e.Episode.DurationSeconds > 0
+                    ? $"{e.Episode.DurationSeconds / 60:D2}:{e.Episode.DurationSeconds % 60:D2}"
+                    : null)
+                .ToList();
+            var activeLabel = vm.ActiveWebEpisodeLabel;
+            var activeIndex = 0;
+            for (var i = 0; i < vm.WebEpisodes.Count; i++)
+            {
+                if (vm.WebEpisodes[i].Label == activeLabel)
+                {
+                    activeIndex = i;
+                    break;
+                }
+            }
+
+            IReadOnlyList<(string Label, Func<Task> Switch)>? qualities = null;
+            string? activeQuality = null;
+            if (vm.IsHongguoSource)
+            {
+                activeQuality = vm.WebQualityLabel;
+                qualities = vm.WebQualityTiers
+                    .Select(t => (t.Label, (Func<Task>)(() => vm.SwitchWebQualityAsync(t.Quality, player.CurrentPositionMs))))
+                    .ToList();
+            }
+
+            player.AttachEpisodes(vm.WebDetailTitle, entries, activeIndex, qualities, activeQuality,
+                durations, vm.WebDetailMeta, vm.WebDetailOverview);
+        }
+
         vm.OpenPlayer?.Invoke(player);
     }
 }

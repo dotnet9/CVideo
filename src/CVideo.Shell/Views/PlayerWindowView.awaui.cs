@@ -1,7 +1,9 @@
+using System.Runtime.InteropServices;
 using AwAUI;
 using AwAUI.Media;
 using AwAUI.Platform;
 using AwAUI.UI;
+using AwAUI.Win32;
 using CVideo.Shell.Ui;
 using CVideo.Shell.ViewModels;
 using CVideo.Playback;
@@ -57,8 +59,6 @@ public partial class PlayerWindowView
 
     protected override void OnMount()
     {
-        try { System.IO.File.AppendAllText(@"D:/github/my/cvideo-debug/session.log",
-            "pw mount embedded=" + Embedded + " src=" + Vm?.Source + System.Environment.NewLine); } catch { }
         _vmBind = VmBinder.Attach(Vm, Invalidate);
         if (Vm is { } vm)
         {
@@ -229,9 +229,10 @@ public partial class PlayerWindowView
 
         // 软件帧视频区按视频纵横比 letterbox:等比缩放、居中于 stage,余下留黑边。
         // 可用区域 = 窗口客户区 - 顶部标题行(38) - 底部控制区(~92) - stage 水平边距(36) - 右栏等额外占位。
+        // 客户区尺寸走 Win32 实时读数:Window.ClientSize 是钉住的初始值,最大化/拖拽后不刷新(播放区不跟随的根因)。
         if (_window is { } window && ShowSoftwareFrame)
         {
-            var size = window.ClientSize;
+            var size = LiveClientSize(window);
             var availW = Math.Max(200f, size.Width - 36f - ExtraHorizontalChrome);
             var availH = Math.Max(150, size.Height - 38 - 92 - 20);
             var (vw, vh) = vm.VideoSize;
@@ -344,6 +345,43 @@ public partial class PlayerWindowView
     // —— 画中画:置顶迷你窗;退出还原尺寸与状态(内嵌模式不提供,避免缩放主窗) ——
 
     private void OnVmPipToggle(object? sender, EventArgs e) => AwUi.Post(TogglePip);
+
+    /// <summary>窗口实时客户区:Windows 下直读 Win32(最大化/拖拽后 Window.ClientSize 不刷新)。
+    /// 引擎布局按逻辑单位(DIP),物理像素按窗口 DPI 折算。</summary>
+    private static Size LiveClientSize(Window window)
+    {
+        if (OperatingSystem.IsWindows()
+            && window.Host?.Window is AwAUI.Win32.Win32Window win32
+            && win32.Handle != IntPtr.Zero
+            && GetClientRect(win32.Handle, out var rect))
+        {
+            var dpi = GetDpiForWindow(win32.Handle);
+            if (dpi <= 0)
+            {
+                dpi = 96;
+            }
+
+            var scale = 96f / dpi;
+            return new Size((rect.Right - rect.Left) * scale, (rect.Bottom - rect.Top) * scale);
+        }
+
+        return window.ClientSize;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hWnd);
 
     private void TogglePip()
     {

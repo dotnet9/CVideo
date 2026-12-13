@@ -6,279 +6,174 @@
 
 @using Lang = CVideo.Shell.Localization.Language
 
-
-
+@* 播放器内容(腾讯式):顶部标题+面板/关闭;细进度条两端时间;扁平控制条;画质弹层。空格暂停、Esc 关闭、←→ ±10s *@
 <div class="pw-root" tabindex="0" @onkeydown="OnKey" @onpointerup="OnPointerUp" @ref="_rootRef">
 
     @if (_vm is { ShowSoftwareFrame: true })
-
     {
-
         @* 软件帧视频:libvlc 解码帧进内存位图,引擎直接画 —— 空域限制(原生 HWND 被交换链覆盖)的绕过路径 *@
-
         <Image Source="@_vm.FrameSource" Class="pw-video" Width="@_frameWidth.Value" Height="@_frameHeight.Value" Style="background:#000000;" />
-
     }
 
     else if (_vm is { } nativeHost)
-
     {
-
         <Video Controller="@_controller.Value" Backend="@_backend.Value" Class="pw-video" />
-
     }
-
-
 
     <!-- 字幕 overlay:直读会话的外挂字幕由界面渲染(vlc 的 slave 字幕在画面内) -->
-
     @if (_vm is { HasSubtitle: true })
-
     {
-
         <text class="pw-subtitle">@_vm.SubtitleText</text>
-
     }
-
-
 
     <!-- 画中画迷你控制 -->
-
     @if (_vm is { IsPip: true })
-
     {
-
         <div class="pw-pipctl">
-
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => _vm.ToggleCommand.Execute(null)" aria-label="PlayPause">
-
                 <Svg Document="@(_vm.IsPlaying ? CVideo.Shell.Icons.CVideoIcons.Pause : CVideo.Shell.Icons.CVideoIcons.Play)" Class="cvideo-icon" />
-
             </Button>
-
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.TogglePipCommand.Execute(null)">
-
                 <text>@Tr.R(Lang.Player.PipExit)</text>
-
             </Button>
-
         </div>
-
     }
 
-
-
-    <!-- 顶部:标题与进度;直播源带时移状态 -->
-
-    @if (_vm is { IsPip: false })
-
+    @if (_vm is { IsPip: false } vm)
     {
-
-        <div class="pw-topbar">
-
-            <text class="pw-title">@_vm.Title</text>
-
-            <text class="pw-position">@_vm.PositionLabel</text>
-
-            @if (_vm.IsLive)
-
+        <!-- 顶部:标题居左;面板/关闭居右(腾讯式,无胶囊底) -->
+        <div class="pw-top">
+            <text class="pw-title">@vm.Title</text>
+            <div class="pw-push"></div>
+            @if (vm.IsLive)
             {
-
-                <text class="pw-live">@_vm.LiveLabel</text>
-
+                <text class="pw-live">@vm.LiveLabel</text>
             }
-
+            @if (AllowWindowResize)
+            {
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.IsSidePanelOpen = !vm.IsSidePanelOpen">
+                    <text>☰ @Tr.R(Lang.Player.SidePanel)</text>
+                </Button>
+            }
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.CloseCommand.Execute(null)">
+                <text>✕</text>
+            </Button>
         </div>
-
-
 
         <!-- 直播时移条 -->
-
-        @if (_vm.IsLive)
-
+        @if (vm.IsLive)
         {
-
             <div class="pw-timeshift">
-
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.ShiftBackCommand.Execute(30)">
-
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.ShiftBackCommand.Execute(30)">
                     <text>⏪ 30s</text>
-
                 </Button>
-
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.ShiftToLiveCommand.Execute(null)">
-
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.ShiftToLiveCommand.Execute(null)">
                     <text>@Tr.R(Lang.Player.ToLive)</text>
-
                 </Button>
-
-                <text class="pw-statushint">@_vm.StatusHint</text>
-
+                <text class="pw-statushint">@vm.StatusHint</text>
             </div>
-
         }
-
-
 
         <!-- 歌词面板:本地音频带 .lrc 旁挂或内嵌歌词时,右侧滚动逐行高亮 -->
-
-        @if (_vm is { HasLyrics: true })
-
+        @if (vm is { HasLyrics: true })
         {
-
             <div class="pw-lyrics">
-
-                @foreach (var line in _vm.LyricLines)
-
+                @foreach (var line in vm.LyricLines)
                 {
-
                     <text @key="line" class="@(line.IsCurrent ? "pw-lyric pw-lyric-cur" : "pw-lyric")">@line.Text</text>
-
                 }
-
             </div>
-
         }
 
-
-
-        <!-- 底部操作条:进度条 + 播放控制 + 音量/字幕/倍速/音轨/画面 -->
-
-        <div class="pw-bottom">
-
-            <div class="pw-seekwrap">
-
-                <text class="pw-time">@_vm.PositionCurrentLabel</text>
-
-                <Slider Min="0" Max="1000" Step="1" Value="@_vm.SeekValue"
-
-                        OnValueChange="OnSeekValue" Class="pw-seek" />
-
-                <text class="pw-time">@_vm.DurationLabel</text>
-
+        <!-- 清晰度弹层:点控制条画质文本弹出,腾讯式五档 -->
+        @if (vm.ShowQualityPicker && vm.Qualities.Count > 0)
+        {
+            <div class="pw-qmenu">
+                @foreach (var quality in vm.Qualities)
+                {
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                            Class="@(quality.Label == vm.ActiveQuality ? "pw-qitem on" : "pw-qitem")"
+                            @onclick="() => vm.PickQuality(quality)">
+                        <text class="pw-qtext">@quality.Label</text>
+                    </Button>
+                }
             </div>
+        }
 
-            <div class="pw-controls">
-
-                @if (_vm.ShowSkipIntro)
-
-                {
-
-                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.SkipIntroCommand.Execute(null)">
-
-                        <text>@Tr.R(Lang.Player.SkipIntro)</text>
-
-                    </Button>
-
-                }
-
-                @if (_vm.ShowNextEpisode)
-
-                {
-
-                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.PlayNextEpisodeCommand.Execute(null)">
-
-                        <text>@Tr.R(Lang.Player.NextEpisode)</text>
-
-                    </Button>
-
-                }
-
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => _vm.ToggleMuteCommand.Execute(null)" aria-label="Mute">
-
-                    <Svg Document="@(_vm.IsMuted ? CVideo.Shell.Icons.CVideoIcons.VolumeX : _vm.Volume < 0.5 ? CVideo.Shell.Icons.CVideoIcons.Volume1 : CVideo.Shell.Icons.CVideoIcons.Volume2)" Class="cvideo-icon" />
-
+        <!-- 底部:细进度条(两端时间)+ 扁平控制条 -->
+        <div class="pw-bottom">
+            <div class="pw-progress">
+                <text class="pw-time">@vm.PositionCurrentLabel</text>
+                <Slider Min="0" Max="1000" Step="1" Value="@vm.SeekValue"
+                        OnValueChange="OnSeekValue" Class="pw-seek" />
+                <text class="pw-time">@vm.DurationLabel</text>
+            </div>
+            <div class="pw-ctrl">
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => vm.ToggleCommand.Execute(null)" aria-label="PlayPause">
+                    <Svg Document="@(vm.IsPlaying ? CVideo.Shell.Icons.CVideoIcons.Pause : CVideo.Shell.Icons.CVideoIcons.Play)" Class="cvideo-icon-lg" />
                 </Button>
-
-                <Slider Min="0" Max="1" Step="0.05" Value="@_vm.Volume" OnValueChange="OnVolumeChange" Class="pw-volume" />
-
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => _vm.SeekByCommand.Execute(-10)" aria-label="Back10">
-
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => vm.SeekByCommand.Execute(-10)" aria-label="Back10">
                     <Svg Document="@CVideo.Shell.Icons.CVideoIcons.SkipBack" Class="cvideo-icon" />
-
                 </Button>
-
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => _vm.ToggleCommand.Execute(null)" aria-label="PlayPause">
-
-                    <Svg Document="@(_vm.IsPlaying ? CVideo.Shell.Icons.CVideoIcons.Pause : CVideo.Shell.Icons.CVideoIcons.Play)" Class="cvideo-icon-lg" />
-
-                </Button>
-
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => _vm.SeekByCommand.Execute(10)" aria-label="Fwd10">
-
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => vm.SeekByCommand.Execute(10)" aria-label="Fwd10">
                     <Svg Document="@CVideo.Shell.Icons.CVideoIcons.SkipForward" Class="cvideo-icon" />
-
                 </Button>
-
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => _vm.StopCommand.Execute(null)" aria-label="Stop">
-
-                    <Svg Document="@CVideo.Shell.Icons.CVideoIcons.Square" Class="cvideo-icon" />
-
-                </Button>
-
-                @if (_vm.ShowEq)
-
+                @if (vm.ShowSkipIntro)
                 {
-
-                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.CycleEqCommand.Execute(null)">
-
-                        <text>@_vm.EqLabel</text>
-
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.SkipIntroCommand.Execute(null)">
+                        <text>@Tr.R(Lang.Player.SkipIntro)</text>
                     </Button>
-
                 }
-
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.CycleSpeedCommand.Execute(null)">
-
-                    <text>@_vm.SpeedLabel</text>
-
+                @if (vm.ShowNextEpisode)
+                {
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.PlayNextEpisodeCommand.Execute(null)">
+                        <text>@Tr.R(Lang.Player.NextEpisode)</text>
+                    </Button>
+                }
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => vm.ToggleMuteCommand.Execute(null)" aria-label="Mute">
+                    <Svg Document="@(_vm.IsMuted ? CVideo.Shell.Icons.CVideoIcons.VolumeX : _vm.Volume < 0.5 ? CVideo.Shell.Icons.CVideoIcons.Volume1 : CVideo.Shell.Icons.CVideoIcons.Volume2)" Class="cvideo-icon" />
                 </Button>
-
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.CycleAudioTrackCommand.Execute(null)">
-
-                    <text>@_vm.AudioTrackLabel</text>
-
-                </Button>
-
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.CycleSubtitleTrackCommand.Execute(null)">
-
-                    <text>@_vm.SubtitleLabel</text>
-
-                </Button>
-
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.CycleAspectCommand.Execute(null)">
-
-                    <text>@_vm.AspectLabel</text>
-
-                </Button>
-
+                <div class="pw-volwrap">
+                    <Slider Min="0" Max="1" Step="0.05" Value="@vm.Volume" OnValueChange="OnVolumeChange" Class="pw-volume" />
+                </div>
+                <div class="pw-push"></div>
                 @if (AllowWindowResize)
                 {
-                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.TogglePipCommand.Execute(null)">
-
-                        <text>@Tr.R(Lang.Player.PipEnter)</text>
-
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.IsSidePanelOpen = !vm.IsSidePanelOpen">
+                        <text>@Tr.R(Lang.Player.Episodes)</text>
                     </Button>
                 }
-
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => _vm.CloseCommand.Execute(null)">
-
-                    <text>@Tr.R(Lang.Player.Close)</text>
-
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.CycleSpeedCommand.Execute(null)">
+                    <text>@vm.SpeedLabel</text>
                 </Button>
-
+                @if (vm.Qualities.Count > 0)
+                {
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.ToggleQualityPicker()">
+                        <text>@(vm.ActiveQuality ?? Tr.R(Lang.Player.Quality))</text>
+                    </Button>
+                }
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.CycleAudioTrackCommand.Execute(null)">
+                    <text>@vm.AudioTrackLabel</text>
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.CycleSubtitleTrackCommand.Execute(null)">
+                    <text>@vm.SubtitleLabel</text>
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.CycleAspectCommand.Execute(null)">
+                    <text>@vm.AspectLabel</text>
+                </Button>
+                @if (AllowWindowResize)
+                {
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => vm.TogglePipCommand.Execute(null)">
+                        <text>⛶</text>
+                    </Button>
+                }
             </div>
-
         </div>
-
     }
 
 </div>
 
-
-
 <style>
-
 .pw-root {
 
     position: relative;
@@ -288,6 +183,8 @@
     flex-direction: column;
 
     align-items: center;
+
+    justify-content: center;
 
     width: 100%;
 
@@ -301,19 +198,11 @@
 
 }
 
-
-
 .pw-video {
-
-    width: auto;
-
-    height: auto;
 
     max-width: calc(100% - 8px);
 
     max-height: calc(100% - 8px);
-
-    margin: 12px 18px 8px;
 
     border: 1px solid #2c3650;
 
@@ -323,7 +212,259 @@
 
 }
 
+.pw-top {
 
+    position: absolute;
+
+    top: 0;
+
+    left: 0;
+
+    right: 0;
+
+    display: flex;
+
+    flex-direction: row;
+
+    align-items: center;
+
+    gap: 8px;
+
+    height: 50px;
+
+    padding: 0 16px;
+
+    color: #dbe3f2;
+
+}
+
+.pw-title {
+
+    font-size: 16px;
+
+    font-weight: 700;
+
+    color: #f2f5fb;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+}
+
+.pw-push { flex: 1; }
+
+.pw-live {
+
+    color: #7fd0ff;
+
+    font-weight: 600;
+
+    font-size: 12px;
+
+}
+
+.pw-timeshift {
+
+    position: absolute;
+
+    top: 54px;
+
+    right: 16px;
+
+    display: flex;
+
+    flex-direction: row;
+
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 6px 12px;
+
+    border-radius: 12px;
+
+    background-color: rgba(17, 17, 17, 0.67);
+
+}
+
+.pw-statushint {
+
+    max-width: 220px;
+
+    color: rgba(255, 255, 255, 0.6);
+
+    font-size: 11px;
+
+}
+
+.pw-lyrics {
+
+    position: absolute;
+
+    top: 60px;
+
+    right: 16px;
+
+    bottom: 118px;
+
+    width: 300px;
+
+    padding: 10px 14px;
+
+    border-radius: 12px;
+
+    background-color: rgba(20, 20, 20, 0.8);
+
+    overflow-y: auto;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+}
+
+.pw-lyric {
+
+    color: rgba(255, 255, 255, 0.6);
+
+    font-size: 13px;
+
+    text-align: center;
+
+}
+
+.pw-lyric-cur {
+
+    color: #ffd75a;
+
+    font-weight: 600;
+
+}
+
+.pw-qmenu {
+
+    position: absolute;
+
+    right: 22px;
+
+    bottom: 118px;
+
+    min-width: 138px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    padding: 6px;
+
+    border-radius: 10px;
+
+    background-color: rgba(28, 31, 43, 0.95);
+
+    border: 1px solid #3a415a;
+
+}
+
+.pw-qitem {
+
+    justify-content: flex-start;
+
+    border-radius: 7px;
+
+    font-size: 12px;
+
+}
+
+.pw-qtext {
+
+    color: #c3cde2;
+
+}
+
+.pw-qitem.on .pw-qtext {
+
+    color: #a996f2;
+
+    font-weight: 700;
+
+}
+
+.pw-bottom {
+
+    position: absolute;
+
+    left: 0;
+
+    right: 0;
+
+    bottom: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 4px;
+
+    padding: 8px 22px 12px;
+
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.79));
+
+}
+
+.pw-progress {
+
+    display: flex;
+
+    flex-direction: row;
+
+    align-items: center;
+
+    gap: 12px;
+
+}
+
+.pw-seek { flex: 1; }
+
+.pw-time {
+
+    color: rgba(255, 255, 255, 0.75);
+
+    font-size: 11px;
+
+}
+
+.pw-ctrl {
+
+    display: flex;
+
+    flex-direction: row;
+
+    align-items: center;
+
+    gap: 2px;
+
+    height: 42px;
+
+    color: #dbe3f2;
+
+}
+
+.pw-volwrap {
+
+    width: 96px;
+
+    flex: none;
+
+    display: flex;
+
+    flex-direction: row;
+
+}
+
+.pw-volume { flex: 1; }
 
 .pw-subtitle {
 
@@ -349,8 +490,6 @@
 
 }
 
-
-
 .pw-pipctl {
 
     position: absolute;
@@ -373,225 +512,4 @@
 
 }
 
-
-
-.pw-topbar {
-
-    position: absolute;
-
-    top: 12px;
-
-    left: 50%;
-
-    display: flex;
-
-    flex-direction: row;
-
-    align-items: center;
-
-    gap: 12px;
-
-    padding: 6px 14px;
-
-    border-radius: 16px;
-
-    background-color: rgba(17, 17, 17, 0.67);
-
-}
-
-
-
-.pw-title {
-
-    max-width: 520px;
-
-    color: #ffffff;
-
-    font-size: 13px;
-
-    white-space: nowrap;
-
-    overflow: hidden;
-
-}
-
-
-
-.pw-position { color: rgba(255, 255, 255, 0.6); font-size: 12px; }
-
-
-
-.pw-live {
-
-    color: #7fd0ff;
-
-    font-weight: 600;
-
-    font-size: 12px;
-
-}
-
-
-
-.pw-timeshift {
-
-    position: absolute;
-
-    top: 12px;
-
-    right: 12px;
-
-    display: flex;
-
-    flex-direction: row;
-
-    align-items: center;
-
-    gap: 6px;
-
-    padding: 6px 12px;
-
-    border-radius: 16px;
-
-    background-color: rgba(17, 17, 17, 0.67);
-
-}
-
-
-
-.pw-statushint {
-
-    max-width: 220px;
-
-    color: rgba(255, 255, 255, 0.6);
-
-    font-size: 11px;
-
-}
-
-
-
-.pw-lyrics {
-
-    position: absolute;
-
-    top: 56px;
-
-    right: 12px;
-
-    bottom: 88px;
-
-    width: 300px;
-
-    padding: 10px 14px;
-
-    border-radius: 12px;
-
-    background-color: rgba(20, 20, 20, 0.8);
-
-    overflow-y: auto;
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 10px;
-
-}
-
-
-
-.pw-lyric {
-
-    color: rgba(255, 255, 255, 0.6);
-
-    font-size: 13px;
-
-    text-align: center;
-
-}
-
-
-
-.pw-lyric-cur {
-
-    color: #ffd75a;
-
-    font-weight: 600;
-
-}
-
-
-
-.pw-bottom {
-
-    position: absolute;
-
-    left: 50%;
-
-    bottom: 16px;
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 6px;
-
-    padding: 8px 14px;
-
-    border-radius: 20px;
-
-    background-color: rgba(34, 34, 34, 0.67);
-
-}
-
-
-
-.pw-seekwrap {
-
-    display: flex;
-
-    flex-direction: row;
-
-    align-items: center;
-
-    gap: 10px;
-
-}
-
-
-
-.pw-seek { width: 560px; }
-
-
-
-.pw-time {
-
-    color: rgba(255, 255, 255, 0.75);
-
-    font-size: 11px;
-
-}
-
-
-
-.pw-controls {
-
-    display: flex;
-
-    flex-direction: row;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 6px;
-
-}
-
-
-
-.pw-volume { width: 90px; }
-
 </style>
-

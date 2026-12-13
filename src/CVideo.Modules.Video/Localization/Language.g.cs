@@ -105,7 +105,6 @@ public static class Language
         public const string SourceLineTitle = "Localization.CVideo_Video.NC.SourceLineTitle";
         public const string TmdbFill = "Localization.CVideo_Video.NC.TmdbFill";
         public const string UpdateCalendar = "Localization.CVideo_Video.NC.UpdateCalendar";
-        public const string WebSearchPlaceholder = "Localization.CVideo_Video.NC.WebSearchPlaceholder";
         public const string WebSources = "Localization.CVideo_Video.NC.WebSources";
     }
     public static class Resource
@@ -134,7 +133,6 @@ public static class Language
         public const string PrevPage = "Localization.CVideo_Video.Resource.PrevPage";
         public const string SaveSite = "Localization.CVideo_Video.Resource.SaveSite";
         public const string Search = "Localization.CVideo_Video.Resource.Search";
-        public const string SearchPlaceholder = "Localization.CVideo_Video.Resource.SearchPlaceholder";
         public const string SiteNamePlaceholder = "Localization.CVideo_Video.Resource.SiteNamePlaceholder";
         public const string SitesTitle = "Localization.CVideo_Video.Resource.SitesTitle";
         public const string WatchLater = "Localization.CVideo_Video.Resource.WatchLater";

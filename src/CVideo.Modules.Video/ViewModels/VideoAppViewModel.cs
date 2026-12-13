@@ -157,14 +157,13 @@ public partial class VideoAppViewModel : ShellViewModel
         }
     }
 
-    /// <summary>标题栏功能搜索:落到网络影院关键词(跨源聚合墙)。</summary>
+    /// <summary>标题栏统一搜索:进网络影院网页源搜词(页内不再放搜索框);源不可用回 CMS 聚合。</summary>
     public override async Task RouteSearchAsync(string query)
     {
         await NavigateToAsync("netcinema");
         if (NetworkCinemaModule is { } net)
         {
-            net.SearchText = query;
-            net.Reload();
+            await net.SearchFromShellAsync(query);
         }
     }
 

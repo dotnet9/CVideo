@@ -239,16 +239,20 @@ public partial class ShellViewModel : ObservableObject
     /// </summary>
     public void OpenEmbeddedPlayer(PlayerViewModel player)
     {
-        ActivePlayer = player;
-        if (Application.Current?.WindowManager is { SupportsMultipleWindows: true } wm
-            && wm.MainWindow is { IsClosed: false } owner)
+        // 播放请求可能从异步链尾(线程池续体)到达:窗与 ActivePlayer 的 UI 状态必须回到 UI 线程装配。
+        AwUi.Post(() =>
         {
-            OpenPlayerWindow(wm, owner, player);
-            return;
-        }
+            ActivePlayer = player;
+            if (Application.Current?.WindowManager is { SupportsMultipleWindows: true } wm
+                && wm.MainWindow is { IsClosed: false } owner)
+            {
+                OpenPlayerWindow(wm, owner, player);
+                return;
+            }
 
-        IsPlayerOpen = true;
-        PlayerReady?.Invoke(this, player);
+            IsPlayerOpen = true;
+            PlayerReady?.Invoke(this, player);
+        });
     }
 
     /// <summary>独立播放窗的命名单例键。</summary>
@@ -263,10 +267,23 @@ public partial class ShellViewModel : ObservableObject
     {
         if (wm.Find(PlayerWindowKey) is { IsClosed: false } existing)
         {
+            // 从播放器窗内点选集/换画质时,本调用栈还跑在旧窗的按钮事件里:
+            // 同步 Close+Show 会重入炸掉重开(窗没了会话还在 = 只有声音)。
+            // 拆两拍:先关旧窗,下一拍再开新窗。
             existing.Closed -= OnPlayerWindowClosed;
-            existing.Close();
+            AwUi.Post(() =>
+            {
+                existing.Close();
+                ShowPlayerWindow(wm, owner, player);
+            });
+            return;
         }
 
+        ShowPlayerWindow(wm, owner, player);
+    }
+
+    private void ShowPlayerWindow(WindowManager wm, Window owner, PlayerViewModel player)
+    {
         var window = new Window(new WindowOptions
         {
             Title = player.Title,

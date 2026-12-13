@@ -33,6 +33,12 @@
              Link="Vendor\ffmpeg\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- 红果短剧匿名 CLI(ohg):Vendor/ohg 缺失时红果源自动隐藏,不报错 -->
+  <ItemGroup Condition="Exists('..\..\Vendor\ohg\ohg.exe')">
+    <Content Include="..\..\Vendor\ohg\**\*" CopyToOutputDirectory="PreserveNewest"
+             Link="Vendor\ohg\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <Content Include="..\..\Resources\Models\local-llm.json" CopyToOutputDirectory="PreserveNewest"
              Link="Resources\Models\local-llm.json" />

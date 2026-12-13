@@ -86,17 +86,8 @@
 
     @* 右:分类 + 海报墙 + 详情 *@
     <div class="rv-right">
-        @* 搜索 + 翻页 *@
+        @* 翻页(内容搜索统一走标题栏) *@
         <div class="rv-toolbar">
-            <div class="rv-searchwrap">
-                <Input Value="@(Vm?.SearchText ?? string.Empty)"
-                       ValueChanged="SetSearch"
-                       Placeholder="@Tr.R(Lang.Resource.SearchPlaceholder)"
-                       OnSubmit="e => Vm?.SearchCommand.Execute(null)" />
-            </div>
-            <Button Size="ButtonSize.Sm" @onclick="() => Vm?.SearchCommand.Execute(null)">
-                <text>@Tr.R(Lang.Resource.Search)</text>
-            </Button>
             <div class="rv-pager">
                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => Vm?.PrevPageCommand.Execute(null)">
                     <text>@Tr.R(Lang.Resource.PrevPage)</text>

@@ -791,7 +791,7 @@ public partial class NetworkCinemaViewModel : ObservableObject
     // ── 网页影视源(fofo/ikanpp/iyf)浏览 ──────────────────────────────────────
 
     /// <summary>网页源播放请求(标题 + 直链 + 防盗链头);由视图转成播放会话。</summary>
-    public event EventHandler<(string Title, Uri Url, IReadOnlyDictionary<string, string> Headers)>? WebPlayRequested;
+    public event EventHandler<(string Title, Uri Url, IReadOnlyDictionary<string, string> Headers, long ResumeMs)>? WebPlayRequested;
 
     public ObservableCollection<CinemaChipViewModel> WebSourceChips { get; } = new();
     public ObservableCollection<CinemaChipViewModel> WebCategoryChips { get; } = new();
@@ -848,13 +848,23 @@ public partial class NetworkCinemaViewModel : ObservableObject
         }
     }
 
-    /// <summary>拉网页源清单并生成源芯片。</summary>
+    /// <summary>拉网页源清单并生成源芯片;红果短剧作为免导入内置源补在首位。</summary>
     [RelayCommand]
     public async Task LoadWebSourcesAsync()
     {
         _webSourceRows = _db.GetWebSources().ToList();
         WebSourceChips.Clear();
         _webCatalogs.Clear();
+
+        // 内置红果源:用户清单里没有(或被删过)也补上;ohg.exe 缺失则静默隐藏。
+        if (_webSourceRows.All(r => !string.Equals(r.Kind, "hongguo", StringComparison.OrdinalIgnoreCase)) &&
+            CVideo.Content.WebCatalog.WebCatalogProviders.Create("hongguo") is CVideo.Content.Hongguo.HongguoCatalogProvider { IsAvailable: true } hongguo)
+        {
+            var builtin = CVideo.Content.WebCatalog.WebCatalogProviders.HongguoSource;
+            _webCatalogs.Add((builtin, hongguo));
+            WebSourceChips.Add(new CinemaChipViewModel(builtin.Name, false, _ => SelectWebSourceAsync(builtin.Name)));
+        }
+
         foreach (var row in _webSourceRows)
         {
             if (CVideo.Content.WebCatalog.WebCatalogProviders.Create(row.Kind) is not { } provider)
@@ -960,6 +970,28 @@ public partial class NetworkCinemaViewModel : ObservableObject
         {
             IsWebBusy = false;
         }
+    }
+
+    /// <summary>
+    /// 标题栏统一搜索入口:进网页源模式用当前源(默认首位红果)搜词;
+    /// 网页源不可用回退 CMS 聚合搜索。页内不再放搜索框。
+    /// </summary>
+    public async Task SearchFromShellAsync(string query)
+    {
+        if (!IsWebMode)
+        {
+            await ToggleWebModeAsync().ConfigureAwait(true);
+        }
+
+        if (IsWebMode && _selectedWebProvider is not null)
+        {
+            WebSearchText = query;
+            await WebSearchAsync().ConfigureAwait(true);
+            return;
+        }
+
+        SearchText = query;
+        Reload();
     }
 
     /// <summary>网页源搜索(当前源,第一页)。</summary>
@@ -1070,9 +1102,14 @@ public partial class NetworkCinemaViewModel : ObservableObject
         }
     }
 
-    /// <summary>点分集:解析播放地址并请求播放窗口(带防盗链头)。</summary>
+    /// <summary>当前正在播的网页源分集(选集侧栏高亮 + 换画质续播定位用)。</summary>
+    private WebEpisodeItem? _activeWebEpisode;
+
+    /// <summary>点分集:解析播放地址并请求播放窗口(带防盗链头);resumeMs 换画质续播用。</summary>
     [RelayCommand]
-    public async Task PlayWebEpisodeAsync(WebEpisodeItem item)
+    public async Task PlayWebEpisodeAsync(WebEpisodeItem item) => await PlayWebEpisodeAsync(item, 0);
+
+    public async Task PlayWebEpisodeAsync(WebEpisodeItem item, long resumeMs)
     {
         if (_selectedWebProvider is null || _selectedWebSource is null)
         {
@@ -1083,13 +1120,85 @@ public partial class NetworkCinemaViewModel : ObservableObject
         {
             var stream = await _selectedWebProvider.StreamAsync(_selectedWebSource, item.Episode)
                 .ConfigureAwait(true);
+            _activeWebEpisode = item;
             var title = $"{WebDetailTitle} · {item.Label}";
-            WebPlayRequested?.Invoke(this, (title, new Uri(stream.Url), stream.Headers));
+            WebPlayRequested?.Invoke(this, (title, new Uri(stream.Url), stream.Headers, resumeMs));
         }
         catch (Exception ex)
         {
             WebStatusLine = Tr.F(Lang.Vm.NcWebPlayFailedFormat, ex.Message);
         }
+    }
+
+    /// <summary>当前网页源是不是红果(红果才有清晰度档位可切)。</summary>
+    public bool IsHongguoSource => string.Equals(_selectedWebSource?.Kind, "hongguo", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>当前画质(ohg --quality 原值;非红果给 null)。</summary>
+    public string? WebQuality =>
+        FindHongguoProvider()?.Quality;
+
+    /// <summary>清晰度档位:腾讯式标签(1080P 蓝光…),顺序即界面顺序。</summary>
+    public IReadOnlyList<(string Label, string Quality)> WebQualityTiers { get; } =
+    [
+        ("1080P 蓝光", "1080p"),
+        ("720P 超清", "720p"),
+        ("540P 高清", "540p"),
+        ("480P 标清", "480p"),
+        ("360P 流畅", "360p"),
+    ];
+
+    /// <summary>当前画质对应的界面标签(找不到映射时回退原值;非红果 null)。</summary>
+    public string? WebQualityLabel
+    {
+        get
+        {
+            var quality = WebQuality;
+            if (quality is null)
+            {
+                return null;
+            }
+
+            foreach (var (label, tier) in WebQualityTiers)
+            {
+                if (tier == quality)
+                {
+                    return label;
+                }
+            }
+
+            return quality;
+        }
+    }
+
+    /// <summary>当前正在播的分集标签(选集侧栏高亮;null = 无)。</summary>
+    public string? ActiveWebEpisodeLabel => _activeWebEpisode?.Label;
+
+    /// <summary>
+    /// 换清晰度:回写 Provider(按画质分目录缓存,旧档不重下)→ 重取当前集流 → 续播。
+    /// </summary>
+    public async Task SwitchWebQualityAsync(string quality, long resumeMs)
+    {
+        if (FindHongguoProvider() is not { } hongguo || _activeWebEpisode is null)
+        {
+            return;
+        }
+
+        hongguo.Quality = quality;
+        await PlayWebEpisodeAsync(_activeWebEpisode, resumeMs).ConfigureAwait(true);
+    }
+
+    private CVideo.Content.Hongguo.HongguoCatalogProvider? FindHongguoProvider()
+    {
+        if (!IsHongguoSource)
+        {
+            return null;
+        }
+
+        return _webCatalogs
+            .Where(t => t.Source.Name == _selectedWebSource?.Name)
+            .Select(t => t.Provider)
+            .OfType<CVideo.Content.Hongguo.HongguoCatalogProvider>()
+            .FirstOrDefault();
     }
 
     [RelayCommand]

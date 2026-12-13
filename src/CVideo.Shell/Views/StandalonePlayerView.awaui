@@ -2,37 +2,78 @@
 @using Tr = CVideo.Shell.Localization.Tr
 @using Lang = CVideo.Shell.Localization.Language
 
-@* 独立播放窗内容:左视频舞台 + 右栏(作品副标/选集);画中画时右栏收起,窗缩为迷你尺寸 *@
+@* 独立播放窗内容:左视频舞台 + 右栏(选集/详情 tabs,可折叠,腾讯式);画中画时右栏收起 *@
 <div class="sp-root">
     <div class="sp-stage">
-        <PlayerWindowView Vm="Vm" Embedded="true" AllowWindowResize="true" ExtraHorizontalChrome="300" />
+        <PlayerWindowView Vm="Vm" Embedded="true" AllowWindowResize="true"
+                          ExtraHorizontalChrome="@(Vm is { IsPip: false, IsSidePanelOpen: true } ? 352f : 0f)" />
     </div>
 
-    @if (Vm is { IsPip: false } side)
+    @if (Vm is { IsPip: false, IsSidePanelOpen: true } side)
     {
         <div class="sp-side">
-            @if (!string.IsNullOrEmpty(side.WorkSubtitle))
-            {
-                <text class="sp-subtitle">@side.WorkSubtitle</text>
-            }
+            <div class="sp-tabs">
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                        Class="@(side.IsDetailTab ? "sp-tab" : "sp-tab on")"
+                        @onclick="() => side.IsDetailTab = false">
+                    <text class="sp-tablabel">@Tr.R(Lang.Player.Episodes)@(side.Episodes.Count > 0 ? $" {side.Episodes.Count}集" : string.Empty)</text>
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                        Class="@(side.IsDetailTab ? "sp-tab on" : "sp-tab")"
+                        @onclick="() => side.IsDetailTab = true">
+                    <text class="sp-tablabel">@Tr.R(Lang.Player.SideDetail)</text>
+                </Button>
+            </div>
 
-            @if (side.Episodes.Count > 0)
+            @if (side.IsDetailTab)
             {
-                <text class="sp-sechead">@Tr.R(Lang.Player.Episodes)</text>
+                <div class="sp-detail">
+                    <text class="sp-det-title">@side.WorkSubtitle</text>
+                    @if (!string.IsNullOrEmpty(side.SideDetailMeta))
+                    {
+                        <text class="sp-det-meta">@side.SideDetailMeta</text>
+                    }
+                    @if (!string.IsNullOrEmpty(side.SideDetailOverview))
+                    {
+                        <text class="sp-det-over">@side.SideDetailOverview</text>
+                    }
+                </div>
+            }
+            else
+            {
                 <div class="sp-eplist">
                     @foreach (var episode in side.Episodes)
                     {
                         <Button @key="episode"
-                                Variant="@(episode.Title == side.ActiveEpisodeTitle ? ButtonVariant.Default : ButtonVariant.Ghost)"
-                                Size="ButtonSize.Xs"
+                                Variant="ButtonVariant.Ghost"
+                                Size="ButtonSize.Sm"
+                                Class="@(episode.Title == side.ActiveEpisodeTitle ? "sp-ep on" : "sp-ep")"
                                 @onclick="() => _ = episode.Play()">
-                            <text>@episode.Title</text>
+                            <text class="sp-eptitle">@episode.Title</text>
+                            @if (!string.IsNullOrEmpty(episode.Duration))
+                            {
+                                <text class="sp-epdur">@episode.Duration</text>
+                            }
                         </Button>
                     }
                 </div>
             }
-
-            <text class="sp-hint">@Tr.R(Lang.Player.StandaloneHint)</text>
+        </div>
+        <div class="sp-railbtn">
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                    @onclick="() => side.IsSidePanelOpen = false" aria-label="CollapsePanel">
+                <text>›</text>
+            </Button>
+        </div>
+    }
+    else if (Vm is { IsPip: false })
+    {
+        @* 折叠态:右缘细钮,点开恢复右栏 *@
+        <div class="sp-railbtn">
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                    @onclick="() => Vm.IsSidePanelOpen = true" aria-label="ExpandPanel">
+                <text>‹</text>
+            </Button>
         </div>
     }
 </div>
@@ -59,44 +100,125 @@
 .sp-side {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    width: 300px;
+    width: 352px;
     flex-shrink: 0;
     min-height: 0;
-    overflow-y: auto;
-    padding: 14px 12px;
-    border-left: 1px solid var(--border);
-    background-color: var(--card);
+    background-color: #131318;
+    border-left: 1px solid #262a38;
 }
 
-.sp-subtitle {
-    font-size: 11px;
-    color: var(--muted-foreground);
-    opacity: 0.8;
-    line-height: 1.5;
+.sp-railbtn {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 26px;
+    flex-shrink: 0;
+    height: 100%;
+    background-color: #131318;
+    border-left: 1px solid #262a38;
 }
 
-.sp-sechead {
+.sp-tabs {
+    display: flex;
+    flex-direction: row;
+    height: 46px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #262a38;
+}
+
+.sp-tab {
+    flex: 1;
+    justify-content: center;
+    color: #98a3ba;
     font-size: 13px;
+    border-radius: 0;
+}
+
+.sp-tab.on {
+    color: #ffffff;
     font-weight: 700;
-    color: var(--foreground);
-    margin-top: 4px;
 }
 
 .sp-eplist {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
     display: flex;
-    flex-direction: row;
-    gap: 6px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 10px;
     align-self: stretch;
 }
 
-.sp-hint {
+.sp-ep {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    color: #c3cde2;
+    font-size: 12px;
+}
+
+.sp-ep.on {
+    background-color: #232030;
+    color: #ffffff;
+}
+
+.sp-eptitle {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    color: #c3cde2;
+}
+
+.sp-ep.on .sp-eptitle {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.sp-tablabel {
+    color: #98a3ba;
+}
+
+.sp-tab.on .sp-tablabel {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.sp-epdur {
+    flex-shrink: 0;
     font-size: 10px;
-    color: var(--muted-foreground);
-    opacity: 0.6;
-    line-height: 1.5;
-    margin-top: auto;
+    color: #7c88a0;
+}
+
+.sp-detail {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 15px;
+}
+
+.sp-det-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f2f5fb;
+}
+
+.sp-det-meta {
+    font-size: 11px;
+    color: #98a3ba;
+    line-height: 1.9;
+}
+
+.sp-det-over {
+    font-size: 11px;
+    color: #aab6cc;
+    line-height: 1.85;
+    margin-top: 4px;
 }
 </style>

@@ -1935,6 +1935,10 @@ public partial class PlayerViewModel : ObservableObject
 
     public partial bool IsPip { get; set; }
 
+    /// <summary>独立窗右栏(选集/清晰度)开合;收起后视频舞台占满全宽,腾讯式。</summary>
+    [ObservableProperty]
+    public partial bool IsSidePanelOpen { get; set; } = true;
+
 
 
 
@@ -5003,8 +5007,8 @@ public partial class PlayerViewModel : ObservableObject
     [ObservableProperty]
     public partial string WorkSubtitle { get; private set; } = string.Empty;
 
-    /// <summary>右栏选集条目:标题 + 点按回调(回调里起新会话进同一个独立窗)。</summary>
-    public sealed record PlayerEpisodeEntry(string Title, Func<Task> Play);
+    /// <summary>右栏选集条目:标题 + 点按回调(回调里起新会话进同一个独立窗);Duration 可空(右栏行尾时长)。</summary>
+    public sealed record PlayerEpisodeEntry(string Title, Func<Task> Play, string? Duration = null);
 
     /// <summary>选集列表;空 = 右栏不显选集区。</summary>
     public System.Collections.ObjectModel.ObservableCollection<PlayerEpisodeEntry> Episodes { get; } = new();
@@ -5013,21 +5017,81 @@ public partial class PlayerViewModel : ObservableObject
     [ObservableProperty]
     public partial string? ActiveEpisodeTitle { get; private set; }
 
+    /// <summary>清晰度条目:腾讯式标签(1080P 蓝光…) + 切换回调(重缓存后续播)。</summary>
+    public sealed record PlayerQualityEntry(string Label, Func<Task> Switch);
+
+    /// <summary>清晰度档位;空 = 控制条不显清晰度(直连流无档位)。</summary>
+    public System.Collections.ObjectModel.ObservableCollection<PlayerQualityEntry> Qualities { get; } = new();
+
+    /// <summary>当前清晰度标签(控制条文本 + 弹层高亮;null = 无)。</summary>
+    [ObservableProperty]
+    public partial string? ActiveQuality { get; private set; }
+
+    /// <summary>画质弹层开关(点控制条清晰度文本弹出)。</summary>
+    [ObservableProperty]
+    public partial bool ShowQualityPicker { get; set; }
+
+    /// <summary>弹层里选档:收起弹层并触发重缓存续播。</summary>
+    public void PickQuality(PlayerQualityEntry entry)
+    {
+        ShowQualityPicker = false;
+        _ = entry.Switch();
+    }
+
+    /// <summary>控制条画质文本点按:开/关弹层。</summary>
+    public void ToggleQualityPicker() => ShowQualityPicker = !ShowQualityPicker;
+
+    /// <summary>右栏当前 tab:true=详情,false=选集(默认)。</summary>
+    [ObservableProperty]
+    public partial bool IsDetailTab { get; set; }
+
+    /// <summary>详情 tab 元信息行(标签/年份/集数;空则整行不显示)。</summary>
+    [ObservableProperty]
+    public partial string SideDetailMeta { get; private set; } = string.Empty;
+
+    /// <summary>详情 tab 简介段落(空则不显示)。</summary>
+    [ObservableProperty]
+    public partial string SideDetailOverview { get; private set; } = string.Empty;
+
     /// <summary>挂作品副标与选集列表;activeIndex 高亮当前集(-1 = 无)。</summary>
     public void AttachEpisodes(string workSubtitle,
-        IReadOnlyList<(string Title, Func<Task> Play)> episodes, int activeIndex)
+        IReadOnlyList<(string Title, Func<Task> Play)> episodes, int activeIndex,
+        IReadOnlyList<(string Label, Func<Task> Switch)>? qualities = null, string? activeQuality = null,
+        IReadOnlyList<string>? episodeDurations = null,
+        string? detailMeta = null, string? detailOverview = null)
     {
         WorkSubtitle = workSubtitle;
         Episodes.Clear();
         for (var i = 0; i < episodes.Count; i++)
         {
-            Episodes.Add(new PlayerEpisodeEntry(episodes[i].Title, episodes[i].Play));
+            var duration = episodeDurations is not null && i < episodeDurations.Count
+                ? episodeDurations[i]
+                : null;
+            Episodes.Add(new PlayerEpisodeEntry(episodes[i].Title, episodes[i].Play, duration));
         }
 
         ActiveEpisodeTitle = activeIndex >= 0 && activeIndex < episodes.Count
             ? episodes[activeIndex].Title
             : null;
+
+        Qualities.Clear();
+        if (qualities is not null)
+        {
+            foreach (var (label, switchTo) in qualities)
+            {
+                Qualities.Add(new PlayerQualityEntry(label, switchTo));
+            }
+        }
+
+        ActiveQuality = activeQuality;
+        ShowQualityPicker = false;
+        IsDetailTab = false;
+        SideDetailMeta = detailMeta ?? string.Empty;
+        SideDetailOverview = detailOverview ?? string.Empty;
     }
+
+    /// <summary>当前播放位置(换画质续播用;无会话给 0)。</summary>
+    public long CurrentPositionMs => _session?.TimeMs ?? 0;
 
     // —— 直播线路失败换线(M45):播放失败 → 窗口自关 → Shell 用备用线路重开 ——
 
