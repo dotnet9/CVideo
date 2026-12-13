@@ -186,6 +186,7 @@
                     <div class="cv-head">
                         <CvImage Source="@DetailPosterSrc" Style="@DetailPosterImgStyle" />
                         <div class="cv-headinfo">
+                            <text class="cv-eyebrow">CVIDEO · @(sel.IsSeries ? Tr.R(Lang.Home.KindSeries) : Tr.R(Lang.Home.KindMovie))</text>
                             <text class="cv-dtitle">@DetailTitle(sel)</text>
                             <text class="cv-dmeta">@DetailMeta(sel)</text>
                             <text class="cv-dgenres">@(sel.GenresText ?? string.Empty)</text>
@@ -198,9 +199,6 @@
                                 </Button>
                                 <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="ToggleWant">
                                     <text>@sel.WantText</text>
-                                </Button>
-                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => Vm?.OpenRematchCommand.Execute(null)">
-                                    <text>@Tr.R(Lang.Cinema.Rematch)</text>
                                 </Button>
                                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => Vm?.ExportNfoCommand.Execute(null)">
                                     <text>@Tr.R(Lang.Cinema.ExportNfo)</text>
@@ -243,71 +241,118 @@
                         </div>
                     }
 
-                    @* 剧集:季芯片 + 分集 *@
-                    @if (sel.IsSeries)
-                    {
-                        <div class="cv-block">
-                            <text class="cv-blocktitle">@Tr.R(Lang.Cinema.EpisodesSection)</text>
-                            <div class="cv-chipwrap">
-                                @foreach (var season in sel.Seasons)
-                                {
-                                    <Button @key="season" Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs"
-                                            @onclick="() => sel.SelectSeasonCommand.Execute(season)">
-                                        <text>@(Tr.R(Lang.Cinema.SeasonPrefix) + season + Tr.R(Lang.Cinema.SeasonSuffix))</text>
-                                    </Button>
-                                }
-                            </div>
-                            <div class="cv-epgrid">
-                                @foreach (var ep in sel.SeasonEpisodes)
-                                {
-                                    <Button @key="ep" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
-                                            Class="cv-epbtn" @onclick="() => sel.PlayCommand.Execute(ep.Source)">
-                                        <div class="cv-epinner">
-                                            <div class="cv-epline">
-                                                <text class="cv-eplabel">@ep.Label</text>
-                                                @if (ep.Badge.Length > 0)
+                    @* 详情底部双栏(原型 detail-bottom):左 播放版本/选集 | 右 作品信息 *@
+                    <div class="cv-dbottom">
+                        <div class="cv-dpanel">
+                            <text class="cv-blocktitle">@(sel.IsSeries ? Tr.R(Lang.Cinema.EpisodesSection) : "播放版本")</text>
+                            @if (sel.IsSeries)
+                            {
+                                <div class="cv-chipwrap">
+                                    @foreach (var season in sel.Seasons)
+                                    {
+                                        <Button @key="season" Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs"
+                                                @onclick="() => sel.SelectSeasonCommand.Execute(season)">
+                                            <text>@(Tr.R(Lang.Cinema.SeasonPrefix) + season + Tr.R(Lang.Cinema.SeasonSuffix))</text>
+                                        </Button>
+                                    }
+                                </div>
+                                <div class="cv-epgrid">
+                                    @foreach (var ep in sel.SeasonEpisodes)
+                                    {
+                                        <Button @key="ep" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                                                Class="cv-epbtn" @onclick="() => sel.PlayCommand.Execute(ep.Source)">
+                                            <div class="cv-epinner">
+                                                <div class="cv-epline">
+                                                    <text class="cv-eplabel">@ep.Label</text>
+                                                    @if (ep.Badge.Length > 0)
+                                                    {
+                                                        <text class="cv-epbadge">@ep.Badge</text>
+                                                    }
+                                                </div>
+                                                @if (ep.HasFraction)
                                                 {
-                                                    <text class="cv-epbadge">@ep.Badge</text>
+                                                    <Progress Value="@ep.Percent" Class="cv-epprogress" />
                                                 }
                                             </div>
-                                            @if (ep.HasFraction)
-                                            {
-                                                <Progress Value="@ep.Percent" Class="cv-epprogress" />
-                                            }
-                                        </div>
-                                    </Button>
-                                }
-                            </div>
-                        </div>
-                    }
+                                        </Button>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                @* 电影:本地文件即播放版本 *@
+                                <text class="cv-fileline">@System.IO.Path.GetFileName(sel.Head.FilePath)</text>
+                                <text class="cv-filemeta">@(sel.RuntimeMinutes is { } rt ? Tr.F(Lang.Vm.RuntimeMinutesFormat, rt) : Tr.R(Lang.Home.KindMovie))</text>
+                            }
 
-                    @* 手动重配:搜索候选,点选写回 *@
-                    @if (Vm is { IsRematchOpen: true } match)
+                            @* 手动重配:搜索候选,点选写回 *@
+                            @if (Vm is { IsRematchOpen: true } match)
+                            {
+                                <div class="cv-block">
+                                    <text class="cv-blocktitle">@Tr.R(Lang.Cinema.RematchTitle)</text>
+                                    <div class="cv-btnrow">
+                                        <div class="cv-rematchinput">
+                                            <Input Value="@match.RematchQuery"
+                                                   ValueChanged="v => match.RematchQuery = v"
+                                                   Placeholder="@Tr.R(Lang.Cinema.RematchQueryPlaceholder)" />
+                                        </div>
+                                        <Button Size="ButtonSize.Sm" @onclick="() => match.SearchRematchCommand.Execute(null)">
+                                            <text>@Tr.R(Lang.Cinema.Search)</text>
+                                        </Button>
+                                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => match.CloseRematchCommand.Execute(null)">
+                                            <text>@Tr.R(Lang.Cinema.Collapse)</text>
+                                        </Button>
+                                    </div>
+                                    <div class="cv-rematchlist">
+                                        @foreach (var candidate in match.RematchCandidates)
+                                        {
+                                            <Button @key="candidate" Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                                    Class="cv-rematchbtn" @onclick="() => match.ApplyRematchCommand.Execute(candidate)">
+                                                <text class="cv-rematchtitle">@candidate.Title</text>
+                                                <text class="cv-rematchdate">@(candidate.ReleaseDate ?? string.Empty)</text>
+                                                <text class="cv-rematchrating">@(candidate.Rating > 0 ? string.Format(System.Globalization.CultureInfo.CurrentCulture, "★{0:0.0}", candidate.Rating) : string.Empty)</text>
+                                            </Button>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="cv-dpanel cv-daside">
+                            <text class="cv-blocktitle">作品信息</text>
+                            <div class="cv-inforow"><text class="cv-infokey">类型</text><text class="cv-infoval">@(sel.IsSeries ? Tr.R(Lang.Home.KindSeries) : Tr.R(Lang.Home.KindMovie))</text></div>
+                            @if (sel.Year is { } year)
+                            {
+                                <div class="cv-inforow"><text class="cv-infokey">年份</text><text class="cv-infoval">@year</text></div>
+                            }
+                            @if (sel.Rating is { } rtg && rtg > 0)
+                            {
+                                <div class="cv-inforow"><text class="cv-infokey">评分</text><text class="cv-infoval">@($"★{rtg:0.0}")</text></div>
+                            }
+                            @if (sel.Cast.Count > 0)
+                            {
+                                <div class="cv-inforow"><text class="cv-infokey">主演</text><text class="cv-infoval">@string.Join(" · ", sel.Cast.Take(3).Select(static c => c.Name))</text></div>
+                            }
+                            @if (sel.RuntimeMinutes is { } rtm)
+                            {
+                                <div class="cv-inforow"><text class="cv-infokey">片长</text><text class="cv-infoval">@Tr.F(Lang.Vm.RuntimeMinutesFormat, rtm)</text></div>
+                            }
+                            <div class="cv-inforow"><text class="cv-infokey">进度</text><text class="cv-infoval">@(sel.HasProgress ? sel.ProgressText : Tr.R(Lang.Vm.StateUnwatched))</text></div>
+                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs" @onclick="() => Vm?.OpenRematchCommand.Execute(null)">
+                                <text>匹配媒体信息</text>
+                            </Button>
+                        </div>
+                    </div>
+
+                    @* 猜你喜欢:同库其他条目,点击切换详情 *@
+                    @if (Vm is { Cards.Count: > 1 } guess)
                     {
                         <div class="cv-block">
-                            <text class="cv-blocktitle">@Tr.R(Lang.Cinema.RematchTitle)</text>
-                            <div class="cv-btnrow">
-                                <div class="cv-rematchinput">
-                                    <Input Value="@match.RematchQuery"
-                                           ValueChanged="v => match.RematchQuery = v"
-                                           Placeholder="@Tr.R(Lang.Cinema.RematchQueryPlaceholder)" />
-                                </div>
-                                <Button Size="ButtonSize.Sm" @onclick="() => match.SearchRematchCommand.Execute(null)">
-                                    <text>@Tr.R(Lang.Cinema.Search)</text>
-                                </Button>
-                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => match.CloseRematchCommand.Execute(null)">
-                                    <text>@Tr.R(Lang.Cinema.Collapse)</text>
-                                </Button>
-                            </div>
-                            <div class="cv-rematchlist">
-                                @foreach (var candidate in match.RematchCandidates)
+                            <text class="cv-blocktitle">猜你喜欢</text>
+                            <div class="cv-card-row">
+                                @foreach (var gcard in guess.Cards.Where(c => !ReferenceEquals(c, sel)).Take(6))
                                 {
-                                    <Button @key="candidate" Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
-                                            Class="cv-rematchbtn" @onclick="() => match.ApplyRematchCommand.Execute(candidate)">
-                                        <text class="cv-rematchtitle">@candidate.Title</text>
-                                        <text class="cv-rematchdate">@(candidate.ReleaseDate ?? string.Empty)</text>
-                                        <text class="cv-rematchrating">@(candidate.Rating > 0 ? string.Format(System.Globalization.CultureInfo.CurrentCulture, "★{0:0.0}", candidate.Rating) : string.Empty)</text>
-                                    </Button>
+                                    <CinemaCardView @key="gcard" Card="@gcard" Host="@guess" Mode="2" />
                                 }
                             </div>
                         </div>
@@ -633,9 +678,17 @@
     flex: 1;
 }
 
-.cv-dtitle {
-    font-size: 19px;
+.cv-eyebrow {
+    font-size: 10px;
+    letter-spacing: 2px;
     font-weight: 700;
+    color: var(--primary);
+}
+
+.cv-dtitle {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
     color: var(--foreground);
     line-height: 1.3;
 }
@@ -835,5 +888,75 @@
     opacity: 0.5;
     color: var(--muted-foreground);
     flex-shrink: 0;
+}
+.cv-dbottom {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.cv-dpanel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    max-height: 430px;
+    overflow-y: auto;
+    padding: 14px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+}
+
+.cv-daside {
+    width: 290px;
+    flex: 0 0 290px;
+}
+
+.cv-inforow {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-self: stretch;
+}
+
+.cv-infokey {
+    width: 44px;
+    flex-shrink: 0;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    opacity: 0.7;
+    text-align: right;
+}
+
+.cv-infoval {
+    flex: 1;
+    min-width: 0;
+    font-size: 11.5px;
+    color: var(--foreground);
+    opacity: 0.85;
+}
+
+.cv-fileline {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--foreground);
+    word-break: break-all;
+}
+
+.cv-filemeta {
+    font-size: 11px;
+    color: var(--muted-foreground);
+}
+
+.cv-card-row {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 2px 2px 12px;
+    align-self: stretch;
 }
 </style>

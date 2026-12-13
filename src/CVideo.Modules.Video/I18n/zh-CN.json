@@ -395,6 +395,7 @@
         "LibraryConnected": "已连接",
         "LibraryNone": "未连接",
         "SectionContinue": "继续观看",
+        "WatchedPrefix":  "已观看",
         "SectionContinueSub": "从上次停下的地方继续",
         "SectionAllProgress": "全部进度 →",
         "RowMovies": "电影 · 热门推荐",

@@ -79,6 +79,7 @@ public static class Language
         public const string StatOnline = "Localization.CVideo_Video.Home.StatOnline";
         public const string StatTv = "Localization.CVideo_Video.Home.StatTv";
         public const string ViewDetail = "Localization.CVideo_Video.Home.ViewDetail";
+        public const string WatchedPrefix = "Localization.CVideo_Video.Home.WatchedPrefix";
         public const string WelcomeSub = "Localization.CVideo_Video.Home.WelcomeSub";
         public const string WelcomeTitle = "Localization.CVideo_Video.Home.WelcomeTitle";
     }

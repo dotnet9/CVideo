@@ -395,6 +395,7 @@
         "LibraryConnected": "Connected",
         "LibraryNone": "Not connected",
         "SectionContinue": "Continue watching",
+        "WatchedPrefix":  "Watched",
         "SectionContinueSub": "Pick up where you left off",
         "SectionAllProgress": "All progress →",
         "RowMovies": "Movies · Popular",

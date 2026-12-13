@@ -72,19 +72,12 @@
         @* 快速进入(原型 quick bar):标签 + 五入口 + 右侧提示 *@
         <div class="hv-quick">
             <text class="hv-quicktitle">@Tr.R(Lang.Home.QuickTitle)</text>
-            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">@Tr.R(Lang.Home.QuickLibrary)</Button>
-            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenNetworkCinema()">@Tr.R(Lang.Home.QuickOnline)</Button>
-            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenTv()">@Tr.R(Lang.Home.QuickTv)</Button>
-            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenSources()">@Tr.R(Lang.Home.QuickSources)</Button>
-            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenHistory()">@Tr.R(Lang.Home.QuickHistory)</Button>
+            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">▣ @Tr.R(Lang.Home.QuickLibrary)</Button>
+            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenNetworkCinema()">◎ @Tr.R(Lang.Home.QuickOnline)</Button>
+            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenTv()">▤ @Tr.R(Lang.Home.QuickTv)</Button>
+            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenSources()">⌘ @Tr.R(Lang.Home.QuickSources)</Button>
+            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenHistory()">◷ @Tr.R(Lang.Home.QuickHistory)</Button>
             <text class="hv-quickhint">@Tr.R(Lang.Home.QuickHint)</text>
-        </div>
-
-        <div class="hv-stats">
-            <div class="hv-stat"><text>@Tr.R(Lang.Home.StatLocal)</text><text class="hv-stat-value">@(vm.CinemaModule?.Cards.Count ?? 0)</text></div>
-            <div class="hv-stat"><text>@Tr.R(Lang.Home.StatOnline)</text><text class="hv-stat-value">@(vm.NetworkCinemaModule?.Cards.Count ?? 0)</text></div>
-            <div class="hv-stat"><text>@Tr.R(Lang.Home.StatTv)</text><text class="hv-stat-value">@(vm.TvModule?.Playlists.Count ?? 0)</text></div>
-            <div class="hv-stat"><text>@Tr.R(Lang.Home.StatLibrary)</text><text class="hv-stat-value hv-library">@(vm.HasLibrary ? Tr.R(Lang.Home.LibraryConnected) : Tr.R(Lang.Home.LibraryNone))</text></div>
         </div>
 
         @* 为你精选(原型 home 第二段):库内打头 8 张 *@
@@ -98,7 +91,7 @@
                 <div class="hv-card-row">
                     @foreach (var card in featured.Cards.Take(8))
                     {
-                        <CinemaCardView @key="card" Card="@card" Host="@featured" Mode="1" />
+                        <CinemaCardView @key="card" Card="@card" Host="@featured" Mode="2" />
                     }
                 </div>
             </div>
@@ -111,10 +104,20 @@
                     <div><text class="hv-section-title">@Tr.R(Lang.Home.SectionContinue)</text><text class="hv-section-sub">@Tr.R(Lang.Home.SectionContinueSub)</text></div>
                     <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">@Tr.R(Lang.Home.SectionAllProgress)</Button>
                 </div>
-                <div class="hv-card-row">
-                    @foreach (var card in cinema.ContinueWatching.Take(5))
+                @* 原型 continue-item:横排宽卡(海报缩略 + 标题/已观看% + 进度条),点击续播 *@
+                <div class="hv-continue">
+                    @foreach (var card in cinema.ContinueWatching.Take(3))
                     {
-                        <CinemaCardView @key="card" Card="@card" Host="@cinema" Mode="3" />
+                        <div class="hv-contitem" @key="card.Head.FilePath" @onclick="() => PlayContinue(card)">
+                            <div class="hv-contart">
+                                <text class="hv-contmark">@(card.Title.Length > 0 ? card.Title[..1] : "▶")</text>
+                            </div>
+                            <div class="hv-continfo">
+                                <text class="hv-conttitle">@card.Title</text>
+                                <text class="hv-contmeta">@(Tr.R(Lang.Home.WatchedPrefix) + " " + card.ProgressPercent + "%" + (card.Year is { } y ? " · " + y : string.Empty))</text>
+                                <div class="hv-contbar"><div class="hv-contbarfill" style="@($"width:{card.ProgressPercent}%")"></div></div>
+                            </div>
+                        </div>
                     }
                 </div>
             </div>
@@ -133,7 +136,7 @@
                     <div class="hv-card-row">
                         @foreach (var card in cards.Take(8))
                         {
-                            <CinemaCardView @key="card" Card="@card" Host="@rows" Mode="1" />
+                            <CinemaCardView @key="card" Card="@card" Host="@rows" Mode="2" />
                         }
                     </div>
                 </div>
@@ -209,6 +212,17 @@
 .hv-online-item{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:13px;border:1px solid var(--border);border-radius:9px}
 .hv-online-title{font-size:12px;font-weight:650}
 .hv-online-meta{font-size:10px;color:var(--muted-foreground)}
+.hv-continue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.hv-contitem{display:flex;flex-direction:row;align-items:center;gap:11px;padding:10px;border:1px solid var(--border);background-color:var(--card);border-radius:9px;cursor:pointer}
+.hv-contitem:hover{border-color:var(--primary)}
+.hv-contart{width:53px;height:65px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 45%,var(--card)),color-mix(in srgb,var(--primary) 20%,var(--background)));flex-shrink:0}
+.hv-contmark{font-size:17px;font-weight:900;color:#ffffffd9}
+.hv-continfo{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.hv-conttitle{font-size:12.5px;font-weight:650;color:var(--foreground);white-space:nowrap;overflow:hidden}
+.hv-contmeta{font-size:10px;color:var(--muted-foreground)}
+.hv-contbar{height:3px;border-radius:4px;background-color:var(--muted);overflow:hidden}
+.hv-contbarfill{height:100%;border-radius:4px;background-color:var(--primary)}
+
 .hv-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:44px 20px;margin-top:24px;border:1px dashed var(--border);border-radius:13px;text-align:center}
 .hv-empty-title{font-size:16px;font-weight:700}
 .hv-empty-sub{font-size:12px;color:var(--muted-foreground)}

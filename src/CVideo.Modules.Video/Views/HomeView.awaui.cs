@@ -151,6 +151,9 @@ public partial class HomeView
         }
     }
 
+    /// <summary>继续观看横卡点击:同 hero 起播(带续看)。</summary>
+    private void PlayContinue(CinemaCardViewModel card) => PlayHero(card);
+
     /// <summary>hero 查看详情:选中条目进影院详情侧栏。</summary>
     private void OpenHeroDetail(CinemaCardViewModel card)
     {
