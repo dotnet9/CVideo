@@ -6,13 +6,13 @@
     "CVideo_Shell": {
       "Nav": {
         "Gallery": "Gallery",
-        "Cinema": "Cinema",
+        "Cinema": "Local cinema",
         "NetCinema": "Web Cinema",
         "Resources": "Web Resources",
         "Tv": "Live TV",
         "Music": "Music",
         "Ai": "AI Assistant",
-        "Settings": "Settings",
+        "Settings": "Preferences",
         "Welcome": "Welcome / Library Wizard",
         "Rescan": "Rescan",
         "SectionMedia": "Media",

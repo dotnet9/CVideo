@@ -30,6 +30,98 @@ public partial class HomeView
     private static readonly string[] AnimeKeywords = ["动画", "动漫", "anime", "animation"];
     private static readonly string[] VarietyKeywords = ["综艺", "真人秀", "variety", "reality", "talk"];
 
+    private bool _heroMuted;
+    private string _hotCategory = "全部";
+    private int _hotSeed;
+
+    /// <summary>重磅热播 chips(本地库维度:全部/电影/剧集/动漫/综艺,短名)。</summary>
+    public IReadOnlyList<string> HotCategories => new List<string>
+    {
+        Tr.R(HomeLang.Home.HotAll),
+        Tr.R(HomeLang.Home.ChipMovies),
+        Tr.R(HomeLang.Home.ChipSeries),
+        Tr.R(HomeLang.Home.ChipAnime),
+        Tr.R(HomeLang.Home.ChipVariety),
+    };
+
+    /// <summary>重磅热播卡:按 chip 过滤 + 换一换种子洗牌,取 8 张。</summary>
+    public IReadOnlyList<CinemaCardViewModel> HotCards
+    {
+        get
+        {
+            var cards = FilterHot(_vm?.CinemaModule?.Cards ?? []);
+            var seed = _hotSeed;
+            return cards
+                .Select(c => (c, Hash(c.Head.FilePath) + seed))
+                .OrderBy(t => t.Item2)
+                .Select(t => t.c)
+                .Take(8)
+                .ToList();
+        }
+    }
+
+    /// <summary>为你推荐大卡:重磅热播之后的下一批(8..16),错开不重复。</summary>
+    public IReadOnlyList<CinemaCardViewModel> RecommendCards
+    {
+        get
+        {
+            var cards = FilterHot(_vm?.CinemaModule?.Cards ?? []);
+            var seed = _hotSeed;
+            return cards
+                .Select(c => (c, Hash(c.Head.FilePath) + seed))
+                .OrderBy(t => t.Item2)
+                .Select(t => t.c)
+                .Skip(8)
+                .Take(8)
+                .ToList();
+        }
+    }
+
+    /// <summary>横版卡副标:简介截断,缺省落年份/类型。</summary>
+    public string WideSub(CinemaCardViewModel card) =>
+        string.IsNullOrWhiteSpace(card.Overview)
+            ? string.Join(" · ", new[] { card.Year?.ToString(), card.GenresText }.Where(p => !string.IsNullOrEmpty(p)))
+            : card.Overview!.Length > 28 ? card.Overview[..28] : card.Overview;
+
+    private static int Hash(string text)
+    {
+        unchecked
+        {
+            var hash = 17;
+            foreach (var ch in text)
+            {
+                hash = hash * 31 + ch;
+            }
+
+            return hash & 0x7fffffff;
+        }
+    }
+
+    private IEnumerable<CinemaCardViewModel> FilterHot(IEnumerable<CinemaCardViewModel> cards)
+    {
+        return _hotCategory switch
+        {
+            var c when c == Tr.R(HomeLang.Home.ChipMovies) => cards.Where(c2 => !c2.IsSeries),
+            var c when c == Tr.R(HomeLang.Home.ChipSeries) => cards.Where(c2 => c2.IsSeries),
+            var c when c == Tr.R(HomeLang.Home.ChipAnime) => cards.Where(c2 => MatchesGenre(c2, AnimeKeywords)),
+            var c when c == Tr.R(HomeLang.Home.ChipVariety) => cards.Where(c2 => MatchesGenre(c2, VarietyKeywords)),
+            _ => cards,
+        };
+    }
+
+    /// <summary>切重磅热播 chip。</summary>
+    public void SetHotCategory(string category)
+    {
+        _hotCategory = category;
+        Invalidate();
+    }
+
+    /// <summary>换一换:换洗牌种子,同一批素材出不同顺序。</summary>
+    public void ShuffleHot() => _hotSeed++;
+
+    /// <summary>hero 静音钮:视觉态切换(全局音量在播放器控制条)。</summary>
+    public void ToggleHeroMute() => _heroMuted = !_heroMuted;
+
     public VideoAppViewModel? Vm
     {
         get => _vm;

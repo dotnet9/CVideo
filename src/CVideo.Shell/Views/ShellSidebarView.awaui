@@ -4,21 +4,6 @@
 
 <div class="sb-root">
     <div class="sb-scroll">
-        @if (Vm is { ShowLibraryCard: true })
-        {
-            <div class="sb-libcard">
-                <div class="sb-librow">
-                    <Svg Document="@CVideo.Shell.Icons.CVideoIcons.Get(LibraryIconKey)" Class="cvideo-icon sb-libicon" />
-                    <text class="sb-libtitle">@(Vm.LibraryCardTitle)</text>
-                    <text class="sb-libbadge">@Tr.R(Lang.Sidebar.LibraryWritable)</text>
-                </div>
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="sb-libswitch" @onclick="ChooseLibrary">
-                    <Svg Document="@CVideo.Shell.Icons.CVideoIcons.FolderOpen" Class="sb-libicon-sm" />
-                    <text>@(Vm.ChooseLibraryLabel)</text>
-                </Button>
-            </div>
-        }
-
         @foreach (var item in Vm?.NavItems ?? Array.Empty<CVideo.Shell.ViewModels.ShellNavItem>())
         {
             if (item.IsSection)
@@ -39,23 +24,15 @@
         }
     </div>
 
-    <div class="sb-foot">
-        <text class="sb-status">@(Vm?.StatusLine ?? string.Empty)</text>
-        <div class="sb-footrow">
-            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" @onclick="OpenSettings" aria-label="Settings">
-                <Svg Document="@LucideIcons.Settings" Class="cvideo-icon" />
-            </Button>
-        </div>
-    </div>
 </div>
 
 <style>
 .sb-root {
     display: flex;
     flex-direction: column;
-    width: 248px;
+    width: 200px;
     height: 100%;
-    padding: 10px;
+    padding: 15px 10px;
     background-color: var(--sidebar, var(--card));
     border-right: 1px solid var(--border);
 }
@@ -69,62 +46,9 @@
     gap: 2px;
 }
 
-.sb-libcard {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 8px 10px;
-    margin-bottom: 4px;
-    border-radius: 10px;
-    background-color: var(--card);
-    border: 1px solid var(--border);
-}
-
-.sb-librow {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
-
-.sb-libicon { color: var(--primary); flex-shrink: 0; }
-
-.sb-libtitle {
-    flex: 1;
-    min-width: 0;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--foreground);
-    white-space: nowrap;
-    overflow: hidden;
-}
-
-.sb-libbadge {
+........sb-section {
+    height: 18px;
     flex-shrink: 0;
-    font-size: 9px;
-    font-weight: 600;
-    padding: 1px 6px;
-    border-radius: 5px;
-    background-color: var(--accent);
-    color: var(--accent-foreground);
-}
-
-.sb-libswitch {
-    justify-content: flex-start;
-    color: var(--muted-foreground);
-}
-
-.sb-libicon-sm {
-    width: 14px;
-    height: 14px;
-    flex-shrink: 0;
-}
-
-.sb-section {
-    height: 1px;
-    margin: 12px 14px;
-    background-color: var(--border);
 }
 
 .sb-row {
@@ -148,24 +72,4 @@
     overflow: hidden;
 }
 
-.sb-foot {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-top: 8px;
-}
-
-.sb-status {
-    font-size: 10.5px;
-    color: var(--muted-foreground);
-    opacity: 0.75;
-    max-height: 30px;
-    overflow: hidden;
-}
-
-.sb-footrow {
-    display: flex;
-    flex-direction: row;
-    gap: 6px;
-}
-</style>
+...</style>

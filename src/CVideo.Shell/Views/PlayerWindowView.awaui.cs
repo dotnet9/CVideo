@@ -346,6 +346,27 @@ public partial class PlayerWindowView
 
     private void OnVmPipToggle(object? sender, EventArgs e) => AwUi.Post(TogglePip);
 
+    private WindowState _preFullscreenState = WindowState.Normal;
+
+    /// <summary>⛶ 全屏切换(腾讯式):记录前态,再点还原。</summary>
+    private void ToggleFullscreen()
+    {
+        if (!AllowWindowResize || _window is not { } window)
+        {
+            return;
+        }
+
+        if (window.WindowState == WindowState.FullScreen)
+        {
+            window.WindowState = _preFullscreenState;
+        }
+        else
+        {
+            _preFullscreenState = window.WindowState;
+            window.WindowState = WindowState.FullScreen;
+        }
+    }
+
     /// <summary>窗口实时客户区:Windows 下直读 Win32(最大化/拖拽后 Window.ClientSize 不刷新)。
     /// 引擎布局按逻辑单位(DIP),物理像素按窗口 DPI 折算。</summary>
     private static Size LiveClientSize(Window window)

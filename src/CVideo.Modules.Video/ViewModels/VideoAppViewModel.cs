@@ -60,6 +60,8 @@ public partial class VideoAppViewModel : ShellViewModel
         };
 
     /// <summary>CVideo 侧栏(腾讯式文字导航):媒体分区(频道带预置筛选) + 管理分区。</summary>
+    // 侧栏 12 项严格对齐原型 rail:频道5 + 本地影院/网络影院/网络电视 | 网络资源/内容源管理/AI 助手/偏好设置。
+    // 收藏/追剧/下载/记录不放侧栏(原型同款):下载/记录走标题栏图标,收藏/追剧走详情页按钮与提示。
     protected override List<ShellNavItem> BuildNavItems() =>
     [
         new("", ShellTr.R(ShellLang.Nav.SectionMedia), "", isSection: true, accent: "CVideoModeCinema"),
@@ -70,14 +72,12 @@ public partial class VideoAppViewModel : ShellViewModel
         new("channel:variety", "综艺", "Mic"),
         new("cinema", ShellTr.R(ShellLang.Nav.Cinema), "Library"),
         new("netcinema", ShellTr.R(ShellLang.Nav.NetCinema), "Film"),
-        new("resources", ShellTr.R(ShellLang.Nav.Resources), "Globe"),
         new("tv", ShellTr.R(ShellLang.Nav.Tv), "Tv"),
         new("", ShellTr.R(ShellLang.Nav.SectionManage), "", isSection: true, accent: "CVideoModeGallery"),
+        new("resources", ShellTr.R(ShellLang.Nav.Resources), "Globe"),
         new("sources", ShellTr.R(ShellLang.Nav.Sources), "Database"),
-        new("favorites", "我的收藏", "Heart"),
-        new("following", "我的追剧", "Bookmark"),
-        new("downloads", "下载任务", "Download"),
-        new("history", "播放记录", "History"),
+        new("ai", ShellTr.R(ShellLang.Nav.Ai), "Sparkle"),
+        new("settings", ShellTr.R(ShellLang.Nav.Settings), "Settings"),
         ..base.BuildNavItems(),
     ];
 

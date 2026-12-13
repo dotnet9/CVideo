@@ -41,12 +41,21 @@ public static class Language
     }
     public static class Home
     {
+        public const string BadgeNew = "Localization.CVideo_Video.Home.BadgeNew";
+        public const string BadgeProgress = "Localization.CVideo_Video.Home.BadgeProgress";
+        public const string ChipAnime = "Localization.CVideo_Video.Home.ChipAnime";
+        public const string ChipMovies = "Localization.CVideo_Video.Home.ChipMovies";
+        public const string ChipSeries = "Localization.CVideo_Video.Home.ChipSeries";
+        public const string ChipVariety = "Localization.CVideo_Video.Home.ChipVariety";
         public const string DiscoverOnline = "Localization.CVideo_Video.Home.DiscoverOnline";
         public const string EmptyLoad = "Localization.CVideo_Video.Home.EmptyLoad";
         public const string EmptyScan = "Localization.CVideo_Video.Home.EmptyScan";
         public const string EmptySub = "Localization.CVideo_Video.Home.EmptySub";
         public const string EmptyTitle = "Localization.CVideo_Video.Home.EmptyTitle";
         public const string FeatureLabel = "Localization.CVideo_Video.Home.FeatureLabel";
+        public const string Follow = "Localization.CVideo_Video.Home.Follow";
+        public const string HotAll = "Localization.CVideo_Video.Home.HotAll";
+        public const string HotSection = "Localization.CVideo_Video.Home.HotSection";
         public const string Kicker = "Localization.CVideo_Video.Home.Kicker";
         public const string KindMovie = "Localization.CVideo_Video.Home.KindMovie";
         public const string KindSeries = "Localization.CVideo_Video.Home.KindSeries";
@@ -61,6 +70,8 @@ public static class Language
         public const string QuickSources = "Localization.CVideo_Video.Home.QuickSources";
         public const string QuickTitle = "Localization.CVideo_Video.Home.QuickTitle";
         public const string QuickTv = "Localization.CVideo_Video.Home.QuickTv";
+        public const string RankSuffix = "Localization.CVideo_Video.Home.RankSuffix";
+        public const string RecommendSection = "Localization.CVideo_Video.Home.RecommendSection";
         public const string RowAnime = "Localization.CVideo_Video.Home.RowAnime";
         public const string RowAnimeSub = "Localization.CVideo_Video.Home.RowAnimeSub";
         public const string RowMovies = "Localization.CVideo_Video.Home.RowMovies";
@@ -78,6 +89,7 @@ public static class Language
         public const string SectionFeaturedSub = "Localization.CVideo_Video.Home.SectionFeaturedSub";
         public const string SectionOnline = "Localization.CVideo_Video.Home.SectionOnline";
         public const string SectionOnlineSub = "Localization.CVideo_Video.Home.SectionOnlineSub";
+        public const string Shuffle = "Localization.CVideo_Video.Home.Shuffle";
         public const string StatLibrary = "Localization.CVideo_Video.Home.StatLibrary";
         public const string StatLocal = "Localization.CVideo_Video.Home.StatLocal";
         public const string StatOnline = "Localization.CVideo_Video.Home.StatOnline";

@@ -41,19 +41,16 @@
             }
             else
             {
-                <div class="sp-eplist">
+                @* 选集:腾讯式数字格子(百集短剧也一屏多格) *@
+                <div class="sp-epgrid">
                     @foreach (var episode in side.Episodes)
                     {
                         <Button @key="episode"
                                 Variant="ButtonVariant.Ghost"
                                 Size="ButtonSize.Sm"
-                                Class="@(episode.Title == side.ActiveEpisodeTitle ? "sp-ep on" : "sp-ep")"
+                                Class="@(episode.Title == side.ActiveEpisodeTitle ? "sp-epcell on" : "sp-epcell")"
                                 @onclick="() => _ = episode.Play()">
-                            <text class="sp-eptitle">@episode.Title</text>
-                            @if (!string.IsNullOrEmpty(episode.Duration))
-                            {
-                                <text class="sp-epdur">@episode.Duration</text>
-                            }
+                            <text class="sp-epnum">@EpisodeNum(episode.Title)</text>
                         </Button>
                     }
                 </div>
@@ -139,58 +136,35 @@
     font-weight: 700;
 }
 
-.sp-eplist {
+.sp-epgrid {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 12px 10px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px 12px;
     align-self: stretch;
+    align-content: start;
 }
 
-.sp-ep {
-    justify-content: flex-start;
-    gap: 10px;
-    padding: 9px 12px;
-    border-radius: 9px;
+.sp-epcell {
+    height: 42px;
+    justify-content: center;
+    border: 1px solid #2c3448;
+    border-radius: 8px;
     color: #c3cde2;
-    font-size: 12px;
-}
-
-.sp-ep.on {
-    background-color: #232030;
-    color: #ffffff;
-}
-
-.sp-eptitle {
-    flex: 1;
-    min-width: 0;
-    text-align: left;
-    white-space: nowrap;
-    overflow: hidden;
-    color: #c3cde2;
-}
-
-.sp-ep.on .sp-eptitle {
-    color: #ffffff;
     font-weight: 700;
 }
 
-.sp-tablabel {
-    color: #98a3ba;
-}
-
-.sp-tab.on .sp-tablabel {
+.sp-epcell.on {
+    background-color: #252038;
+    border-color: #8c75ed;
     color: #ffffff;
-    font-weight: 700;
 }
 
-.sp-epdur {
-    flex-shrink: 0;
-    font-size: 10px;
-    color: #7c88a0;
+.sp-epnum {
+    font-size: 13px;
 }
 
 .sp-detail {

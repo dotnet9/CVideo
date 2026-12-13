@@ -14,6 +14,13 @@ public sealed partial class StandalonePlayerView : Component
     /// <summary>播放会话门面。</summary>
     public PlayerViewModel? Vm { get; set; }
 
+    /// <summary>选集格子标签:「第12集」→ 12;无数字回退原标题。</summary>
+    public static string EpisodeNum(string title)
+    {
+        var digits = new string(title.SkipWhile(c => !char.IsDigit(c)).TakeWhile(char.IsDigit).ToArray());
+        return digits.Length > 0 ? digits : title;
+    }
+
     private IDisposable? _vmBind;
 
     protected override void OnMount()

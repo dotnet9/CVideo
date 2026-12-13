@@ -547,22 +547,8 @@ public partial class ShellViewModel : ObservableObject
         }
     }
 
-    /// <summary>当前库根目录(设置页展示)。</summary>
+    /// <summary>当前库根目录(设置页展示;侧栏不再露出本地路径,腾讯式纯频道导航)。</summary>
     public string? LibraryPath => _session?.PhotoRoot;
-
-    /// <summary>侧栏顶部库卡显隐(产品可覆写;音乐产品不显示,源导航走下方列表)。</summary>
-    public virtual bool ShowLibraryCard => true;
-
-    /// <summary>侧栏顶部库卡主行(产品可覆写;音乐产品显示「本地音乐」而非完整路径)。</summary>
-    public virtual string LibraryCardTitle => LibraryLabel;
-
-    /// <summary>侧栏顶部库卡图标(Lucide kind;产品可覆写)。</summary>
-    public virtual string LibraryCardIcon => "Images";
-
-    /// <summary>侧栏图库卡标题;未开库走资源兜底文案。</summary>
-    public string LibraryLabel => string.IsNullOrWhiteSpace(LibraryPath)
-        ? Tr.R(Lang.Sidebar.LibraryEmpty)
-        : LibraryPath;
 
     /// <summary>库根目录状态行(设置页展示,已本地化)。</summary>
     public string LibraryStatusLine => string.IsNullOrWhiteSpace(LibraryPath)
@@ -1039,7 +1025,6 @@ public partial class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(Resources));
         OnPropertyChanged(nameof(TV));
         OnPropertyChanged(nameof(LibraryPath));
-        OnPropertyChanged(nameof(LibraryLabel));
         OnPropertyChanged(nameof(LibraryStatusLine));
     }
 

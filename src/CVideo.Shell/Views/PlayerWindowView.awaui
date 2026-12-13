@@ -163,7 +163,10 @@
                 </Button>
                 @if (AllowWindowResize)
                 {
-                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => vm.TogglePipCommand.Execute(null)">
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => vm.TogglePipCommand.Execute(null)" aria-label="Pip">
+                        <text>⧉</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => ToggleFullscreen()" aria-label="Fullscreen">
                         <text>⛶</text>
                     </Button>
                 }
