@@ -58,6 +58,21 @@ public partial class CinemaCardViewModel : ObservableObject
     /// <summary>网盘行:播放走云缓存管线,不导出 NFO。</summary>
     public bool IsCloud => Head.IsCloud;
     public string Title { get; }
+
+    /// <summary>原型式渐变艺术:标题哈希决定色对,未刮削也有设计感。</summary>
+    public string ArtA => Palette[Math.Abs(Title.GetHashCode()) % Palette.Length].A;
+    public string ArtB => Palette[Math.Abs(Title.GetHashCode()) % Palette.Length].B;
+
+    /// <summary>海报水印/标签用短标记(前两字,单字回退▶)。</summary>
+    public string MarkInitial => Title.Length > 0 ? Title[..Math.Min(2, Title.Length)] : "▶";
+
+    private static readonly (string A, string B)[] Palette =
+    [
+        ("#426d91", "#101b35"), ("#9a5369", "#28182e"), ("#6d4aa8", "#1d1430"),
+        ("#2b7d76", "#0f2622"), ("#a8683c", "#26180e"), ("#4a72b8", "#131b33"),
+        ("#8f3f46", "#230f14"), ("#3d8a54", "#0f2417"), ("#7555c9", "#1a1430"),
+        ("#b04a6e", "#2a0f1c"),
+    ];
     public int? Year { get; }
     public double? Rating { get; }
     public int? RuntimeMinutes { get; }

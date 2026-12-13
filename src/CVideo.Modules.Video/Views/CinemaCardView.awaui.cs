@@ -66,12 +66,17 @@ public partial class CinemaCardView
     /// <summary>海报区高(按 Mode)。</summary>
     public string FrameStyle => $"height:{ModeSize().Height}px;";
 
+    /// <summary>无海报时的原型式渐变底(标题哈希取色;有海报时仅保留基础底色)。</summary>
+    public string FrameArtStyle => Card is { } card && PosterSource is null
+        ? $"height:{ModeSize().Height}px; background:linear-gradient(145deg,{card.ArtA},{card.ArtB}); box-shadow:inset 0 -85px 55px -40px #05071188;"
+        : $"height:{ModeSize().Height}px;";
+
     (double Width, double Height) ModeSize() => Mode switch
     {
         0 => (150d, 225d),
-        2 => (200d, 300d),
+        2 => (208d, 196d),
         3 => (128d, 192d),
-        _ => (180d, 270d),
+        _ => (180d, 196d),
     };
 
     protected override void OnMount()

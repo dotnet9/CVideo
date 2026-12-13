@@ -4,12 +4,17 @@
 
 @* 一张海报卡:0 书架 1 海报墙 2 卡片 3 迷你(继续观看);尺寸与文字层由代码按 Mode 调整。 *@
 <div class="cc-root" style="@RootStyle">
-    <div class="cc-frame" style="@FrameStyle" @onclick="OnTapped" @ondoubletap="OnDoubleTapped">
+    <div class="cc-frame" style="@FrameArtStyle" @onclick="OnTapped" @ondoubletap="OnDoubleTapped">
         @if (Card is { } card)
         {
-            @* 无海报时露出标题占位 *@
-            <text class="cc-placeholder">@card.Title</text>
+            @* 原型式水印首字(海报图之下,未刮削时的主视觉) *@
+            <text class="cc-watermark">@card.MarkInitial</text>
             <CvImage Source="@PosterSource" Style="@PosterImgStyle" />
+            @if (PosterSource is null && Mode != 3)
+            {
+                @* 无海报:海报内嵌标题(原型 poster-label) *@
+                <text class="cc-posterlabel">@card.Title</text>
+            }
 
             @if (Mode != 3)
             {
@@ -75,17 +80,26 @@
     background-color: var(--muted);
 }
 
-.cc-placeholder {
+.cc-watermark {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    padding: 0 8px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--foreground);
-    opacity: 0.65;
+    right: 8px;
+    top: 4px;
+    font-size: 30px;
+    font-weight: 900;
+    color: rgba(255, 255, 255, 0.16);
+}
+
+.cc-posterlabel {
+    position: absolute;
+    left: 11px;
+    bottom: 12px;
+    right: 8px;
+    font-size: 15px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+    white-space: nowrap;
 }
 
 .cc-badge {
