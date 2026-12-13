@@ -1,13 +1,12 @@
 @using AwAUI.Shadcn
 @using CVideo.Modules.Video.ViewModels
-@using HomeLang = CVideo.Modules.Video.Localization.Language
 @using Tr = CVideo.Shell.Localization.Tr
 @using Lang = CVideo.Modules.Video.Localization.Language
 
 @*
-  首页(对标腾讯主页):全幅海报 hero(热播榜标签/艺术字标题/立即播放胶囊/静音钮/右下缩略图轮播) +
-  重磅热播(chips 筛选 + 换一换 + 横版卡) + 为你推荐(大卡) + 继续观看 + 四类型分区行。
-  数据全部来自已开媒体库;库还没内容时 hero 回落产品欢迎卡。
+  首页(在线优先,对标腾讯主页):全幅海报 hero(热播榜标签/艺术字标题/立即播放/静音/右下缩略图轮播) +
+  重磅热播(chips 筛选 + 换一换 + 横版卡) + 为你推荐(大卡)。数据全部来自网络影院聚合墙(多源在线内容);
+  本地播放只保留「拖入视频文件即播」。
 *@
 
 <div class="hv-root">
@@ -17,12 +16,12 @@
         if (hero.Count > 0)
         {
             var active = hero[Math.Clamp(_heroIndex, 0, hero.Count - 1)];
+            active.RequestPoster();
             <div class="hv-hero">
-                @* 全幅海报背景:当前条目海报(懒加载)铺满,左/下双向渐变压暗 *@
                 <div class="hv-heroback">
-                    @if (HeroPosterSource is { } poster)
+                    @if (active.Poster is { } poster)
                     {
-                        <CvImage Source="@poster" Style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;" />
+                        <CvImage Source="@AwAUI.UI.ImageSource.FromBitmap(poster)" Style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;" />
                     }
                     else
                     {
@@ -31,7 +30,7 @@
                     <div class="hv-heroscrim"></div>
                 </div>
                 <div class="hv-copy">
-                    <div class="hv-rank">🔥 @(active.IsSeries ? Tr.R(HomeLang.Home.KindSeries) : Tr.R(HomeLang.Home.KindMovie))@Tr.R(Lang.Home.RankSuffix)</div>
+                    <div class="hv-rank">🔥 @active.Category@Tr.R(Lang.Home.RankSuffix)</div>
                     <text class="hv-title">@active.Title</text>
                     <text class="hv-sub">@HeroMeta(active)</text>
                     @if (!string.IsNullOrWhiteSpace(active.Overview))
@@ -39,7 +38,7 @@
                         <text class="hv-overview">@active.Overview</text>
                     }
                     <div class="hv-cta">
-                        <Button Class="hv-playpill" Size="ButtonSize.Sm" @onclick="e => PlayHero(active)">▶ @Tr.R(Lang.Home.PlayNow)</Button>
+                        <Button Class="hv-playpill" Size="ButtonSize.Sm" @onclick="e => OpenItem(active)">▶ @Tr.R(Lang.Home.PlayNow)</Button>
                         <Button Class="hv-mutebtn" Size="ButtonSize.IconSm" @onclick="e => ToggleHeroMute()" aria-label="Mute">
                             <text>@(_heroMuted ? "🔇" : "🔊")</text>
                         </Button>
@@ -50,10 +49,18 @@
                     {
                         var index = i;
                         var thumb = hero[index];
-                        <div class="@(index == _heroIndex ? "hv-thumb on" : "hv-thumb")" @key="thumb.Head.FilePath"
+                        thumb.RequestPoster();
+                        <div class="@(index == _heroIndex ? "hv-thumb on" : "hv-thumb")" @key="thumb.Slug"
                              @onclick="() => JumpHero(index)">
                             <div class="hv-thumbart">
-                                <text class="hv-thumbmark">@thumb.MarkInitial</text>
+                                @if (thumb.Poster is { } tp)
+                                {
+                                    <CvImage Source="@AwAUI.UI.ImageSource.FromBitmap(tp)" Style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;" />
+                                }
+                                else
+                                {
+                                    <text class="hv-thumbmark">@(thumb.Title.Length > 0 ? thumb.Title[..1] : "▶")</text>
+                                }
                             </div>
                             <text class="hv-thumbtitle">@thumb.Title</text>
                         </div>
@@ -61,29 +68,11 @@
                 </div>
             </div>
         }
-        else
-        {
-            <div class="hv-welcome">
-                <div class="hv-copy">
-                    <text class="hv-kicker">@Tr.R(Lang.Home.Kicker)</text>
-                    <text class="hv-title">@Tr.R(Lang.Home.WelcomeTitle)</text>
-                    <text class="hv-sub">@Tr.R(Lang.Home.WelcomeSub)</text>
-                    <div class="hv-actions">
-                        <Button Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">@Tr.R(Lang.Home.OpenCinema)</Button>
-                        <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="e => _ = OpenNetworkCinema()">@Tr.R(Lang.Home.DiscoverOnline)</Button>
-                    </div>
-                </div>
-                <div class="hv-feature">
-                    <text class="hv-feature-mark">▶</text>
-                    <text class="hv-feature-label">@Tr.R(Lang.Home.FeatureLabel)</text>
-                </div>
-            </div>
-        }
 
-        @* 重磅热播(腾讯式):chips 筛选 + 换一换 + 横版卡 *@
-        @if (vm.CinemaModule is { HasCards: true } hot)
-        {
-            <div class="hv-body">
+        @* 重磅热播(腾讯式):chips 筛选 + 换一换 + 横版卡(在线聚合,封面懒加载) *@
+        <div class="hv-body">
+            @if (HotCards.Count > 0)
+            {
                 <div class="hv-section">
                     <div class="hv-section-head">
                         <text class="hv-section-title">@Tr.R(Lang.Home.HotSection)</text>
@@ -99,19 +88,28 @@
                                     Variant="@(category == _hotCategory ? ButtonVariant.Default : ButtonVariant.Ghost)"
                                     Size="ButtonSize.Xs"
                                     @onclick="() => SetHotCategory(category)">
-                                <text>@category</text>
+                                        <text>@ChipLabel(category)</text>
                             </Button>
                         }
                     </div>
                     <div class="hv-widegrid">
                         @foreach (var card in HotCards)
                         {
-                            <div class="hv-wide" @key="card.Head.FilePath" @onclick="() => PlayHero(card)">
+                            card.RequestPoster();
+                            <div class="hv-wide" @key="card.Slug" @onclick="() => OpenItem(card)">
                                 <div class="hv-wideart">
-                                    <text class="hv-widemark">@card.MarkInitial</text>
-                                    <text class="@(card.ProgressPercent > 0 ? "hv-widebadge prog" : "hv-widebadge")">
-                                        @(card.ProgressPercent > 0 ? Tr.F(Lang.Home.BadgeProgress, card.ProgressPercent) : Tr.R(Lang.Home.BadgeNew))
-                                    </text>
+                                    @if (card.Poster is { } wp)
+                                    {
+                                        <CvImage Source="@AwAUI.UI.ImageSource.FromBitmap(wp)" Style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;" />
+                                    }
+                                    else
+                                    {
+                                        <text class="hv-widemark">@(card.Title.Length > 0 ? card.Title[..1] : "▶")</text>
+                                    }
+                                    @if (card.HasBadge)
+                                    {
+                                        <text class="hv-widebadge">@card.BadgeText</text>
+                                    }
                                 </div>
                                 <text class="hv-widetitle">@card.Title</text>
                                 <text class="hv-widesub">@WideSub(card)</text>
@@ -119,118 +117,65 @@
                         }
                     </div>
                 </div>
+            }
 
-                @* 为你推荐:大卡(艺术块 + 缩略信息行 + 追) *@
-                @if (RecommendCards.Count > 0)
-                {
-                    <div class="hv-section">
-                        <div class="hv-section-head">
-                            <text class="hv-section-title">@Tr.R(Lang.Home.RecommendSection)</text>
-                            <text class="hv-divbar">|</text>
-                        </div>
-                        <div class="hv-biggrid">
-                            @foreach (var card in RecommendCards)
-                            {
-                                <div class="hv-bigcard" @key="card.Head.FilePath" @onclick="() => PlayHero(card)">
-                                    <div class="hv-bigart">
-                                        <text class="hv-bigmark">@card.MarkInitial</text>
-                                    </div>
-                                    <div class="hv-bigfoot">
-                                        <div class="hv-bigthumb"></div>
-                                        <div class="hv-biginfo">
-                                            <text class="hv-bigtitle">@card.Title</text>
-                                            <text class="hv-bigmeta">@HeroMeta(card)</text>
-                                            @if (!string.IsNullOrWhiteSpace(card.Overview))
-                                            {
-                                                <text class="hv-bigsub">@card.Overview</text>
-                                            }
-                                        </div>
-                                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="hv-follow"
-                                                @onclick="e => OpenHeroDetail(card)">☰ @Tr.R(Lang.Home.Follow)</Button>
-                                    </div>
-                                </div>
-                            }
-                        </div>
-                    </div>
-                }
-
-                @if (hot is { HasContinue: true } cinema)
-                {
-                    <div class="hv-section">
-                        <div class="hv-section-head">
-                            <div><text class="hv-section-title">@Tr.R(Lang.Home.SectionContinue)</text><text class="hv-section-sub">@Tr.R(Lang.Home.SectionContinueSub)</text></div>
-                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenCinema()">@Tr.R(Lang.Home.SectionAllProgress)</Button>
-                        </div>
-                        <div class="hv-continue">
-                            @foreach (var card in cinema.ContinueWatching.Take(3))
-                            {
-                                <div class="hv-contitem" @key="card.Head.FilePath" @onclick="() => PlayContinue(card)">
-                                    <div class="hv-contart">
-                                        <text class="hv-contmark">@(card.Title.Length > 0 ? card.Title[..1] : "▶")</text>
-                                    </div>
-                                    <div class="hv-continfo">
-                                        <text class="hv-conttitle">@card.Title</text>
-                                        <text class="hv-contmeta">@(Tr.R(Lang.Home.WatchedPrefix) + " " + card.ProgressPercent + "%" + (card.Year is { } y ? " · " + y : string.Empty))</text>
-                                        <div class="hv-contbar"><div class="hv-contbarfill" style="@($"width:{card.ProgressPercent}%")"></div></div>
-                                    </div>
-                                </div>
-                            }
-                        </div>
-                    </div>
-                }
-
-                @foreach (var (title, sub, cards) in SectionRows(hot))
-                {
-                    <div class="hv-section">
-                        <div class="hv-section-head">
-                            <div><text class="hv-section-title">@title</text><text class="hv-section-sub">@sub</text></div>
-                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenChannelRow(title)">@Tr.R(Lang.Home.SectionBrowseAll)</Button>
-                        </div>
-                        <div class="hv-card-row">
-                            @foreach (var card in cards.Take(8))
-                            {
-                                <CinemaCardView @key="card" Card="@card" Host="@hot" Mode="2" />
-                            }
-                        </div>
-                    </div>
-                }
-            </div>
-        }
-
-        @if (vm.NetworkCinemaModule is { HasCards: true } online)
-        {
-            <div class="hv-body">
+            @* 为你推荐:大卡(封面 + 缩略信息行 + 追→详情) *@
+            @if (RecommendCards.Count > 0)
+            {
                 <div class="hv-section">
                     <div class="hv-section-head">
-                        <div><text class="hv-section-title">@Tr.R(Lang.Home.SectionOnline)</text><text class="hv-section-sub">@Tr.R(Lang.Home.SectionOnlineSub)</text></div>
-                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="e => _ = OpenNetworkCinema()">@Tr.R(Lang.Home.SectionEnterOnline)</Button>
+                        <text class="hv-section-title">@Tr.R(Lang.Home.RecommendSection)</text>
                     </div>
-                    <div class="hv-online-grid">
-                        @foreach (var item in online.VisibleCards.Take(8))
+                    <div class="hv-biggrid">
+                        @foreach (var card in RecommendCards)
                         {
-                            <Button @key="item" Variant="ButtonVariant.Ghost" Class="hv-online-item" @onclick="() => item.OpenDetail()">
-                                <text class="hv-online-title">@item.Title</text>
-                                <text class="hv-online-meta">@item.MetaLine</text>
-                            </Button>
+                            card.RequestPoster();
+                            <div class="hv-bigcard" @key="card.Slug" @onclick="() => OpenItem(card)">
+                                <div class="hv-bigart">
+                                    @if (card.Poster is { } bp)
+                                    {
+                                        <CvImage Source="@AwAUI.UI.ImageSource.FromBitmap(bp)" Style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;" />
+                                    }
+                                    else
+                                    {
+                                        <text class="hv-bigmark">@(card.Title.Length > 0 ? card.Title[..1] : "▶")</text>
+                                    }
+                                </div>
+                                <div class="hv-bigfoot">
+                                    <div class="hv-bigthumb">
+                                        @if (card.Poster is { } btp)
+                                        {
+                                            <CvImage Source="@AwAUI.UI.ImageSource.FromBitmap(btp)" Style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;" />
+                                        }
+                                    </div>
+                                    <div class="hv-biginfo">
+                                        <text class="hv-bigtitle">@card.Title</text>
+                                        <text class="hv-bigmeta">@HeroMeta(card)</text>
+                                        @if (!string.IsNullOrWhiteSpace(card.Overview))
+                                        {
+                                            <text class="hv-bigsub">@card.Overview</text>
+                                        }
+                                    </div>
+                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="hv-follow"
+                                            @onclick="e => OpenItem(card)">☰ @Tr.R(Lang.Home.Follow)</Button>
+                                </div>
+                            </div>
                         }
                     </div>
                 </div>
-            </div>
-        }
+            }
 
-        @if (vm.CinemaModule is { HasCards: false } && vm.NetworkCinemaModule is { HasCards: false })
-        {
-            <div class="hv-body">
+            @if (HeroCards.Count == 0)
+            {
                 <div class="hv-empty">
                     <text class="hv-empty-title">@Tr.R(Lang.Home.EmptyTitle)</text>
                     <text class="hv-empty-sub">@Tr.R(Lang.Home.EmptySub)</text>
                     <div class="hv-actions">
-                        <Button @onclick="e => _ = OpenCinema()">@Tr.R(Lang.Home.EmptyScan)</Button>
-                        <Button Variant="ButtonVariant.Secondary" @onclick="e => _ = OpenNetworkCinema()">@Tr.R(Lang.Home.EmptyLoad)</Button>
+                        <Button @onclick="e => _ = OpenNetworkCinema()">@Tr.R(Lang.Home.EmptyLoad)</Button>
                     </div>
                 </div>
-            </div>
-        }
+            }
+        </div>
     }
 </div>
 
@@ -251,20 +196,16 @@
 .hv-playpill:hover{background-color:#ffffff33}
 .hv-mutebtn{width:40px;height:40px;border-radius:20px;background-color:#ffffff1f;color:#dfe5f2}
 .hv-mutebtn:hover{background-color:#ffffff33}
-.hv-thumbs{position:absolute;z-index:3;right:40px;bottom:48px;display:flex;flex-direction:row;gap:12px}
+.hv-thumbs{position:absolute;z-index:3;right:40px;bottom:48px;display:flex;gap:12px}
 .hv-thumb{width:88px;cursor:pointer}
 .hv-thumbart{width:88px;height:124px;border-radius:9px;position:relative;overflow:hidden;background:linear-gradient(150deg,color-mix(in srgb,var(--primary) 40%,var(--card)),color-mix(in srgb,var(--primary) 14%,var(--background)));border:2px solid transparent;box-shadow:inset 0 -50px 34px -22px #050711cc;transition:transform .18s}
 .hv-thumb:hover .hv-thumbart{transform:translateY(-3px)}
 .hv-thumb.on .hv-thumbart{border-color:#c9b8ff;box-shadow:0 8px 24px #0008}
-.hv-thumbmark{position:absolute;right:6px;bottom:2px;font-size:22px;font-weight:900;color:#ffffff4d;white-space:nowrap}
+.hv-thumbmark{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:22px;font-weight:900;color:#ffffff4d;white-space:nowrap}
 .hv-thumbtitle{display:block;margin-top:8px;font-size:10px;color:#c3c9da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hv-thumb.on .hv-thumbtitle{color:#ffffff;font-weight:700}
 .hv-kicker{font-size:10px;letter-spacing:2px;color:var(--primary);font-weight:700}
 .hv-actions{display:flex;gap:9px;margin-top:10px}
-.hv-welcome{min-height:220px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:30px 34px;border:1px solid var(--border);border-radius:16px;background:radial-gradient(ellipse at 82% 30%,color-mix(in srgb,var(--primary) 24%,transparent),transparent 42%),linear-gradient(115deg,var(--card),var(--background))}
-.hv-feature{width:190px;height:150px;flex-shrink:0;border-radius:13px;background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 70%,#25203b),#17151f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:0 16px 40px #0003}
-.hv-feature-mark{font-size:44px;color:white}
-.hv-feature-label{font-size:9px;letter-spacing:1.4px;color:#e5dcff}
 .hv-section{margin-top:28px}
 .hv-section-head {
     display: flex;
@@ -272,59 +213,41 @@
     gap: 10px;
     margin-bottom: 13px;
 }
-.hv-section-head>div{display:flex;flex-direction:column;gap:5px}
 .hv-section-title{font-size:16px;font-weight:700}
 .hv-section-sub{font-size:11px;color:var(--muted-foreground)}
-.hv-divbar{margin:0 10px;color:var(--muted-foreground);opacity:.4}
 .hv-shuffle{margin-left:auto;color:var(--muted-foreground)}
+.hv-shuffle:hover{color:var(--foreground)}
 .hv-hotchips {
     display: flex;
     flex-direction: row;
     align-items: center;
     gap: 6px;
     flex-shrink: 0;
+    margin: 0 0 14px;
 }
-
-.hv-shuffle:hover{color:var(--foreground)}
 .hv-widegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .hv-wide{min-width:0;cursor:pointer}
-.hv-wideart{height:158px;border-radius:10px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 62% 28%,#ffffff38,transparent 20%),linear-gradient(140deg,color-mix(in srgb,var(--primary) 38%,var(--card)),color-mix(in srgb,var(--primary) 12%,var(--background)));box-shadow:inset 0 -70px 44px -30px #050711d9;transition:transform .2s,filter .2s}
+.hv-wideart{height:158px;border-radius:10px;position:relative;overflow:hidden;background:linear-gradient(140deg,color-mix(in srgb,var(--primary) 38%,var(--card)),color-mix(in srgb,var(--primary) 12%,var(--background)));box-shadow:inset 0 -70px 44px -30px #050711d9;transition:transform .2s,filter .2s}
 .hv-wide:hover .hv-wideart{transform:translateY(-4px);filter:brightness(1.12)}
-.hv-widemark{position:absolute;right:10px;bottom:2px;font-size:44px;font-weight:900;color:#ffffff2e;white-space:nowrap}
+.hv-widemark{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:44px;font-weight:900;color:#ffffff2e;white-space:nowrap}
 .hv-widebadge{position:absolute;top:9px;right:9px;padding:4px 8px;border-radius:5px;background-color:#000000b3;color:#ffd75a;font-size:9px;font-weight:700}
-.hv-widebadge.prog{color:#7dd0ff}
 .hv-widetitle{display:block;margin:9px 0 4px;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hv-widesub{font-size:10px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hv-biggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .hv-bigcard{min-width:0;cursor:pointer}
-.hv-bigart{height:300px;border-radius:12px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 60% 30%,#ffffff3d,transparent 22%),linear-gradient(150deg,color-mix(in srgb,var(--primary) 42%,var(--card)),color-mix(in srgb,var(--primary) 14%,var(--background)));box-shadow:inset 0 -110px 60px -40px #050711e8;transition:transform .2s,filter .2s}
+.hv-bigart{height:300px;border-radius:12px;position:relative;overflow:hidden;background:linear-gradient(150deg,color-mix(in srgb,var(--primary) 42%,var(--card)),color-mix(in srgb,var(--primary) 14%,var(--background)));box-shadow:inset 0 -110px 60px -40px #050711e8;transition:transform .2s,filter .2s}
 .hv-bigcard:hover .hv-bigart{transform:translateY(-4px);filter:brightness(1.1)}
-.hv-bigmark{position:absolute;right:16px;top:6px;font-size:64px;font-weight:900;color:#ffffff26;white-space:nowrap}
+.hv-bigmark{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:64px;font-weight:900;color:#ffffff26;white-space:nowrap}
 .hv-bigfoot{display:flex;gap:11px;align-items:center;padding:12px 4px 0}
-.hv-bigthumb{width:56px;height:56px;border-radius:8px;flex-shrink:0;background:linear-gradient(150deg,color-mix(in srgb,var(--primary) 30%,var(--card)),color-mix(in srgb,var(--primary) 10%,var(--background)))}
+.hv-bigthumb{width:56px;height:56px;border-radius:8px;flex-shrink:0;position:relative;overflow:hidden;background:linear-gradient(150deg,color-mix(in srgb,var(--primary) 30%,var(--card)),color-mix(in srgb,var(--primary) 10%,var(--background)))}
 .hv-biginfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .hv-bigtitle{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hv-bigmeta{font-size:10px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden}
 .hv-bigsub{font-size:10px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hv-follow{flex-shrink:0;color:var(--muted-foreground)}
-.hv-card-row{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 12px}
-.hv-online-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.hv-online-item{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:13px;border:1px solid var(--border);border-radius:9px}
-.hv-online-title{font-size:12px;font-weight:650}
-.hv-online-meta{font-size:10px;color:var(--muted-foreground)}
-.hv-continue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
-.hv-contitem{display:flex;flex-direction:row;align-items:center;gap:11px;padding:10px;border:1px solid var(--border);background-color:var(--card);border-radius:9px;cursor:pointer}
-.hv-contitem:hover{border-color:var(--primary)}
-.hv-contart{width:53px;height:65px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 45%,var(--card)),color-mix(in srgb,var(--primary) 20%,var(--background)));flex-shrink:0}
-.hv-contmark{font-size:17px;font-weight:900;color:#ffffffd9}
-.hv-continfo{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
-.hv-conttitle{font-size:12.5px;font-weight:650;color:var(--foreground);white-space:nowrap;overflow:hidden}
-.hv-contmeta{font-size:10px;color:var(--muted-foreground)}
-.hv-contbar{height:3px;border-radius:4px;background-color:var(--muted);overflow:hidden}
-.hv-contbarfill{height:100%;border-radius:4px;background-color:var(--primary)}
-
+.hv-actions{display:flex;gap:9px;margin-top:10px}
 .hv-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:44px 20px;margin-top:24px;border:1px dashed var(--border);border-radius:13px;text-align:center}
 .hv-empty-title{font-size:16px;font-weight:700}
 .hv-empty-sub{font-size:12px;color:var(--muted-foreground)}
-@media(max-width:1050px){.hv-widegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-biggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-online-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-feature{width:140px}.hv-hero{height:400px}}
+@media(max-width:1050px){.hv-widegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-biggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-hero{height:400px}}
 </style>

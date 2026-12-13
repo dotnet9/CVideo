@@ -203,6 +203,26 @@ public partial class NetworkCinemaViewModel : ObservableObject
         return this;
     }
 
+    /// <summary>
+    /// 标题栏频道预置(在线优先):电影/剧集落 CMS 聚合分类,动漫/综艺没有对应聚合分类回全部。
+    /// 网页源模式开着则不动(网页源有自己的分类体系)。
+    /// </summary>
+    public void ApplyChannelPreset(string channel)
+    {
+        if (IsWebMode)
+        {
+            return;
+        }
+
+        var category = channel switch
+        {
+            "movie" => CategoryMovies,
+            "series" => CategorySeries,
+            _ => CategoryAll,
+        };
+        SetCategory(category);
+    }
+
     public void SetCategory(string category)
     {
         Category = category;

@@ -19,6 +19,15 @@ public partial class ShellSidebarView
     protected override void OnMount()
     {
         _vmBind = VmBinder.Attach(Vm, Invalidate);
+        // 拖入视频即播(主窗 HWND 上注册 OLE 拖放);挂载时 Host 可能未就绪,延迟一拍再取 HWND。
+        AwUi.Post(() =>
+        {
+            var window = Root?.Host?.TopLevel;
+            if (window is { } win && win.Host?.Window is AwAUI.Win32.Win32Window win32 && win32.Handle != nint.Zero)
+            {
+                Platform.FileDropTarget.Register(win32.Handle, files => Vm?.PlayDroppedFiles(files));
+            }
+        });
         base.OnMount();
     }
 

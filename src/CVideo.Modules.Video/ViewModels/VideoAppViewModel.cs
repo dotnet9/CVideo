@@ -70,7 +70,6 @@ public partial class VideoAppViewModel : ShellViewModel
         new("channel:series", "电视剧", "TvMinimal"),
         new("channel:anime", "动漫", "Sparkle"),
         new("channel:variety", "综艺", "Mic"),
-        new("cinema", ShellTr.R(ShellLang.Nav.Cinema), "Library"),
         new("netcinema", ShellTr.R(ShellLang.Nav.NetCinema), "Film"),
         new("tv", ShellTr.R(ShellLang.Nav.Tv), "Tv"),
         new("", ShellTr.R(ShellLang.Nav.SectionManage), "", isSection: true, accent: "CVideoModeGallery"),
@@ -101,15 +100,15 @@ public partial class VideoAppViewModel : ShellViewModel
     }
 
     /// <summary>
-    /// 顶部频道承接:电影/剧集/动漫/综艺落影院模块并应用预置筛选(真实分类/类型,库里没有的类型回全部);
-    /// 精选/本地影院/网络影院/电视走壳层默认映射。
+    /// 顶部频道承接(在线优先):电影/剧集/动漫/综艺落网络影院并预置 CMS 聚合分类;
+    /// 网络影院/电视走壳层默认映射。
     /// </summary>
     public override async Task NavigateToChannelAsync(string channel)
     {
         if (channel is "movie" or "series" or "anime" or "variety")
         {
-            await NavigateToAsync("cinema");
-            CinemaModule?.ApplyChannelPreset(channel);
+            await NavigateToAsync("netcinema");
+            NetworkCinemaModule?.ApplyChannelPreset(channel);
             ActiveChannel = channel;
             return;
         }

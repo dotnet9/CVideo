@@ -646,11 +646,10 @@ public partial class ShellViewModel : ObservableObject
 
     // —— 顶部频道条(原型 8 频道;条 UI 见 ChannelBarView,预置筛选由产品外壳接) ——
 
-    /// <summary>频道键→模块键映射:电影/剧集/动漫/综艺/本地影院都落影院模块(分类/类型预置由产品外壳覆写承接)。</summary>
+    /// <summary>频道键→模块键映射(在线优先):全部落网络影院(分类预置由产品外壳覆写承接)。</summary>
     public static string ChannelModule(string channel) => channel switch
     {
-        "movie" or "series" or "anime" or "variety" or "local" => "cinema",
-        "network" => "netcinema",
+        "movie" or "series" or "anime" or "variety" or "local" or "network" => "netcinema",
         "tv" => "tv",
         _ => "home",
     };
@@ -1003,14 +1002,22 @@ public partial class ShellViewModel : ObservableObject
         }
     }
 
-    /// <summary>启动时静默恢复上次图库;失败不拦启动。</summary>
+    /// <summary>
+    /// 启动开库(在线优先):有历史库直接开;没有就静默建默认数据目录开,
+    /// 不再弹选文件夹引导——内容全部来自在线源,本地目录只是数据库落点。
+    /// </summary>
     public async Task OpenLastLibraryAsync()
     {
         var last = _settings.Load().LastLibraryPath;
-        if (last is not null && Directory.Exists(last))
+        if (last is null || !Directory.Exists(last))
         {
-            await OpenLibraryAsync(last);
+            last = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "CVideo", "libraries", "default");
+            Directory.CreateDirectory(last);
         }
+
+        await OpenLibraryAsync(last);
     }
 
     /// <summary>切库:建会话 → 产品装配模块 → 数据库属性通知。</summary>
@@ -1123,6 +1130,18 @@ public partial class ShellViewModel : ObservableObject
     /// 进程参数直播(CVideo.exe &lt;url&gt;):外部拉起播放测试,网络流走统一管线进独立播放窗。
     /// 标题取路径末段(空则用主机名)。
     /// </summary>
+    /// <summary>拖入视频文件播放(在线优先产品下本地播放的唯一入口)。</summary>
+    public void PlayDroppedFiles(IReadOnlyList<string> files)
+    {
+        var target = files.FirstOrDefault(File.Exists);
+        if (target is null)
+        {
+            return;
+        }
+
+        PlayFile(Path.GetFileNameWithoutExtension(target), target);
+    }
+
     public async Task PlayUrlFromArgumentAsync(string url)
     {
         if (!(Uri.TryCreate(url, UriKind.Absolute, out var source) && source.Scheme is "http" or "https"))
