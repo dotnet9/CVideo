@@ -101,6 +101,8 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
         {
             // 部分 CDN(防爬)拦 libvlc 默认 UA(CMS 直链无源站头可用),统一带浏览器 UA。
             media.AddOption(":http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36");
+            // HLS 分片下载在默认 300ms 缓冲下必然卡顿;加大到 3s 平滑网络抖动。
+            media.AddOption(":network-caching=10000");
         }
 
         if (source.IsFile)
