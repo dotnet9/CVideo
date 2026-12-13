@@ -57,6 +57,8 @@ public partial class PlayerWindowView
 
     protected override void OnMount()
     {
+        try { System.IO.File.AppendAllText(@"D:/github/my/cvideo-debug/session.log",
+            "pw mount embedded=" + Embedded + " src=" + Vm?.Source + System.Environment.NewLine); } catch { }
         _vmBind = VmBinder.Attach(Vm, Invalidate);
         if (Vm is { } vm)
         {
@@ -193,15 +195,15 @@ public partial class PlayerWindowView
     }
 
     /// <summary>
-    /// 解码帧到达:UI 线程先搬运像素进展示位图(与解码线程互斥,满足框架契约
-    /// 「位图原处改写须在 UI 线程、两帧之间」),再通知图片缓存递增版本并重绘。
+    /// 解码帧到达:UI 线程取出完成帧、搬运进展示位图并 NotifyChanged 递增版本重绘。
+    /// 位图的分配/写入/替换全部只在 UI 线程(框架契约),解码线程永不触碰展示内存。
     /// </summary>
     private void OnFrameDisplayed(object? sender, EventArgs e) => AwUi.Post(() =>
     {
         if (Vm?.Session is CVideo.Playback.Engine.VideoPlayerSession vlc)
         {
-            vlc.CopyPendingFrame();
-            if (Root?.Images is { } images && vlc.FrameBitmap is { } frame)
+            var frame = vlc.PresentPendingFrame();
+            if (frame is not null && Root?.Images is { } images)
             {
                 images.NotifyChanged(AwAUI.UI.ImageSource.FromBitmap(frame));
             }

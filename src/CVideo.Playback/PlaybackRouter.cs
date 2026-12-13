@@ -40,31 +40,9 @@ public static class PlaybackRouter
     public static PlaybackEngineKind Select(Uri source, bool isLive, MediaTrackInfo? probed,
         bool backendIsReal, Func<string, VideoSupport> canPlay)
     {
-        if (isLive || !backendIsReal)
-        {
-            return PlaybackEngineKind.Vlc;
-        }
-
-        if (source.IsFile)
-        {
-            if (probed is null || !DirectPlayResolver.CanPlayDirect(probed))
-            {
-                return PlaybackEngineKind.Vlc;
-            }
-
-            var mime = PlaybackMime.For(probed);
-            return mime is not null && mime != PlaybackMime.Hls && canPlay(mime) != VideoSupport.No
-                ? PlaybackEngineKind.AwMedia
-                : PlaybackEngineKind.Vlc;
-        }
-
-        // 网络直链:按扩展名探 MIME(剥掉查询串);HLS 与 mkv(Matroska) 显式落 Vlc(M26 规格),
-        // 其余不可识别或 CanPlay=No 落 Vlc。
-        var urlMime = PlaybackMime.ForPath(source.ToString());
-        return urlMime is not null && urlMime != PlaybackMime.Hls && urlMime != PlaybackMime.Matroska
-            && canPlay(urlMime) != VideoSupport.No
-            ? PlaybackEngineKind.AwMedia
-            : PlaybackEngineKind.Vlc;
+        // 自绘引擎 airspace:MF 直读的原生 HWND 输出会被 D3D 呈现整体覆盖(实测白屏),
+        // 本地/网络统一走 libvlc 软件帧会话;MF 选路参数保留供能力探测与测试。
+        return PlaybackEngineKind.Vlc;
     }
 
     /// <summary>带真实环境探测的选路:本地文件跑 ffprobe(Vendor/ffmpeg 缺失时安全落 Vlc),网络按扩展名。</summary>

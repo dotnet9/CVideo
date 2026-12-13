@@ -154,15 +154,6 @@ public partial class CinemaView
         }
     }
 
-    /// <summary>TMDB Key 浮层输入。</summary>
-    void SetTmdbKey(string value)
-    {
-        if (_vm is { } vm)
-        {
-            vm.TmdbApiKey = value;
-        }
-    }
-
     /// <summary>搜索框:回车提交即套筛选。</summary>
     void SetSearch(string value)
     {

@@ -16,7 +16,7 @@
         "EnableResource": "🌐 Web Resources (site aggregation)",
         "EnableAi": "✨ AI Assistant (cinema/resource/TV tool surface)",
         "ScrapeSection": "Scraping",
-        "TmdbKeyHint": "Once saved, cinema scraping picks up the TMDB key automatically (poster/backdrop/cast/rating)."
+        "TmdbKeyHint": "Configure the TMDB key in TmdbApiKey inside settings.cvideo.json in the data directory; then \"TMDB Scrape\" fills posters/synopses/cast."
       },
       "Cinema": {
         "ScanFolder": "Scan Movie Folder",
@@ -196,13 +196,13 @@
         "CinemaPickFolderHint": "Pick a movie folder to build the cinema.",
         "CinemaScanning": "Scanning movies…",
         "CinemaScanDoneFormat": "Imported {0}, {1} items in the library",
-        "TmdbKeyAutoHint": "Fill in the TMDB API key first (auto-filled if saved in Settings).",
+        "TmdbKeyAutoHint": "TMDB key not configured: edit TmdbApiKey in {0}, then click \"TMDB Scrape\" to fill posters/synopses/cast.",
         "FillDetailsFormat": "Fetching details: {0}",
         "FillDetailsSeriesFormat": "Fetching details: {0} (series)",
         "ScrapingFormat": "Scraping: {0}",
         "ScrapingSeriesFormat": "Scraping: {0} (series)",
         "ScrapeDoneFormat": "Scraping done: {0} of {1} matched",
-        "TmdbKeyMissing": "Fill in the TMDB API key first.",
+        "TmdbKeyMissing": "TMDB key not configured: edit TmdbApiKey in {0}.",
         "SelectCardForRematch": "Select a card before rematching.",
         "RematchFoundFormat": "\"{0}\": {1} candidates found; click one to apply.",
         "RematchNoneFormat": "\"{0}\": no candidates; try shorter keywords or another translated title.",

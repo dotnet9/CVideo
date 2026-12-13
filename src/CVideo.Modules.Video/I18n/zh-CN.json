@@ -16,7 +16,7 @@
         "EnableResource": "🌐 网络资源(站点聚合)",
         "EnableAi": "✨ AI 助手(影院/资源/电视工具面)",
         "ScrapeSection": "刮削",
-        "TmdbKeyHint": "TMDB Key 保存后影院刮削自动带出(海报/背景/演员/评分)。"
+        "TmdbKeyHint": "TMDB Key 在数据目录 settings.cvideo.json 的 TmdbApiKey 字段配置;保存后点「TMDB 刮削」自动补全海报/简介/演员。"
       },
       "Cinema": {
         "ScanFolder": "扫描影片文件夹",
@@ -196,13 +196,13 @@
         "CinemaPickFolderHint": "选择影片文件夹建立影院。",
         "CinemaScanning": "扫描影片中…",
         "CinemaScanDoneFormat": "新入库 {0} 部,共 {1} 项",
-        "TmdbKeyAutoHint": "先填 TMDB API Key(设置里保存过则自动带出)。",
+        "TmdbKeyAutoHint": "未配置 TMDB Key:编辑 {0} 的 TmdbApiKey 字段后,点「TMDB 刮削」即可自动补全海报/简介/演员。",
         "FillDetailsFormat": "补详情:{0}",
         "FillDetailsSeriesFormat": "补详情:{0}(剧集)",
         "ScrapingFormat": "刮削中:{0}",
         "ScrapingSeriesFormat": "刮削中:{0}(剧集)",
         "ScrapeDoneFormat": "刮削完成:命中 {0} / {1} 项",
-        "TmdbKeyMissing": "先填 TMDB API Key。",
+        "TmdbKeyMissing": "TMDB Key 未配置:编辑 {0} 的 TmdbApiKey 字段。",
         "SelectCardForRematch": "先点选一张卡片再重新匹配。",
         "RematchFoundFormat": "「{0}」找到 {1} 个候选,点选写回。",
         "RematchNoneFormat": "「{0}」没有候选;试试只填关键词或换个译名。",

@@ -312,17 +312,23 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
     // 原生 HWND 输出被自绘引擎的 D3D 呈现(flip 与 bitblt 均不挖洞)整体覆盖,画面永远不可见,
     // 因此视频画面一律走软件帧;音频仍由 libvlc 原生输出,不受影响。
 
-    private IntPtr _frameA = IntPtr.Zero;
-    private IntPtr _frameB = IntPtr.Zero;
-    private IntPtr _frameWrite = IntPtr.Zero;
-    private IntPtr _frameDisplay = IntPtr.Zero;
+    // 解码侧:三块轮换缓冲(libvlc 写第 N 块时,UI 在读第 N-1 块,第 N+1 块待命)。
+    private readonly IntPtr[] _decodeBlocks = [IntPtr.Zero, IntPtr.Zero, IntPtr.Zero];
+    private int _writeIdx;
     private IntPtr _frameReady = IntPtr.Zero;
+    private int _readyWidth;
+    private int _readyHeight;
     private long _frameBytes;
-    private AwAUI.Graphics.Bitmap? _frameBitmap;
     private readonly object _frameGate = new();
     private bool _softwareVideo;
     private int _negotiatedWidth;
     private int _negotiatedHeight;
+
+    // UI 侧:展示位图(分配/写入/替换全部只在 UI 线程;严格满足框架契约"两帧之间改写")。
+    private IntPtr _uiDisplay = IntPtr.Zero;
+    private int _uiWidth;
+    private int _uiHeight;
+    private AwAUI.Graphics.Bitmap? _uiBitmap;
 
     /// <summary>格式协商后的视频宽高(像素);未协商时 (0,0)。界面按此比例 letterbox。</summary>
     public (int Width, int Height) VideoSize => (_negotiatedWidth, _negotiatedHeight);
@@ -334,7 +340,7 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
     private LibVLCSharp.Shared.MediaPlayer.LibVLCVideoDisplayCb? _displayCb;
 
     /// <summary>当前展示帧(界面 <c>Image</c> 的位图;收到 <see cref="FrameDisplayed"/> 后调 Invalidate 重绘)。</summary>
-    public AwAUI.Graphics.Bitmap? FrameBitmap => _softwareVideo && !_disposed ? _frameBitmap : null;
+    public AwAUI.Graphics.Bitmap? FrameBitmap => _softwareVideo && !_disposed ? _uiBitmap : null;
 
     /// <summary>libvlc 输出一帧(解码线程);位图内容已就绪,订阅方在 UI 线程触发重绘。</summary>
     public event EventHandler? FrameDisplayed;
@@ -359,25 +365,27 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
         Player.SetVideoCallbacks(_lockCb, _unlockCb, _displayCb);
     }
 
-    /// <summary>按协商出的宽高重建帧缓冲(解码写 A/B 轮换,展示位图独占第三块,
-    /// UI 线程 CopyPendingFrame 时搬运)。在 libvlc 格式协商阶段调用,解码尚未写入。</summary>
+    /// <summary>按协商宽高重建解码三块轮换缓冲(仅解码线程触碰;展示位图由 UI 线程惰性建)。</summary>
     private unsafe void RebuildFrameBuffers(uint width, uint height)
     {
         lock (_frameGate)
         {
-            FreeFrameBuffers();
+            for (var i = 0; i < _decodeBlocks.Length; i++)
+            {
+                if (_decodeBlocks[i] != IntPtr.Zero)
+                {
+                    Marshal.FreeHGlobal(_decodeBlocks[i]);
+                }
+
+                _decodeBlocks[i] = Marshal.AllocHGlobal(new IntPtr(width * 4L * height));
+                new Span<byte>((void*)_decodeBlocks[i], checked((int)(width * 4L * height))).Clear();
+            }
+
             _frameBytes = width * 4L * height;
-            _frameA = Marshal.AllocHGlobal(new IntPtr(_frameBytes));
-            _frameB = Marshal.AllocHGlobal(new IntPtr(_frameBytes));
-            _frameDisplay = Marshal.AllocHGlobal(new IntPtr(_frameBytes));
-            new Span<byte>((void*)_frameA, checked((int)_frameBytes)).Clear();
-            new Span<byte>((void*)_frameB, checked((int)_frameBytes)).Clear();
-            new Span<byte>((void*)_frameDisplay, checked((int)_frameBytes)).Clear();
-            _frameWrite = _frameA;
+            _writeIdx = 0;
             _frameReady = IntPtr.Zero;
-            _frameBitmap = AwAUI.Graphics.Bitmap.Wrap(_frameDisplay,
-                new PixelSize((int)width, (int)height),
-                (int)(width * 4), AwAUI.Graphics.PixelFormat.Bgra8888);
+            _negotiatedWidth = (int)width;
+            _negotiatedHeight = (int)height;
         }
     }
 
@@ -415,8 +423,8 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
         lock (_frameGate)
         {
             var planePtr = (IntPtr*)planes;
-            planePtr[0] = _frameWrite;
-            return _frameWrite;
+            planePtr[0] = _decodeBlocks[_writeIdx];
+            return _decodeBlocks[_writeIdx];
         }
     }
 
@@ -428,11 +436,11 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
     {
         lock (_frameGate)
         {
-            // 解码线程只换缓冲:刚完成的帧留在 _frameReady,下一帧写另一块。
-            // 展示位图(_frameDisplay)的像素搬运由 UI 线程 CopyPendingFrame 完成 ——
-            // 框架契约:位图原处改写必须在 UI 线程、两帧之间(解码线程写会与 GPU 上传赛跑,AV 崩溃)。
-            _frameReady = _frameWrite;
-            _frameWrite = _frameWrite == _frameA ? _frameB : _frameA;
+            // 解码线程只做缓冲轮换:刚完成的块交给 UI,下一帧写下一块。
+            _frameReady = _decodeBlocks[_writeIdx];
+            _readyWidth = _negotiatedWidth;
+            _readyHeight = _negotiatedHeight;
+            _writeIdx = (_writeIdx + 1) % _decodeBlocks.Length;
         }
 
         _fpsFrames++;
@@ -449,25 +457,62 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
     }
 
     /// <summary>
+    /// UI 线程:取出最新完成帧并搬运进展示位图,返回该位图(调用方据此 NotifyChanged 重绘)。
+    /// 分配/释放/写入全部发生在 UI 线程且串行于光栅化 —— 严格满足框架契约,AV 不可能;
+    /// UI 慢于解码超过两帧时该帧可能撕裂,但内存始终有效。
+    /// </summary>
+    public unsafe AwAUI.Graphics.Bitmap? PresentPendingFrame()
+    {
+        if (_disposed || !_softwareVideo)
+        {
+            return null;
+        }
+
+        IntPtr ready;
+        int w;
+        int h;
+        lock (_frameGate)
+        {
+            ready = _frameReady;
+            _frameReady = IntPtr.Zero;
+            w = _readyWidth;
+            h = _readyHeight;
+        }
+
+        if (ready == IntPtr.Zero || w <= 0 || h <= 0)
+        {
+            return _uiBitmap;
+        }
+
+        var bytes = w * 4L * h;
+        if (_uiWidth != w || _uiHeight != h)
+        {
+            if (_uiDisplay != IntPtr.Zero)
+            {
+                Marshal.FreeHGlobal(_uiDisplay);
+            }
+
+            _uiDisplay = Marshal.AllocHGlobal(new IntPtr(bytes));
+            _uiWidth = w;
+            _uiHeight = h;
+            _uiBitmap = AwAUI.Graphics.Bitmap.Wrap(_uiDisplay,
+                new PixelSize(w, h), w * 4, AwAUI.Graphics.PixelFormat.Bgra8888);
+        }
+
+        unsafe
+        {
+            Buffer.MemoryCopy((void*)ready, (void*)_uiDisplay, bytes, bytes);
+        }
+
+        return _uiBitmap;
+    }
+
+    /// <summary>
     /// UI 线程:把最新待显帧拷进展示位图(与解码线程的缓冲交换互斥)。
     /// 随后由调用方 Images.NotifyChanged 递增版本并重绘;两者同在 UI 线程即满足框架契约。
     /// UI 落后解码超过一帧时本帧像素可能撕裂,但内存始终有效(AV 不可能)。
     /// </summary>
-    public unsafe void CopyPendingFrame()
-    {
-        if (_disposed)
-        {
-            return;
-        }
 
-        lock (_frameGate)
-        {
-            if (_frameReady != IntPtr.Zero && _frameDisplay != IntPtr.Zero && _frameBytes > 0)
-            {
-                Buffer.MemoryCopy((void*)_frameReady, (void*)_frameDisplay, _frameBytes, _frameBytes);
-            }
-        }
-    }
 
     private long _fpsFrames;
     private long _fpsPrev;
@@ -475,24 +520,17 @@ public sealed class VideoPlayerSession : IDisposable, IPlaybackSession
 
     private void FreeFrameBuffers()
     {
-        _frameBitmap = null;
         _frameReady = IntPtr.Zero;
-        if (_frameA != IntPtr.Zero)
+        for (var i = 0; i < _decodeBlocks.Length; i++)
         {
-            Marshal.FreeHGlobal(_frameA);
-            _frameA = IntPtr.Zero;
+            if (_decodeBlocks[i] != IntPtr.Zero)
+            {
+                Marshal.FreeHGlobal(_decodeBlocks[i]);
+                _decodeBlocks[i] = IntPtr.Zero;
+            }
         }
 
-        if (_frameB != IntPtr.Zero)
-        {
-            Marshal.FreeHGlobal(_frameB);
-            _frameB = IntPtr.Zero;
-        }
-
-        if (_frameDisplay != IntPtr.Zero)
-        {
-            Marshal.FreeHGlobal(_frameDisplay);
-            _frameDisplay = IntPtr.Zero;
-        }
+        // _uiDisplay 属 UI 线程资产:Dispose 可能来自任意线程,交由进程退出回收
+        // (单会话体量 ~ 数 MB,泄漏有界)。
     }
 }

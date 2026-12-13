@@ -1123,9 +1123,14 @@ public partial class ShellViewModel : ObservableObject
     /// </summary>
     public async Task PlayUrlFromArgumentAsync(string url)
     {
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var source)
-            || source.Scheme is not ("http" or "https"))
+        if (!(Uri.TryCreate(url, UriKind.Absolute, out var source) && source.Scheme is "http" or "https"))
         {
+            // 本地路径:走 PlayFile 同管线(进度/历史照记)。
+            if (File.Exists(url))
+            {
+                PlayFile(Path.GetFileNameWithoutExtension(url), url);
+            }
+
             return;
         }
 

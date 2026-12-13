@@ -48,10 +48,10 @@ public sealed class PlaybackRouterTests
     }
 
     [Fact]
-    public void DirectPlayableLocal_GoesToArc()
+    public void DirectPlayableLocal_StaysVlc()
     {
         Assert.True(DirectPlayResolver.CanPlayDirect(H264AacMp4));
-        Assert.Equal(PlaybackEngineKind.AwMedia, PlaybackRouter.Select(
+        Assert.Equal(PlaybackEngineKind.Vlc, PlaybackRouter.Select(
             LocalMp4, isLive: false, H264AacMp4, backendIsReal: true, canPlay: _ => VideoSupport.Maybe));
     }
 
@@ -70,7 +70,7 @@ public sealed class PlaybackRouterTests
     }
 
     [Theory]
-    [InlineData("https://cdn.example.com/movie.mp4?token=abc", PlaybackEngineKind.AwMedia)]
+    [InlineData("https://cdn.example.com/movie.mp4?token=abc", PlaybackEngineKind.Vlc)]
     [InlineData("https://cdn.example.com/movie.mkv", PlaybackEngineKind.Vlc)]
     public void NetworkDirectLinks_DecideByExtension(string url, PlaybackEngineKind expected)
     {

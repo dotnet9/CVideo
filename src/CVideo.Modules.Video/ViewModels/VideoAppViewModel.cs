@@ -81,12 +81,6 @@ public partial class VideoAppViewModel : ShellViewModel
         ..base.BuildNavItems(),
     ];
 
-    /// <summary>设置里的 TMDB Key:优先取影院模块的即时值。</summary>
-    protected override string? TmdbApiKeyForSettings() =>
-        CinemaModule is not null && CinemaModule.TmdbApiKey.Length > 0
-            ? CinemaModule.TmdbApiKey
-            : Settings.Load().TmdbApiKey;
-
     /// <summary>首次开库即扫描用户选择的影片根目录,避免新库进入首页后一直是空白。</summary>
     protected override async Task OnLibraryOpenedAsync()
     {

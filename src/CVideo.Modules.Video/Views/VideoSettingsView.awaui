@@ -43,14 +43,6 @@
                     </div>
                 </div>
 
-                @* 刮削 *@
-                <div class="vs-card">
-                    <text class="vs-section">@Tr.R(Lang.Settings.ScrapeSection)</text>
-                    <Input Class="vs-input" Placeholder="TMDB API Key"
-                           Value="@TmdbKey" ValueChanged="SetTmdbKey" />
-                    <text class="vs-hint">@Tr.R(Lang.Settings.TmdbKeyHint)</text>
-                </div>
-
                 @* 共享核心:外观 / AI 助手 / 本地语言模型 / MCP + 保存 *@
                 <SettingsView Vm="vm" />
             </div>

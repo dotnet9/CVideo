@@ -248,10 +248,6 @@
                                         @onclick="() => cms.ToggleFollowCommand.Execute(null)">
                                     <text>@cms.FollowLabel</text>
                                 </Button>
-                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
-                                        @onclick="() => cms.TmdbFillCommand.Execute(null)">
-                                    <text>@Tr.R(Lang.NC.TmdbFill)</text>
-                                </Button>
                             </div>
                             <text class="nc-overview">@(sel.Overview ?? string.Empty)</text>
 

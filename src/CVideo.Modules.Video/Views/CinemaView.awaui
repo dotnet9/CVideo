@@ -29,23 +29,6 @@
             <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="ScanFolder">
                 <text>@Tr.R(Lang.Cinema.ScanFolder)</text>
             </Button>
-            <Popover>
-                <PopoverTrigger AsChild="true">
-                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm">
-                        <text>@Tr.R(Lang.Cinema.TmdbKeyButton)</text>
-                    </Button>
-                </PopoverTrigger>
-                <PopoverContent Side="Side.Bottom">
-                    <div class="cv-keypanel">
-                        <text class="cv-keytitle">@Tr.R(Lang.Cinema.TmdbKeyTitle)</text>
-                        <Input Value="@(Vm?.TmdbApiKey ?? string.Empty)" ValueChanged="SetTmdbKey" Placeholder="TMDB API Key" />
-                        <text class="cv-keyhint">@Tr.R(Lang.Cinema.TmdbKeyHint)</text>
-                    </div>
-                </PopoverContent>
-            </Popover>
-            <Button Size="ButtonSize.Sm" @onclick="() => Vm?.ScrapeCommand.Execute(null)">
-                <text>@Tr.R(Lang.Cinema.TmdbScrape)</text>
-            </Button>
             <div class="cv-vsep"></div>
             <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" @onclick="() => Vm?.CycleViewModeCommand.Execute(null)">
                 <text>@(Vm?.ViewModeLabel ?? string.Empty)</text>
@@ -299,38 +282,6 @@
                                 <text class="cv-fileline">@System.IO.Path.GetFileName(sel.Head.FilePath)</text>
                                 <text class="cv-filemeta">@(sel.RuntimeMinutes is { } rt ? Tr.F(Lang.Vm.RuntimeMinutesFormat, rt) : Tr.R(Lang.Home.KindMovie))</text>
                             }
-
-                            @* 手动重配:搜索候选,点选写回 *@
-                            @if (Vm is { IsRematchOpen: true } match)
-                            {
-                                <div class="cv-block">
-                                    <text class="cv-blocktitle">@Tr.R(Lang.Cinema.RematchTitle)</text>
-                                    <div class="cv-btnrow">
-                                        <div class="cv-rematchinput">
-                                            <Input Value="@match.RematchQuery"
-                                                   ValueChanged="v => match.RematchQuery = v"
-                                                   Placeholder="@Tr.R(Lang.Cinema.RematchQueryPlaceholder)" />
-                                        </div>
-                                        <Button Size="ButtonSize.Sm" @onclick="() => match.SearchRematchCommand.Execute(null)">
-                                            <text>@Tr.R(Lang.Cinema.Search)</text>
-                                        </Button>
-                                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => match.CloseRematchCommand.Execute(null)">
-                                            <text>@Tr.R(Lang.Cinema.Collapse)</text>
-                                        </Button>
-                                    </div>
-                                    <div class="cv-rematchlist">
-                                        @foreach (var candidate in match.RematchCandidates)
-                                        {
-                                            <Button @key="candidate" Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
-                                                    Class="cv-rematchbtn" @onclick="() => match.ApplyRematchCommand.Execute(candidate)">
-                                                <text class="cv-rematchtitle">@candidate.Title</text>
-                                                <text class="cv-rematchdate">@(candidate.ReleaseDate ?? string.Empty)</text>
-                                                <text class="cv-rematchrating">@(candidate.Rating > 0 ? string.Format(System.Globalization.CultureInfo.CurrentCulture, "★{0:0.0}", candidate.Rating) : string.Empty)</text>
-                                            </Button>
-                                        }
-                                    </div>
-                                </div>
-                            }
                         </div>
 
                         <div class="cv-dpanel cv-daside">
@@ -353,9 +304,6 @@
                                 <div class="cv-inforow"><text class="cv-infokey">片长</text><text class="cv-infoval">@Tr.F(Lang.Vm.RuntimeMinutesFormat, rtm)</text></div>
                             }
                             <div class="cv-inforow"><text class="cv-infokey">进度</text><text class="cv-infoval">@(sel.HasProgress ? sel.ProgressText : Tr.R(Lang.Vm.StateUnwatched))</text></div>
-                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs" @onclick="() => Vm?.OpenRematchCommand.Execute(null)">
-                                <text>匹配媒体信息</text>
-                            </Button>
                         </div>
                     </div>
 
