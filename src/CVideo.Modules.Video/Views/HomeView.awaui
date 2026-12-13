@@ -23,6 +23,11 @@
                     {
                         <CvImage Source="@poster" Style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;" />
                     }
+                    else
+                    {
+                        @* 原型式装饰色块:无海报时的艺术面板主视觉 *@
+                        <div class="hv-heroart-blob"></div>
+                    }
                     <div class="hv-heroart-fade"></div>
                 </div>
                 <div class="hv-copy">
@@ -179,7 +184,8 @@
 <style>
 .hv-root{height:100%;overflow:auto;padding:28px 34px 48px;background:var(--background);color:var(--foreground)}
 .hv-hero{position:relative;min-height:330px;display:flex;align-items:flex-end;overflow:hidden;padding:34px 38px;border:1px solid var(--border);border-radius:15px;background:linear-gradient(105deg,var(--card) 0%,color-mix(in srgb,var(--card) 62%,var(--background)) 45%,color-mix(in srgb,var(--primary) 26%,var(--background)) 100%);box-shadow:0 18px 44px #0003}
-.hv-heroart{position:absolute;right:0;top:0;bottom:0;width:46%;overflow:hidden}
+.hv-heroart{position:absolute;right:0;top:0;bottom:0;width:46%;overflow:hidden;background:radial-gradient(ellipse at 68% 35%,#e8c3ac88 0,transparent 19%),radial-gradient(ellipse at 77% 67%,#a96cbd99,transparent 36%),radial-gradient(ellipse at 56% 95%,#2bb5c566,transparent 34%),linear-gradient(120deg,#232c50,#65476c 58%,#171e34)}
+.hv-heroart-blob{position:absolute;right:14%;top:-15%;width:220px;height:340px;border-radius:47% 47% 8% 8%;background:linear-gradient(155deg,#e8bfa9 0%,#9b7488 30%,#3d3d67 70%,#111a31);transform:rotate(11deg);box-shadow:60px 30px 0 -25px #1b2946,-80px 70px 0 -40px #a9a0ba}
 .hv-heroart-fade{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(90deg,color-mix(in srgb,var(--card) 92%,transparent),transparent 52%),linear-gradient(0deg,color-mix(in srgb,var(--background) 55%,transparent),transparent 42%)}
 .hv-copy{position:relative;z-index:2;display:flex;flex-direction:column;gap:10px;max-width:560px}
 .hv-kicker{font-size:10px;letter-spacing:2px;color:var(--primary);font-weight:700}
