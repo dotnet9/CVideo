@@ -59,17 +59,22 @@ public partial class VideoAppViewModel : ShellViewModel
             CVideo.Infrastructure.Intelligence.AiToolModule.NetCinema,
         };
 
-    /// <summary>CVideo 侧栏:媒体(影视)分区 + 管理(壳级工具页)分区。</summary>
+    /// <summary>CVideo 侧栏(腾讯式文字导航):媒体分区(频道带预置筛选) + 管理分区。</summary>
     protected override List<ShellNavItem> BuildNavItems() =>
     [
         new("", ShellTr.R(ShellLang.Nav.SectionMedia), "", isSection: true, accent: "CVideoModeCinema"),
         new("home", "首页", "House"),
-        new("cinema", ShellTr.R(ShellLang.Nav.Cinema), "Clapperboard"),
+        new("channel:movie", "电影", "Clapperboard"),
+        new("channel:series", "电视剧", "TvMinimal"),
+        new("channel:anime", "动漫", "Sparkle"),
+        new("channel:variety", "综艺", "Mic"),
+        new("cinema", ShellTr.R(ShellLang.Nav.Cinema), "Library"),
         new("netcinema", ShellTr.R(ShellLang.Nav.NetCinema), "Film"),
         new("resources", ShellTr.R(ShellLang.Nav.Resources), "Globe"),
         new("tv", ShellTr.R(ShellLang.Nav.Tv), "Tv"),
         new("", ShellTr.R(ShellLang.Nav.SectionManage), "", isSection: true, accent: "CVideoModeGallery"),
         new("sources", ShellTr.R(ShellLang.Nav.Sources), "Database"),
+        new("history", "播放记录", "History"),
         new("profile", ShellTr.R(ShellLang.Nav.Profile), "User"),
         ..base.BuildNavItems(),
     ];

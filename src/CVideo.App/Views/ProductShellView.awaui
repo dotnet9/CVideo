@@ -4,7 +4,6 @@
 
 <div class="ps-root" @onkeydown="OnShellKey">
     <TitleBarView Vm="Vm" />
-    <ChannelBarView Vm="Vm" />
 
     <div class="ps-frame">
     <ShellSidebarView Vm="Vm" />
@@ -114,6 +113,8 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
+    /* 原型 workspace 径向底色:右上角晕一层主题紫 */
+    background: radial-gradient(ellipse at 75% 0%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 38%), var(--background);
 }
 
 .ps-empty {

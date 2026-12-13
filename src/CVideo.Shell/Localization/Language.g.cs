@@ -196,10 +196,13 @@ public static class Language
     }
     public static class Main
     {
+        public const string BrandTagline = "Localization.CVideo_Shell.Main.BrandTagline";
         public const string ChooseLibrary = "Localization.CVideo_Shell.Main.ChooseLibrary";
         public const string InitialStatus = "Localization.CVideo_Shell.Main.InitialStatus";
         public const string ModuleParked = "Localization.CVideo_Shell.Main.ModuleParked";
         public const string NeedLibrary = "Localization.CVideo_Shell.Main.NeedLibrary";
+        public const string ProfileCenter = "Localization.CVideo_Shell.Main.ProfileCenter";
+        public const string ToggleTheme = "Localization.CVideo_Shell.Main.ToggleTheme";
     }
     public static class Mcp
     {

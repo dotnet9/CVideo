@@ -201,7 +201,10 @@
         "InitialStatus": "Pick a folder to start; metadata is saved to sidecars and your files are untouched.",
         "NeedLibrary": "Open a library first; module data lives inside it.",
         "ModuleParked": "That module is parked in Settings; restore it there.",
-        "ChooseLibrary": "Switch media folder"
+        "ChooseLibrary": "Switch media folder",
+        "BrandTagline": "YOUR PRIVATE CINEMA",
+        "ProfileCenter": "Profile",
+        "ToggleTheme": "Toggle theme"
       },
       "Settings": {
         "Title": "Settings",

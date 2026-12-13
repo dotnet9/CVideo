@@ -45,9 +45,6 @@
     <div class="sb-foot">
         <text class="sb-status">@(Vm?.StatusLine ?? string.Empty)</text>
         <div class="sb-footrow">
-            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" @onclick="ToggleTheme" aria-label="Theme">
-                <Svg Document="@(IsDark ? CVideo.Shell.Icons.CVideoIcons.Sun : CVideo.Shell.Icons.CVideoIcons.Moon)" Class="cvideo-icon" />
-            </Button>
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" @onclick="OpenSettings" aria-label="Settings">
                 <Svg Document="@LucideIcons.Settings" Class="cvideo-icon" />
             </Button>

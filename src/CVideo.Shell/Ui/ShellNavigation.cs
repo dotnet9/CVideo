@@ -23,6 +23,13 @@ public static class ShellNavigation
             return;
         }
 
+        if (key.StartsWith("channel:", StringComparison.Ordinal))
+        {
+            // 顶部频道语义(电影/电视剧/动漫/综艺等,带预置筛选):落产品频道承接。
+            await vm.NavigateToChannelAsync(key["channel:".Length..]);
+            return;
+        }
+
         switch (key)
         {
             case "welcome":

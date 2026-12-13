@@ -27,20 +27,12 @@
             </Button>
             @if (Vm is { IsWebMode: true })
             {
+                @* 网页源搜索是页内工具(全局搜索只覆盖 CMS 聚合,RouteSearchAsync 萈 net.SearchText) *@
                 <div class="nc-searchwrap">
                     <Input Value="@Vm.WebSearchText"
                            ValueChanged="SetWebSearch"
                            Placeholder="@Tr.R(Lang.NC.WebSearchPlaceholder)"
                            OnSubmit="e => SubmitWebSearch(e.Value)" />
-                </div>
-            }
-            else
-            {
-                <div class="nc-searchwrap">
-                    <Input Value="@(Vm?.SearchText ?? string.Empty)"
-                           ValueChanged="SetSearch"
-                           Placeholder="@Tr.R(Lang.NC.SearchPlaceholder)"
-                           OnSubmit="e => SubmitSearch(e.Value)" />
                 </div>
             }
             @if (Vm is { IsBusy: true })

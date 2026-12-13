@@ -574,12 +574,16 @@ public partial class ShellViewModel : ObservableObject
             item.IsSelected = item.Module == value;
         }
 
-        // 频道条高亮跟随:当前频道仍指向新模块就保持,否则回落到映射该模块的第一个频道(无则清空)。
+        // 频道语义:当前频道仍指向新模块就保持;否则清空(侧栏不再猜第一个映射频道,
+        // 避免「影院」入口被猜出的频道项抢走高亮)。
         if (Channels.Count == 0 || ChannelModule(ActiveChannel) != value)
         {
-            ActiveChannel = Channels.FirstOrDefault(c => ChannelModule(c.Key) == value)?.Key ?? string.Empty;
+            ActiveChannel = string.Empty;
         }
+        RebuildNavItems();
     }
+
+    partial void OnActiveChannelChanged(string value) => RebuildNavItems();
 
     public bool IsModuleEnabled(string module) => _enabledModules.Contains(module);
 
@@ -599,9 +603,21 @@ public partial class ShellViewModel : ObservableObject
     protected void RebuildNavItems()
     {
         var items = BuildNavItems();
+        // 频道项(channel:movie 等)在当前模块恰为该频道落点模块时优先点亮(腾讯式侧栏高亮);
+        // 无频道命中才回落模块项。
+        var channelModule = ActiveChannel.Length > 0 ? ChannelModule(ActiveChannel) : null;
+        ShellNavItem? channelHit = null;
+        if (channelModule is not null && CurrentModule == channelModule)
+        {
+            var channelKey = "channel:" + ActiveChannel;
+            channelHit = items.FirstOrDefault(i => i.Module == channelKey);
+        }
+
         foreach (var item in items)
         {
-            item.IsSelected = item.Module == CurrentModule;
+            item.IsSelected = channelHit is not null
+                ? ReferenceEquals(item, channelHit)
+                : item.Module == CurrentModule;
         }
 
         NavItems = items;

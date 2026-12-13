@@ -201,7 +201,10 @@
         "InitialStatus": "选择一个文件夹开始;元数据旁挂保存,不改你的文件。",
         "NeedLibrary": "先选择一个图库,模块数据跟随图库存放。",
         "ModuleParked": "该模块已在设置里放下,可回设置页重新拾起。",
-        "ChooseLibrary": "切换媒体文件夹"
+        "ChooseLibrary": "切换媒体文件夹",
+        "BrandTagline": "YOUR PRIVATE CINEMA",
+        "ProfileCenter": "个人中心",
+        "ToggleTheme": "切换主题"
       },
       "Settings": {
         "Title": "设置",

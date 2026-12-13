@@ -9,8 +9,8 @@ using Tr = CVideo.Shell.Localization.Tr;
 namespace CVideo.Shell.Views;
 
 /// <summary>
-/// 自绘标题栏(无边框窗口 chrome):品牌 + 标题栏搜索 + AI/主题钮 + 窗口钮。
-/// 搜索回车走功能搜索;Shift+回车 / AI 钮发助手浮窗。拖动/最大化由窗口 chrome 完成。
+/// 自绘标题栏(无边框窗口 chrome,腾讯式):品牌名+菜单栏左,全局搜索居中,
+/// 右侧 历史/下载/AI/主题 快捷钮 + 我头像,窗口钮最右。拖动/最大化由窗口 chrome 完成。
 /// </summary>
 public partial class TitleBarView
 {
@@ -92,7 +92,15 @@ public partial class TitleBarView
 
     private void Close() => CurrentWindow?.Close();
 
-    /// <summary>标题栏搜索键:回车功能搜索,Shift+回车发助手。</summary>
+    private void ChooseLibrary()
+    {
+        if (Vm is not null)
+        {
+            _ = ShellNavigation.ChooseLibraryAsync(Vm, CurrentWindow);
+        }
+    }
+
+    /// <summary>搜索键:回车功能搜索,Shift+回车发助手(全局唯一搜索入口,标题栏居中)。</summary>
     private void OnSearchKey(KeyEvent e)
     {
         if (e.Key != "Enter" || Vm is null)
