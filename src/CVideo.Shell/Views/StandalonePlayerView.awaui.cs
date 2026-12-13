@@ -21,6 +21,34 @@ public sealed partial class StandalonePlayerView : Component
         return digits.Length > 0 ? digits : title;
     }
 
+    private Window? _topWindow;
+
+    private Window? TopWindow
+    {
+        get
+        {
+            _topWindow ??= Root?.Host?.TopLevel;
+            return _topWindow;
+        }
+    }
+
+    /// <summary>无边框窗窗控:最小化。</summary>
+    public void WinMinimize() => TopWindow?.Minimize();
+
+    /// <summary>无边框窗窗控:最大化/还原切换。</summary>
+    public void WinMaximizeToggle()
+    {
+        if (TopWindow is not { } window)
+        {
+            return;
+        }
+
+        window.ToggleMaximize();
+    }
+
+    /// <summary>无边框窗窗控:关闭(走窗关,卸载即落进度停会话)。</summary>
+    public void WinClose() => TopWindow?.Close();
+
     private IDisposable? _vmBind;
 
     protected override void OnMount()

@@ -41,23 +41,26 @@
 
     @if (_vm is { IsPip: false } vm)
     {
-        <!-- 顶部:标题居左;面板/关闭居右(腾讯式,无胶囊底) -->
+        <!-- 顶部(腾讯式无边框窗):左 返回/置顶 | 标题居中 | 右 面板;窗控常驻窗右上 -->
         <div class="pw-top">
-            <text class="pw-title">@vm.Title</text>
-            <div class="pw-push"></div>
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => vm.CloseCommand.Execute(null)" aria-label="Back">
+                <Svg Document="@CVideo.Shell.Icons.CVideoIcons.ArrowLeft" Class="cvideo-icon" />
+            </Button>
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => ToggleTopmost()" aria-label="Pin">
+                <text>@(_topmost.Value ? "📌" : "📍")</text>
+            </Button>
+            <text class="pw-title pw-title-center">@vm.Title</text>
             @if (vm.IsLive)
             {
                 <text class="pw-live">@vm.LiveLabel</text>
             }
+            <div class="pw-push"></div>
             @if (AllowWindowResize)
             {
                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.IsSidePanelOpen = !vm.IsSidePanelOpen">
                     <text>☰ @Tr.R(Lang.Player.SidePanel)</text>
                 </Button>
             }
-            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="() => vm.CloseCommand.Execute(null)">
-                <text>✕</text>
-            </Button>
         </div>
 
         <!-- 直播时移条 -->
@@ -111,12 +114,6 @@
             <div class="pw-ctrl">
                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => vm.ToggleCommand.Execute(null)" aria-label="PlayPause">
                     <Svg Document="@(vm.IsPlaying ? CVideo.Shell.Icons.CVideoIcons.Pause : CVideo.Shell.Icons.CVideoIcons.Play)" Class="cvideo-icon-lg" />
-                </Button>
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => vm.SeekByCommand.Execute(-10)" aria-label="Back10">
-                    <Svg Document="@CVideo.Shell.Icons.CVideoIcons.SkipBack" Class="cvideo-icon" />
-                </Button>
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" @onclick="() => vm.SeekByCommand.Execute(10)" aria-label="Fwd10">
-                    <Svg Document="@CVideo.Shell.Icons.CVideoIcons.SkipForward" Class="cvideo-icon" />
                 </Button>
                 @if (vm.ShowSkipIntro)
                 {
@@ -252,6 +249,20 @@
     white-space: nowrap;
 
     overflow: hidden;
+
+}
+
+.pw-title-center {
+
+    position: absolute;
+
+    left: 0;
+
+    right: 0;
+
+    text-align: center;
+
+    pointer-events: none;
 
 }
 

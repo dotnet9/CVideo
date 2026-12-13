@@ -22,6 +22,9 @@ public partial class ProductShellView
 
     public VideoAppViewModel? Vm { get; set; }
 
+    /// <summary>启动目标(命令行 url/本地路径):开库完成后起播(拖入/外部拉起的确定性入口)。</summary>
+    public string? LaunchTarget { get; set; }
+
     protected override void OnMount()
     {
         _vmBind = VmBinder.Attach(Vm, Invalidate);
@@ -61,14 +64,18 @@ public partial class ProductShellView
             return;
         }
 
+        var log = (string m) => { try { System.IO.File.AppendAllText(@"D:/github/my/cvideo-debug/player-open.log", DateTime.Now.ToString("HH:mm:ss.fff") + " startup: " + m + Environment.NewLine); } catch { } };
+        log("begin launch=" + (LaunchTarget ?? "(none)"));
         shell.LoadAppSettings();
         // 恢复上次库是尽力而为:库里任何坏数据都不该让启动链路崩掉。
         try
         {
             await shell.OpenLastLibraryAsync();
+            log("library opened, has=" + shell.HasLibrary);
         }
         catch (Exception ex)
         {
+            log("library open ERR: " + ex.Message);
             System.Diagnostics.Trace.WriteLine($"[CVideo] 恢复上次库失败:{ex}");
             shell.StatusLine = $"恢复上次库失败:{ex.Message};可重新选择文件夹。";
         }
@@ -76,10 +83,27 @@ public partial class ProductShellView
         if (!shell.HasLibrary)
         {
             ShowWelcome();
+            return;
+        }
+
+        // 启动目标起播(库就绪后的确定性时点;替代 Opened 事件/线程池兜底等不可靠时序)。
+        // owned 播放窗要求 owner 已显示:等主窗 IsShown(无边框主窗 Opened 事件时序不稳,轮询最可靠)。
+        if (LaunchTarget is { } target)
+        {
+            for (var i = 0; i < 100 && !IsOwnerShown(); i++)
+            {
+                await Task.Delay(100);
+            }
+
+            log("owner shown, calling PlayUrlFromArgumentAsync");
+            _ = shell.PlayUrlFromArgumentAsync(target);
         }
     }
 
     private void OnRequestWelcome(object? sender, EventArgs e) => ShowWelcome();
+
+    /// <summary>主窗已显示(owned 播放窗的 owner 前置条件)。</summary>
+    private bool IsOwnerShown() => Root?.Host?.TopLevel is { } w && w.IsShown && !w.IsClosed;
 
     /// <summary>欢迎窗:模态;库就绪(VM.LibraryOpened)后自动关闭。</summary>
     private void ShowWelcome()

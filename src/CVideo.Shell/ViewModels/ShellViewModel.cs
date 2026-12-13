@@ -242,16 +242,24 @@ public partial class ShellViewModel : ObservableObject
         // 播放请求可能从异步链尾(线程池续体)到达:窗与 ActivePlayer 的 UI 状态必须回到 UI 线程装配。
         AwUi.Post(() =>
         {
-            ActivePlayer = player;
-            if (Application.Current?.WindowManager is { SupportsMultipleWindows: true } wm
-                && wm.MainWindow is { IsClosed: false } owner)
+            try
             {
-                OpenPlayerWindow(wm, owner, player);
-                return;
-            }
+                ActivePlayer = player;
+                if (Application.Current?.WindowManager is { SupportsMultipleWindows: true } wm
+                    && wm.MainWindow is { IsClosed: false } owner)
+                {
+                    OpenPlayerWindow(wm, owner, player);
+                    return;
+                }
 
-            IsPlayerOpen = true;
-            PlayerReady?.Invoke(this, player);
+                IsPlayerOpen = true;
+                PlayerReady?.Invoke(this, player);
+            }
+            catch (Exception ex)
+            {
+                // 窗装配失败不能静默(独窗路径无状态行可落)——落诊断文件。
+                try { System.IO.File.AppendAllText(@"D:/github/my/cvideo-debug/player-open.log", "OpenEmbeddedPlayer ERR: " + ex.Message + " @ " + ex.StackTrace + Environment.NewLine); } catch { }
+            }
         });
     }
 
@@ -292,6 +300,8 @@ public partial class ShellViewModel : ObservableObject
             MinHeight = 460,
             SizeToContent = SizeToContent.Manual,
             StartupLocation = WindowStartupLocation.CenterOwner,
+            // 腾讯式无边框:窗即播放器(主窗同款),顶栏/窗控由内容自绘。
+            Decorations = WindowDecorations.None,
         })
         {
             Key = PlayerWindowKey,
@@ -1008,16 +1018,24 @@ public partial class ShellViewModel : ObservableObject
     /// </summary>
     public async Task OpenLastLibraryAsync()
     {
-        var last = _settings.Load().LastLibraryPath;
-        if (last is null || !Directory.Exists(last))
+        try
         {
-            last = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "CVideo", "libraries", "default");
-            Directory.CreateDirectory(last);
-        }
+            var last = _settings.Load().LastLibraryPath;
+            if (last is null || !Directory.Exists(last))
+            {
+                last = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "CVideo", "libraries", "default");
+                Directory.CreateDirectory(last);
+            }
 
-        await OpenLibraryAsync(last);
+            await OpenLibraryAsync(last);
+        }
+        finally
+        {
+            // 开库失败也要放行等待方(启动参数播放/拖入播放挂在这),错误由调用方落状态行。
+            _libraryReady.TrySetResult();
+        }
     }
 
     /// <summary>切库:建会话 → 产品装配模块 → 数据库属性通知。</summary>
@@ -1025,6 +1043,8 @@ public partial class ShellViewModel : ObservableObject
     {
         _session = _sessionFactory.Create(photoRoot);
         HasLibrary = true;
+        // 会话就绪即放行播放等待方(拖入/启动参数):模块构建与聚合墙 Reload 可能因死源长时间阻塞。
+        _libraryReady.TrySetResult();
         ConstructModules();
         OnPropertyChanged(nameof(Playback));
         OnPropertyChanged(nameof(History));
@@ -1142,25 +1162,37 @@ public partial class ShellViewModel : ObservableObject
         PlayFile(Path.GetFileNameWithoutExtension(target), target);
     }
 
+    /// <summary>开库完成信号:启动参数播放/拖入播放可能早于开库到达,先等库就绪。</summary>
+    private readonly TaskCompletionSource _libraryReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     public async Task PlayUrlFromArgumentAsync(string url)
     {
-        if (!(Uri.TryCreate(url, UriKind.Absolute, out var source) && source.Scheme is "http" or "https"))
+        try
         {
-            // 本地路径:走 PlayFile 同管线(进度/历史照记)。
-            if (File.Exists(url))
+            await _libraryReady.Task;
+            try { System.IO.File.AppendAllText(@"D:/github/my/cvideo-debug/player-open.log", "arg-play url=" + url + " session=" + (_session is not null) + Environment.NewLine); } catch { }
+            if (!(Uri.TryCreate(url, UriKind.Absolute, out var source) && source.Scheme is "http" or "https"))
             {
-                PlayFile(Path.GetFileNameWithoutExtension(url), url);
+                // 本地路径:走 PlayFile 同管线(进度/历史照记)。
+                if (File.Exists(url))
+                {
+                    PlayFile(Path.GetFileNameWithoutExtension(url), url);
+                }
+
+                return;
             }
 
-            return;
+            var leaf = source.AbsolutePath.Split('/').LastOrDefault(static s => s.Length > 0);
+            var title = string.IsNullOrEmpty(leaf)
+                ? source.Host
+                : Uri.UnescapeDataString(leaf);
+            var player = await PlayerViewModel.CreateAsync(title, source);
+            OpenEmbeddedPlayer(player);
         }
-
-        var leaf = source.AbsolutePath.Split('/').LastOrDefault(static s => s.Length > 0);
-        var title = string.IsNullOrEmpty(leaf)
-            ? source.Host
-            : Uri.UnescapeDataString(leaf);
-        var player = await PlayerViewModel.CreateAsync(title, source);
-        OpenEmbeddedPlayer(player);
+        catch (Exception ex)
+        {
+            try { System.IO.File.AppendAllText(@"D:/github/my/cvideo-debug/player-open.log", "arg-play ERR: " + ex.Message + Environment.NewLine); } catch { }
+        }
     }
 
 }

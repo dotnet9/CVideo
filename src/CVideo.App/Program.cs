@@ -10,6 +10,16 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // 诊断:静默崩溃(非 UI 线程未观察异常/未处理异常)落盘,进程消失但无日志最坑。
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            try { System.IO.File.AppendAllText(@"D:/github/my/cvideo-debug/player-open.log", DateTime.Now.ToString("HH:mm:ss.fff") + " UNHANDLED(" + e.IsTerminating + "): " + e.ExceptionObject + Environment.NewLine); } catch { }
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            try { System.IO.File.AppendAllText(@"D:/github/my/cvideo-debug/player-open.log", DateTime.Now.ToString("HH:mm:ss.fff") + " UNOBSERVED: " + e.Exception.Message + Environment.NewLine); } catch { }
+        };
+
         // 语言引导必须在任何 VM 构造之前(VM 缓存构造期文案)。
         ShellProgram.InitializeLocalization();
         var preferGpu = Array.IndexOf(args, "--software") < 0;

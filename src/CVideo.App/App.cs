@@ -40,6 +40,11 @@ public sealed class App : Application
         {
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
             var mainVm = AppHost.Services.GetRequiredService<VideoAppViewModel>();
+            // 命令行目标(CVideo.exe <url|本地路径>):外部拉起播放,经 LaunchTarget 于开库完成后确定性起播。
+            var argTarget = Environment.GetCommandLineArgs().Skip(1).FirstOrDefault(static a =>
+                (Uri.TryCreate(a, UriKind.Absolute, out var u) && u.Scheme is "http" or "https")
+                || File.Exists(a));
+
             desktop.MainWindow = new Window(new WindowOptions
             {
                 Title = Product.WindowTitle,
@@ -53,6 +58,7 @@ public sealed class App : Application
                 Content = new Views.ProductShellView
                 {
                     Vm = mainVm,
+                    LaunchTarget = argTarget,
                 },
             };
 
@@ -60,21 +66,6 @@ public sealed class App : Application
             _ = mainVm.Mcp.InitializeAsync();
             _ = mainVm.LocalLlm.RefreshAsync();
 
-            // 命令行目标(CVideo.exe <url|本地路径>):外部拉起播放测试,走统一播放管线(桌面多窗进独立播放窗)。
-            // owned 播放窗依赖已显示的 owner:等主窗 Opened 后再起播,提前开会被吞。
-            var argTarget = Environment.GetCommandLineArgs().Skip(1).FirstOrDefault(static a =>
-                (Uri.TryCreate(a, UriKind.Absolute, out var u) && u.Scheme is "http" or "https")
-                || File.Exists(a));
-            if (argTarget is not null)
-            {
-                void OnMainOpened(Window window)
-                {
-                    desktop.MainWindow!.Opened -= OnMainOpened;
-                    _ = mainVm.PlayUrlFromArgumentAsync(argTarget);
-                }
-
-                desktop.MainWindow!.Opened += OnMainOpened;
-            }
             desktop.ShutdownRequested += e =>
             {
                 mainVm.LocalLlm.Shutdown();

@@ -2,12 +2,26 @@
 @using Tr = CVideo.Shell.Localization.Tr
 @using Lang = CVideo.Shell.Localization.Language
 
-@* 独立播放窗内容:左视频舞台 + 右栏(选集/详情 tabs,可折叠,腾讯式);画中画时右栏收起 *@
+@* 独立播放窗内容(无边框窗):左视频舞台 + 右栏(选集/详情 tabs,可折叠) + 常驻右上窗控;
+   画中画时右栏收起,窗缩为迷你尺寸 *@
 <div class="sp-root">
     <div class="sp-stage">
         <PlayerWindowView Vm="Vm" Embedded="true" AllowWindowResize="true"
                           ExtraHorizontalChrome="@(Vm is { IsPip: false, IsSidePanelOpen: true } ? 352f : 0f)" />
     </div>
+
+    @if (Vm is { IsPip: false } win)
+    {
+        @* 常驻右上窗控(无边框窗;右栏开着也在同一角落,截图 2/5 同位) *@
+        <div class="sp-winctl">
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" Class="sp-winbtn"
+                    @onclick="() => WinMinimize()" aria-label="Minimize"><text>—</text></Button>
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" Class="sp-winbtn"
+                    @onclick="() => WinMaximizeToggle()" aria-label="Maximize"><text>□</text></Button>
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" Class="sp-winbtn sp-winclose"
+                    @onclick="() => WinClose()" aria-label="Close"><text>✕</text></Button>
+        </div>
+    }
 
     @if (Vm is { IsPip: false, IsSidePanelOpen: true } side)
     {
@@ -77,6 +91,7 @@
 
 <style>
 .sp-root {
+    position: relative;
     display: flex;
     flex-direction: row;
     width: 100%;
@@ -92,6 +107,33 @@
     flex: 1;
     min-width: 0;
     min-height: 0;
+}
+
+.sp-winctl {
+    position: absolute;
+    z-index: 10;
+    top: 4px;
+    right: 6px;
+    display: flex;
+    flex-direction: row;
+    gap: 2px;
+}
+
+.sp-winbtn {
+    width: 30px;
+    height: 26px;
+    justify-content: center;
+    color: #c7d0e2;
+    border-radius: 0;
+}
+
+.sp-winbtn:hover {
+    background-color: #ffffff1f;
+}
+
+.sp-winclose:hover {
+    background-color: #c4362e;
+    color: #ffffff;
 }
 
 .sp-side {

@@ -8,48 +8,6 @@
             <Svg Document="@CVideo.Shell.Icons.CVideoIcons.Play" Class="tb-logo" />
             <text class="tb-title">@Title</text>
         </div>
-        <div class="tb-menu-wrap" @onpointerdown="StopDragBubbling">
-            <Menubar Class="tb-menu">
-            <MenubarMenu>
-                <MenubarTrigger>@Tr.R(Lang.Menu.File)</MenubarTrigger>
-                <MenubarContent>
-                    <MenubarItem OnSelect="_ => OpenMedia()">@Tr.R(Lang.Menu.OpenMedia)</MenubarItem>
-                    <MenubarItem OnSelect='_ => NavigateTo("cinema")'>@Tr.R(Lang.Menu.LibraryManage)</MenubarItem>
-                    <MenubarItem OnSelect="_ => ChooseLibrary()">@Tr.R(Lang.Main.ChooseLibrary)</MenubarItem>
-                    <MenubarItem OnSelect="_ => ExitApp()">@Tr.R(Lang.Menu.Exit)</MenubarItem>
-                </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-                <MenubarTrigger>@Tr.R(Lang.Menu.View)</MenubarTrigger>
-                <MenubarContent>
-                    <MenubarItem OnSelect='_ => RunAction("viewmode:posters")'>@Tr.R(Lang.Menu.Posters)</MenubarItem>
-                    <MenubarItem OnSelect='_ => RunAction("viewmode:list")'>@Tr.R(Lang.Menu.List)</MenubarItem>
-                    <MenubarItem OnSelect='_ => NavigateTo("home")'>@Tr.R(Lang.Menu.BackHome)</MenubarItem>
-                </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-                <MenubarTrigger>@Tr.R(Lang.Menu.Play)</MenubarTrigger>
-                <MenubarContent>
-                    <MenubarItem OnSelect="_ => Vm?.TogglePlayCurrent()">@Tr.R(Lang.Menu.TogglePlay)</MenubarItem>
-                    <MenubarItem OnSelect='_ => NavigateTo("history")'>@Tr.R(Lang.Menu.History)</MenubarItem>
-                </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-                <MenubarTrigger>@Tr.R(Lang.Menu.Tools)</MenubarTrigger>
-                <MenubarContent>
-                    <MenubarItem OnSelect='_ => NavigateTo("sources")'>@Tr.R(Lang.Menu.Sources)</MenubarItem>
-                    <MenubarItem OnSelect='_ => NavigateTo("ai")'>@Tr.R(Lang.Menu.Ai)</MenubarItem>
-                    <MenubarItem OnSelect='_ => NavigateTo("settings")'>@Tr.R(Lang.Menu.Preferences)</MenubarItem>
-                </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-                <MenubarTrigger>@Tr.R(Lang.Menu.Help)</MenubarTrigger>
-                <MenubarContent>
-                    <MenubarItem OnSelect="_ => OpenAbout()">@Tr.R(Lang.Menu.About)</MenubarItem>
-                </MenubarContent>
-            </MenubarMenu>
-            </Menubar>
-        </div>
         <div class="tb-search" @onpointerdown="StopDragBubbling">
             <Svg Document="@LucideIcons.Search" Class="tb-search-icon" />
             <input placeholder="@SearchPlaceholder" @bind="_draft"
@@ -58,6 +16,10 @@
         </div>
         <div class="tb-spacer"></div>
         <div class="tb-quick">
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-action" aria-label="Favorites"
+                    @onclick='_ => NavigateTo("favorites")' title="@Tr.R(Lang.Favorites.Title)">
+                <Svg Document="@CVideo.Shell.Icons.CVideoIcons.Heart" Class="cvideo-icon" />
+            </Button>
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="tb-action" aria-label="History"
                     @onclick='_ => NavigateTo("history")' title="@Tr.R(Lang.History.Title)">
                 <Svg Document="@CVideo.Shell.Icons.CVideoIcons.History" Class="cvideo-icon" />

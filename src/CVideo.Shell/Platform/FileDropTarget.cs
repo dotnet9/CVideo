@@ -25,6 +25,7 @@ internal static class FileDropTarget
         // RegisterDragDrop 要求调用线程已 OLE 初始化;已初始化时返回 RPC_E_CHANGED_MODE 之类的非 0,不影响已注册态。
         Ole32.OleInitialize(nint.Zero);
         var hr = Ole32.RegisterDragDrop(hwnd, impl);
+        try { System.IO.File.AppendAllText(@"D:/github/my/cvideo-debug/drop-reg.log", "RegisterDragDrop hwnd=" + hwnd + " hr=" + hr + System.Environment.NewLine); } catch { }
         if (hr == 0)
         {
             Registered[hwnd] = impl;

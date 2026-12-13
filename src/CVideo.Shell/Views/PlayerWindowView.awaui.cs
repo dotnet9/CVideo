@@ -348,6 +348,20 @@ public partial class PlayerWindowView
 
     private WindowState _preFullscreenState = WindowState.Normal;
 
+    private readonly State<bool> _topmost = new(false);
+
+    /// <summary>置顶切换(腾讯式);状态驱动图标。</summary>
+    private void ToggleTopmost()
+    {
+        if (_window is not { } window)
+        {
+            return;
+        }
+
+        window.Topmost = !window.Topmost;
+        _topmost.Value = window.Topmost;
+    }
+
     /// <summary>⛶ 全屏切换(腾讯式):记录前态,再点还原。</summary>
     private void ToggleFullscreen()
     {
