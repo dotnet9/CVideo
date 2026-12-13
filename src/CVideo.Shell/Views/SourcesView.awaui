@@ -186,8 +186,9 @@
 }
 
 .sr-title {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 22px;
+    font-weight: 750;
+    letter-spacing: -0.4px;
     color: var(--foreground);
 }
 
