@@ -15,7 +15,7 @@ namespace CVideo.Modules.Video.Views;
 
 /// <summary>
 /// 网络影院海报卡(旧 NCCardView 内联迁移):跨源归并条目,挂载即拉海报,
-/// 按卡片 VM 自己的重渲染(海报到位即时上墙),单击进详情。
+/// 按卡片 VM 自己的重渲染(海报到位即时上墙),单击直接播放(独立窗跳转,墙面不动)。
 /// </summary>
 public sealed partial class NCCard : Component
 {
@@ -72,7 +72,7 @@ public sealed partial class NCCard : Component
     /// <summary>卡片节点:140×210 海报区 + 标题/来源/元信息;右上角源数/集数角标。</summary>
     protected override Node Build()
     {
-        var root = new Div { Class = "nc-card", OnClick = _ => Card?.OpenDetail() };
+        var root = new Div { Class = "nc-card", OnClick = _ => Card?.PlayDirect() };
         if (Card is not { } card)
         {
             return root;
@@ -385,7 +385,8 @@ public partial class NetworkCinemaView
     void DownloadEpisode(NCEpisodeItem episode) => _vm?.DownloadEpisode(episode);
 
     /// <summary>网页源卡片单击进详情。</summary>
-    void OpenWebCard(WebItemViewModel card) => _ = _vm?.OpenWebItemCommand.ExecuteAsync(card);
+    /// <summary>网源卡片单击:直接播放(独立窗跳转,墙面不动);详情浏览走页面内既有入口。</summary>
+    void OpenWebCard(WebItemViewModel card) => _ = _vm?.PlayWebCardDirectAsync(card);
 
     // —— 播放:VM 事件 → 模态播放窗 ——
 

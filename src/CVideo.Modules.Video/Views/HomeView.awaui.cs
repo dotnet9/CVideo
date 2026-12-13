@@ -154,8 +154,8 @@ public partial class HomeView
             return;
         }
 
-        _ = _vm.NavigateToAsync("netcinema");
-        card.OpenDetail();
+        // 卡片直接播放:不切当前页,直接进独立播放窗(腾讯式跳转)。
+        card.PlayDirect();
     }
 
     private Task OpenNetworkCinema() => _vm?.NavigateToAsync("netcinema") ?? Task.CompletedTask;

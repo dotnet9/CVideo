@@ -75,6 +75,9 @@ public sealed partial class NCItemViewModel(NCItem item, NetworkCinemaViewModel 
     /// <summary>单击进详情。</summary>
     public void OpenDetail() => _ = host.OpenDetailAsync(this);
 
+    /// <summary>卡片直接播放:墙面不切详情,直接进独立播放窗(腾讯式跳转)。</summary>
+    public void PlayDirect() => _ = host.PlayCardDirectAsync(this);
+
     internal void SetItem(NCItem item)
     {
         Item = item;
@@ -481,6 +484,24 @@ public partial class NetworkCinemaViewModel : ObservableObject
         {
             IsLoadingDetail = false;
         }
+    }
+
+    /// <summary>
+    /// 卡片直接播放(腾讯式跳转):拉默认源分集 → 自动起播第 1 集(独立播放窗,右栏带全量选集);
+    /// 墙面不切详情,播完 Selected 复位,浏览现场保持原样。
+    /// </summary>
+    public async Task PlayCardDirectAsync(NCItemViewModel card)
+    {
+        await OpenDetailAsync(card);
+        var first = Episodes.FirstOrDefault();
+        if (first is null)
+        {
+            StatusLine = Tr.R(Lang.Vm.NcEpisodeNoUrl);
+            return;
+        }
+
+        PlayEpisode(first);
+        Selected = null; // 墙面复位:详情数据已随播放窗走
     }
 
     /// <summary>选源芯片切换:命中缓存直接展示,否则拉该源详情。</summary>
@@ -1079,6 +1100,29 @@ public partial class NetworkCinemaViewModel : ObservableObject
                 IsWebBusy = false;
             }
         }
+    }
+
+    /// <summary>
+    /// 网源卡片直接播放(腾讯式跳转):拉分集 → 起播第 1 集(独立窗右栏带全量选集);
+    /// 墙面不切详情(HasWebDetail 保持 false),浏览现场不动。
+    /// </summary>
+    public async Task PlayWebCardDirectAsync(WebItemViewModel card)
+    {
+        var detailShown = HasWebDetail;
+        await OpenWebItemAsync(card);
+        if (!detailShown)
+        {
+            HasWebDetail = false; // 详情数据已取走,墙面复位
+        }
+
+        var first = WebEpisodes.FirstOrDefault();
+        if (first is null)
+        {
+            WebStatusLine = Tr.R(Lang.Vm.NcEpisodeNoUrl);
+            return;
+        }
+
+        await PlayWebEpisodeAsync(first);
     }
 
     /// <summary>打开网页源条目详情:简介 + 分集。</summary>
